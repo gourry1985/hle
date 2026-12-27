@@ -24,6 +24,22 @@ npm run v11             # 由 v1.0 生成 v1.1
 npm run material-report # 材料层统计
 ```
 
+跑完一次评测之后：
+
+```
+npm run judge            # 对某批 records 判分（结束时会自动刷新结果页）
+npm run report           # 扫全部批次：重打标签 + 重新生成 results/reader.html
+```
+
+`reader.html` 是数据内嵌的静态页，不会自己发现新跑完的批次，只能靠 `report` 重新生成。
+`judge` 结束时默认自动调一次 `report`；加 `-- --no-report` 可以跳过。
+
+### 结果目录的几条约定
+
+- **批次目录名就是这批结果的 id**。改名不会改变任何分数——分数存在目录里的 `judged/*/judged.jsonl`，与目录名无关。但改名后要重跑一次 `npm run report`，否则页面上还是旧名字。
+- **删掉批次目录，这批结果就从页面上消失**，且不可恢复（`bench/results/` 不进版本库）。`human-deltas.json` 也在目录里，会一起删。
+- 需要长期留档的旧批次，挪到仓库外（如 `_backup/`），不要留在 `results/` 下——不同口径的产物混在同一页里无法横向比。
+
 脚本只使用 Node 内置模块，没有运行时依赖。数据集不含任何外部服务调用。
 
 ## 被测系统怎么接进来

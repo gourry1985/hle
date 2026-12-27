@@ -15,8 +15,12 @@
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
-import { join, resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { chat, loadModels, type ChatMessage, type ModelsConfig } from './lib/model-client.js';
+
+const reportScript = join(dirname(fileURLToPath(import.meta.url)), 'report.ts');
 
 interface JudgeRecord {
   run_id?: string;
@@ -335,8 +339,13 @@ async function main(): Promise<void> {
     process.stdout.write(`平均分：${mean(scored.map((r) => Number(r.taste_raw))).toFixed(2)}\n`);
   }
   process.stdout.write(`产物：${outDir}\n`);
-  // reader.html 是静态页，数据内嵌，不会自己发现新批次；判完必须刷新一次才会出现在页面上
-  process.stdout.write('下一步：npm run report（重打标签并刷新 reader.html），再发布页面\n');
+  // reader.html 是静态页，数据内嵌，不会自己发现新批次；判完自动刷新一次，
+  // 让别人跑完这条命令就能看到页面，不依赖记性。--no-report 可跳过。
+  if (!process.argv.includes('--no-report')) {
+    process.stdout.write('\n刷新结果页…\n');
+    const r = spawnSync('npx', ['tsx', reportScript], { stdio: 'inherit', shell: true });
+    if (r.status !== 0) process.stdout.write('! 自动刷新失败，请手动执行 npm run report\n');
+  }
 }
 
 main().catch((err: unknown) => {
