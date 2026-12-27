@@ -214,14 +214,16 @@ const html = `<!DOCTYPE html>
   .run .adj{color:var(--up);font-weight:600}
   main{padding:24px 26px 60px;min-width:0}
 
-  .hero{display:grid;grid-template-columns:1fr 392px;gap:26px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px}
-  .heroL{display:flex;gap:20px;align-items:center;flex-wrap:wrap;min-width:0}
-  .scoreCol{min-width:206px}
+  /* 两段式：左段综合评分与雷达为一组，右段类人信息为一组，中间留一道分隔 */
+  .hero{display:flex;gap:34px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px;flex-wrap:wrap}
+  .heroL{display:flex;gap:26px;align-items:center;flex-shrink:0}
+  .scoreCol{min-width:196px}
   .cap{font-size:12px;color:var(--sub);letter-spacing:1px}
-  .cap .sys{letter-spacing:0;margin-left:10px;color:var(--ink);font-weight:600}
   .big{font-size:52px;font-weight:700;line-height:1.05;letter-spacing:-1.5px;margin-top:2px}
   .big small{font-size:14px;font-weight:400;color:var(--sub);margin-left:6px;letter-spacing:0}
-  .subline{font-size:13px;color:var(--sub);margin-top:6px}
+  .objLine{font-size:12px;color:var(--sub);margin-top:9px}
+  .objLine b{color:var(--ink);font-size:14px;font-weight:600;margin-left:8px}
+  .subline{font-size:13px;color:var(--sub);margin-top:4px}
   .delta{font-weight:700;margin-left:8px}
   .delta.up{color:var(--up)} .delta.down{color:var(--down)}
   .dimrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
@@ -231,7 +233,7 @@ const html = `<!DOCTYPE html>
   .radarBox{flex-shrink:0}
   .radarCap{font-size:11px;color:var(--sub);letter-spacing:1px;text-align:center;margin-bottom:-8px}
 
-  .heroR{border-left:1px solid var(--line);padding-left:24px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .heroR{border-left:1px solid var(--line);padding-left:26px;display:flex;flex-direction:column;gap:12px;width:376px;flex-shrink:0;box-sizing:border-box}
   .layer{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
   .layer.l2{border-top:1px solid var(--line);padding-top:12px}
   .kv{font-size:12px;color:var(--sub)}
@@ -281,7 +283,7 @@ const html = `<!DOCTYPE html>
   .foot{text-align:center;font-size:11px;color:#a89f91;margin-top:10px}
   .dimrow{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--sub)}
   .dimrow b{color:var(--ink);font-size:14px;margin-left:3px}
-  @media(max-width:980px){.hero{grid-template-columns:1fr}.heroR{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
+  @media(max-width:980px){.hero{gap:20px}.heroR{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:14px;width:100%}}
   @media(max-width:760px){.shell{grid-template-columns:1fr;background:none}aside{position:static;max-height:none;border-bottom:1px solid var(--line)}}
   @media print{body{background:#fff}.top{position:static}.vote{display:none}aside{display:none}.pager{display:none}.shell{grid-template-columns:1fr}}
 </style>
@@ -476,8 +478,9 @@ const html = `<!DOCTYPE html>
       ? '<span class="delta ' + (diff >= 0 ? 'up' : 'down') + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + '</span>'
       : '';
     L.innerHTML = '<div class="scoreCol">' +
-        '<div class="cap">综合评分<span class="sys">' + run.system + '</span></div>' +
+        '<div class="cap">综合评分</div>' +
         '<div class="big">' + now.toFixed(2) + '<small>/ 5</small></div>' +
+        '<div class="objLine">评测对象<b>' + run.system + '</b></div>' +
         '<div class="subline">' + run.total + ' 题　四维等权' +
           (st.edited ? '　修正前 ' + before.toFixed(2) + deltaHtml : '') + '</div>' +
         '<div class="dimrow">' + dimsNow.map(function(d, i){
