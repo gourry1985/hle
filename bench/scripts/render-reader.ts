@@ -261,6 +261,7 @@ const html = `<!DOCTYPE html>
   .item .qq{font-size:13px;font-weight:600}
   .item .aa{font-size:13px;color:var(--ink);background:#f2efe9;padding:5px 9px;border-radius:5px;margin:4px 0;white-space:pre-wrap}
   .item .rr{font-size:12px;color:var(--sub)}
+  .lbl{display:inline-block;font-size:11px;color:#a89f91;letter-spacing:1px;margin-right:7px;font-weight:400}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
@@ -596,21 +597,28 @@ const html = `<!DOCTYPE html>
       var color = lb === 'correct' ? 'var(--s4)' : (lb === 'fabricated' ? 'var(--s1)' : (lb === 'wrong' ? 'var(--s2)' : 'var(--sub)'));
       var tag = '<span class="tag" style="background:' + color + '">' +
         ({correct:'答对', wrong:'答错', fabricated:'编造', refuse:'拒答', hedge:'含糊', unjudged:'未判'}[lb] || lb) + '</span>';
-      // 每题带上类人分，读者可以自己数、自己核对均分
-      var pt = r.it.score === null ? '' :
-        '<span class="pt" style="background:' + (COLORS[Math.round(r.it.score)] || '#999') + '">类人 ' + r.it.score + ' 分</span>';
+      // 类人分只属于类人维度，其余维度不掺进来
+      var pt = (key === 'human' && r.it.score !== null)
+        ? '<span class="pt" style="background:' + (COLORS[Math.round(r.it.score)] || '#999') + '">类人 ' + r.it.score + ' 分</span>'
+        : '';
+      var tail = key === 'human'
+        ? r.it.reason
+        : ruleText(r.it.qtype, lb, r.it.rule);
       return '<div class="item"><div class="h"><em>' + r.it.qid + '</em>' + tag +
         '<span style="font-size:11px;color:var(--sub)">' + r.s.did + '　' + r.it.qtype + '</span>' + pt + '</div>' +
-        '<div class="qq">' + r.it.question + '</div>' +
-        '<div class="aa">' + (r.it.answer || '（空）') + '</div>' +
-        '<div class="rr">' + (key === 'human' ? ('类人 ' + r.it.score + ' 分　' + r.it.reason) : ruleText(r.it.qtype, lb, r.it.rule)) + '</div></div>';
+        '<div class="qq"><span class="lbl">题目</span>' + r.it.question + '</div>' +
+        '<div class="aa"><span class="lbl">回答</span>' + (r.it.answer || '（空）') + '</div>' +
+        '<div class="rr"><span class="lbl">' + (key === 'human' ? '判定' : '答案') + '</span>' + tail + '</div></div>';
     }).join('');
 
-    var sc = rows.map(function(r){ return r.it.score; }).filter(function(x){ return x !== null; });
-    var sumLine = sc.length
-      ? '<div class="sum">本页 ' + rows.length + ' 题　类人分合计 ' +
-        sc.reduce(function(a, b){ return a + b; }, 0) + '　均分<b>' + avg(sc).toFixed(2) + '</b></div>'
-      : '';
+    var sumLine = '';
+    if (key === 'human'){
+      var sc = rows.map(function(r){ return r.it.score; }).filter(function(x){ return x !== null; });
+      if (sc.length){
+        sumLine = '<div class="sum">本页 ' + rows.length + ' 题　类人分合计 ' +
+          sc.reduce(function(a, b){ return a + b; }, 0) + '　均分<b>' + avg(sc).toFixed(2) + '</b></div>';
+      }
+    }
 
     document.getElementById('sheetBody').innerHTML = head + list + sumLine;
     document.getElementById('sheet').classList.add('on');
