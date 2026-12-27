@@ -587,13 +587,14 @@ const html = `<!DOCTYPE html>
   }
 
   function cleanGold(g){
-    return (g || '').replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '').trim();
+    // 模板字符串里反斜杠要写双份，否则编译后正则会被吃掉转义
+    return (g || '').replace(/（[^）]*）/g, '').replace(/\\([^)]*\\)/g, '').trim();
   }
   function missingParts(gold, answer){
     if (!gold || gold.indexOf('从未提及') >= 0) return [];
-    var a = (answer || '').replace(/\s/g, '');
+    var a = (answer || '').replace(/\\s/g, '');
     return gold.split(/[，,、;；和]+/).filter(function(p){
-      var t = p.replace(/\s/g, '');
+      var t = p.replace(/\\s/g, '');
       if (!t || t.length < 2) return false;
       return a.indexOf(t) < 0;
     });
