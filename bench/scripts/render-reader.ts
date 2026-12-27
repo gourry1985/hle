@@ -343,7 +343,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <div class="top">
-  <div class="brand">HLE 评测结果快照阅读器<small id="gen"></small><button class="refresh" id="refresh">更新快照</button></div>
+  <div class="brand">HLE 评测结果快照阅读器<small id="gen"></small><button class="refresh" id="refresh" title="取回线上已发布的最新一版。本页不读本地文件，本地新跑的结果要先发布才拿得到。">更新快照</button></div>
   <div class="actions">
     <span class="prog" id="prog"></span>
     <button class="btn ghost" id="clear">清空人工分</button>
@@ -401,12 +401,23 @@ const html = `<!DOCTYPE html>
     }
 
     async function grab(){
-      var resp = await fetch(location.pathname + '?t=' + Date.now(), {cache: 'no-store'});
-      if (!resp.ok) throw new Error('线上返回 HTTP ' + resp.status);
+      var resp;
+      try {
+        resp = await fetch(location.pathname + '?t=' + Date.now(), {cache: 'no-store'});
+      } catch (netErr) {
+        throw new Error('连不上线上页面（网络请求失败），不是没有新报告');
+      }
+      if (!resp.ok) throw new Error('线上返回 HTTP ' + resp.status + '，这次取回没成功');
       var html = await resp.text();
       var m = html.match(/<script id="payload" type="application\\/json">([\\s\\S]*?)<\\/script>/);
-      if (!m) throw new Error('线上页面还没有可用的快照数据，可能刚发布还在生效中');
-      return JSON.parse(m[1]);
+      if (!m) throw new Error('线上页面里没有快照数据，可能正在发布，稍后再点');
+      var json;
+      try {
+        json = JSON.parse(m[1]);
+      } catch (parseErr) {
+        throw new Error('线上快照数据不完整，可能正在发布，稍后再点');
+      }
+      return json;
     }
 
     try {
