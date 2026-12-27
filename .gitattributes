@@ -1,0 +1,11 @@
+# 统一行尾为 LF，避免 Windows 工作区与仓库之间来回转换产生整文件 diff。
+* text=auto eol=lf
+
+# 明确二进制，防止被当文本处理。
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.pdf binary
+*.onnx binary
