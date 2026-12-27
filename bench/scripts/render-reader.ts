@@ -242,7 +242,12 @@ writeFileSync(
   ].join('\r\n'),
 );
 
-const payload = { generatedAt: new Date().toISOString().slice(0, 19).replace('T', ' '), runs };
+// 页头的「快照更新于」用本机时间，不能拿 toISOString（那是 UTC，差 8 小时）
+const nowDt = new Date();
+const pad2 = (n: number): string => String(n).padStart(2, '0');
+const generatedAt = `${nowDt.getFullYear()}-${pad2(nowDt.getMonth() + 1)}-${pad2(nowDt.getDate())} ${pad2(nowDt.getHours())}:${pad2(nowDt.getMinutes())}:${pad2(nowDt.getSeconds())}`;
+
+const payload = { generatedAt, runs };
 
 const html = `<!DOCTYPE html>
 <html lang="zh-CN">
