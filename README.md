@@ -29,10 +29,18 @@ npm run material-report # 材料层统计
 ```
 npm run judge            # 对某批 records 判分（结束时会自动刷新结果页）
 npm run report           # 扫全部批次：重打标签 + 重新生成 results/reader.html
+npm run publish          # 把 reader.html 发布到线上阅读器，并等到发布生效
 ```
 
 `reader.html` 是数据内嵌的静态页，不会自己发现新跑完的批次，只能靠 `report` 重新生成。
 `judge` 结束时默认自动调一次 `report`；加 `-- --no-report` 可以跳过。
+
+页面上的两个取数入口，作用范围不同：
+
+- **读取本地结果**：选一次 `bench/results` 目录，页面直接读里面的 `judged/*/judged.jsonl` 与 `human-deltas.json` 重算。把新报告复制进这个目录，再点一次就能看到，不用 `report`、也不用发布。只在支持选择文件夹的浏览器里可用，且每次打开页面都要重新选一次。
+- **取回线上版**：重新拉取已发布的那份快照，用于别人手上的页面停在旧版本时更新。它读不到本地未发布的产物。
+
+`report` 会顺带在 `results/` 下写一份 `meta.json`（题目的金标与裁判模型的可读名），供页面在本地读取时补齐这两样信息。
 
 ### 结果目录的几条约定
 
