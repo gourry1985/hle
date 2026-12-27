@@ -621,7 +621,7 @@ const html = `<!DOCTYPE html>
       '<div class="layer">' +
         '<div class="kv">类人评分<b>' + st.fin.toFixed(2) + ' / 5</b></div>' +
         '<div class="kv">裁判原分<b>' + st.raw.toFixed(2) + '</b></div>' +
-        '<div class="kv">改动分<b>' + (st.edited ? ((diff >= 0 ? '+' : '') + diff.toFixed(2)) : '0.00') + '</b></div>' +
+        '<div class="kv">改动分<b>' + (st.edited ? ((st.fin - st.raw >= 0 ? '+' : '') + (st.fin - st.raw).toFixed(2)) : '0.00') + '</b></div>' +
       '</div>' +
       '<div class="layer l2">' +
         '<div class="kv">' + (st.edited ? '修正后分布' : '分数分布') + barHtml + '</div>' +
