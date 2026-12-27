@@ -151,6 +151,27 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
   }
   if (rows.length === 0) continue;
 
+  // 人工分：批次目录下的 human-deltas.json（页面上写的那个地址）优先，其次是 judged 里已合并的值。
+  // 之前只读 judged，用户把导出的 JSON 放进目录后重生成页面也不生效，等于白填。
+  const humanMap = new Map<string, { d: number; reason: string }>();
+  const humanFile = join(resultsRoot, dir.name, 'human-deltas.json');
+  if (existsSync(humanFile)) {
+    try {
+      const entries = JSON.parse(readFileSync(humanFile, 'utf8')) as Array<{
+        qid: string;
+        human_delta?: number | null;
+        human_reason?: string;
+      }>;
+      for (const e of entries) {
+        if (typeof e.human_delta === 'number') {
+          humanMap.set(e.qid, { d: e.human_delta, reason: e.human_reason ?? '' });
+        }
+      }
+    } catch {
+      // 文件坏了就不合并，不影响页面生成
+    }
+  }
+
   const sessions: Session[] = [];
   for (const r of rows) {
     let s = sessions.find((x) => x.did === r.did);
@@ -169,6 +190,10 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
       score: r.taste_raw,
       reason: r.deduct,
       evidence: (r.evidence ?? []).map((e) => ({ turn: e.turn, content: e.content })),
+      humanDelta:
+        humanMap.get(r.qid)?.d ??
+        (typeof r.human_delta === 'number' ? r.human_delta : null),
+      humanReason: humanMap.get(r.qid)?.reason ?? r.human_reason ?? '',
     });
   }
 
@@ -335,6 +360,15 @@ const html = `<!DOCTYPE html>
   var KEY = 'hle-human-deltas-v2';
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { saved = {}; }
+  // 已经落到批次目录 human-deltas.json 里的人工分，启动时按 judged 的值铺一遍底；
+  // 同名题以落盘值覆盖浏览器草稿，这样重开页面看到的是已保存的分，不是上次临时点出来的。
+  function seedSaved(){
+    D.runs.forEach(function(run){ run.sessions.forEach(function(s){ s.items.forEach(function(it){
+      if (it.humanDelta === null || it.humanDelta === undefined) return;
+      saved[keyOf(run.id, it.qid)] = { d: it.humanDelta, reason: it.humanReason || '' };
+    });});});
+  }
+  seedSaved();
   var state = { run: 0, session: 0 };
 
   document.getElementById('gen').textContent = '生成于 ' + D.generatedAt;
@@ -792,8 +826,8 @@ const html = `<!DOCTYPE html>
   };
 
   document.getElementById('clear').onclick = function(){
-    if (!confirm('清空全部人工分？这会删掉浏览器里存的所有评分，无法恢复。')) return;
-    saved = {}; localStorage.removeItem(KEY); renderAll();
+    if (!confirm('丢弃浏览器里改过的分，回到已保存到 judged 的分？')) return;
+    saved = {}; localStorage.removeItem(KEY); seedSaved(); renderAll();
   };
 
   document.getElementById('sheetX').onclick = function(){ document.getElementById('sheet').classList.remove('on'); };

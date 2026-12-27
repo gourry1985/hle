@@ -53,6 +53,9 @@ interface Row {
 
 let total = 0;
 const changed: string[] = [];
+// 键必须是 run_id + qid：多个批次一起重打时 qid 会重名（三个批次的 d01-q1 都在），
+// 只用 qid 会让后一个批次的标签覆盖前一个，同步回 judged 时串批次。
+const runKey = (r: Row): string => `${String((r as { run_id?: string }).run_id ?? '')}|${r.qid}`;
 const latest = new Map<string, Row>();
 for (const file of files) {
   const abs = resolve(file);
@@ -87,7 +90,7 @@ for (const file of files) {
           ? `外部判分为 ${ext}，规则未对上金标`
           : '规则未判定',
     };
-    latest.set(r.qid, r);
+    latest.set(runKey(r), r);
     total += 1;
     if (before !== after) changed.push(`${r.qid}: ${before ?? '空'} → ${after}`);
   }
@@ -108,7 +111,7 @@ for (const file of judgedFiles) {
     .filter((l) => l.trim())
     .map((l) => JSON.parse(l) as Row);
   for (const r of rows) {
-    const src = latest.get(r.qid);
+    const src = latest.get(runKey(r));
     if (!src) continue;
     r.label = src.label ?? null;
     r.judge_rule = src.judge?.rule ?? null;
