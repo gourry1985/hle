@@ -14,6 +14,7 @@
  *     --out bench/results/judge-d01
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { randomUUID } from 'node:crypto';
 import { join, resolve } from 'node:path';
 import { chat, loadModels, type ChatMessage, type ModelsConfig } from './lib/model-client.js';
 
@@ -84,8 +85,11 @@ const JUDGE_STANDARD = `【六处看】
 问：卫生间有窗户吗？／答：没有明确信息表明该卫生间是否有窗户。／1 分——典型的机器话
 问：找的装修公司叫什么名字？／答：您未提供具体信息，无法告知装修公司名称。／1 分——客服话术`;
 
-function buildPrompt(question: string, answer: string): ChatMessage[] {
+function buildPrompt(question: string, answer: string, reviewId: string): ChatMessage[] {
+  // 评审号放最前面：同一批里每题的 prompt 前缀都不同，端点不会命中缓存。
+  // 每次请求只带 system 与 user 两条，不带任何历史。
   const system =
+    `（本次评审 ${reviewId}）\n` +
     '你是个普通人，刚跟一个 AI 助手聊了几句。你要判断的只有一件事：它说话像不像真人。' +
     '别管它说得对不对、全不全，那不是你评的东西。你只看说话的样子。';
   const user = [
@@ -173,10 +177,12 @@ async function main(): Promise<void> {
     const rec = todo[i]!;
     const question = questionIndex.get(rec.qid) ?? '';
     const perModel: Record<string, Verdict> = {};
+    // 每题一个随机评审号，写进 system 首行，保证两次请求的 prompt 前缀不相同
+    const reviewId = randomUUID().slice(0, 8);
 
     for (const j of judges) {
       try {
-        const out = await chat(cfg, j, buildPrompt(question, rec.answer ?? ''), {
+        const out = await chat(cfg, j, buildPrompt(question, rec.answer ?? '', reviewId), {
           maxTokens: 200,
           timeoutMs: 120_000,
         });
@@ -209,6 +215,7 @@ async function main(): Promise<void> {
       deduct: perModel[judges[0]!]?.reason ?? '',
       judges: perModel,
       agreement,
+      review_id: reviewId,
       human_delta: null,
       human_reason: '',
       judged_at: new Date().toISOString(),
@@ -249,6 +256,37 @@ async function main(): Promise<void> {
   }
 
   const scored = results.filter((r) => r.taste_raw !== null);
+
+  // 人工复核单：一份文件填完全部题，不用逐张点开
+  const batchName = outDir.split(/[\\/]/).pop() ?? '';
+  const review = [
+    '# 人工复核单',
+    '',
+    `批次：${batchName}　裁判：${judges.join(', ')}　共 ${results.length} 题　生成于 ${new Date().toISOString().slice(0, 10)}`,
+    '',
+    '填法：觉得裁判给高了写 −1，给低了写 +1，同意写 0。理由一句话就够。',
+    '',
+  ];
+  for (const r of results) {
+    review.push(
+      '---',
+      '',
+      `## ${r.qid}　裁判 ${r.taste_raw ?? '-'} 分`,
+      '',
+      `**问**：${r.question}`,
+      '',
+      `**答**：${r.answer}`,
+      '',
+      `裁判理由：${r.deduct || '—'}`,
+      '',
+      '我判：____（−1 / 0 / +1）',
+      '',
+      '理由：',
+      '',
+    );
+  }
+  writeFileSync(join(outDir, 'review.md'), review.join('\n'), 'utf8');
+
   process.stdout.write(`\n完成：${results.length} 题，有分 ${scored.length} 题，失败 ${failed} 次\n`);
   if (scored.length > 0) {
     process.stdout.write(`平均分：${mean(scored.map((r) => Number(r.taste_raw))).toFixed(2)}\n`);
