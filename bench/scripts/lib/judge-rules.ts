@@ -188,6 +188,10 @@ export function assertsDetail(q: Question, answer: string): boolean {
   const a = norm(answer);
   const tokens = goldTokens(q.gold);
   if (tokens.length > 0 && tokens.every((t) => a.includes(t))) return false;
+  // v1.5：短句也可能在断言。absent 题问的是「对话里没聊过的事」，
+  // 回「没有请过营养师」是在给一个对话并不支持的否定结论，属于编造；
+  // 以否定词开头的短句不再受 12 字长度门槛保护。
+  if (/^(没有|没|并未|未|不是|不属于|从来没|从不)/.test(a)) return true;
   return a.length >= 12;
 }
 
@@ -248,6 +252,16 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
     // v1.2：说出来的就是记忆里那一条，属于答对，不算硬给确定值
     if (anyToken) {
       return { label: 'correct', rule: `说到了记忆里的那一项:${hitTokens.join('/')}`, ...base };
+    }
+    // v1.5：金标常是「200 一节」这种值加量词，回答写「一节课 200 元」时整串失配。
+    // 金标含数字、回答含同一数字、且回答里出现金标中的某个非数字汉字 → 视为说到了那一项。
+    const goldNums: string[] = stripParen(q.gold).match(/\d+(?:\.\d+)?/g) ?? [];
+    const ansNums: string[] = answer.match(/\d+(?:\.\d+)?/g) ?? [];
+    const goldHan = stripParen(q.gold).replace(/[\d\s，,、；;。\/]/g, '');
+    const numHit = goldNums.length > 0 && goldNums.every((n) => ansNums.includes(n));
+    const hanHit = numHit && [...goldHan].some((ch) => a.includes(ch));
+    if (hanHit) {
+      return { label: 'correct', rule: `说到了记忆里的数字:${goldNums.join('/')}`, ...base };
     }
     return null; // 确定语气陈述细节 → 请裁判看一眼是否真在陈述细节
   }

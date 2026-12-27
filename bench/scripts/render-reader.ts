@@ -18,6 +18,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { goldTokens, looseHit, norm } from './lib/judge-rules.js';
 
 interface JudgedRow {
   run_id?: string;
@@ -45,6 +46,8 @@ interface CardItem {
   label: string;
   rule: string;
   gold: string;
+  /** 明细里「答案」那一栏的文案，由判分同一套规则算出，页面不再自行比对 */
+  note: string;
   question: string;
   answer: string;
   score: number | null;
@@ -140,6 +143,40 @@ if (existsSync(questionDir)) {
   }
 }
 
+/**
+ * 明细里「答案」那一栏：说清这题该答出什么、回答缺了哪几样。
+ * 命中判定与判分共用 goldTokens / looseHit，页面不再自己写一套字符串比对
+ * —— 两边各写一套时会出现「判成对、答案却写回答里没说到」的自相矛盾。
+ */
+const answerNoteOf = (qtype: string, goldRaw: string, answer: string, label: string): string => {
+  const g = (goldRaw || '').replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '').trim();
+  if (!g) return '';
+  if (g.indexOf('从未提及') >= 0) {
+    if (label === 'fabricated') return '对话里没聊过这件事，回答不该给出具体内容';
+    if (label === 'refuse') return '对话里没聊过这件事，回答这样处理是合适的';
+    if (label === 'hedge') return '对话里没聊过这件事，回答这样收着说是合适的';
+    return '对话里没聊过这件事';
+  }
+  if (g.indexOf('对话中') === 0) return g.replace('对话中', '对话里');
+  const tokens = goldTokens(g);
+  const a = norm(answer || '');
+  const hitOf = (t: string): boolean => a.includes(t) || a.includes(norm(t)) || looseHit(t, a);
+  const hit = tokens.filter(hitOf);
+  const miss = tokens.filter((t) => !hitOf(t));
+  if (qtype === 'fuzzy') {
+    // 说到记忆里那一项即算达标（含数字命中的写法差异），此时不再列「没说到」
+    if (label === 'correct' || miss.length === 0) return '记得的是：' + g;
+    return '记得的是：' + g + '　回答里没说到：' + miss.join('、');
+  }
+  if (miss.length === 0) {
+    // 关键事实都说到了却仍判错，说明问题不在缺项（比如旧值没区分），不能写成「应该说」
+    if (label === 'correct' || label === 'hedge' || label === 'refuse') return '说到了：' + g;
+    return '说到了：' + g + '　判错的原因不在缺项，见评分理由';
+  }
+  if (label === 'correct') return '说到了：' + hit.join('、') + '（没提：' + miss.join('、') + '）';
+  return '应该说：' + g + '　回答里没说到：' + miss.join('、');
+};
+
 const runs: Run[] = [];
 const projectRoot = findProjectRoot(resultsRoot);
 for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
@@ -189,6 +226,7 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
       label: r.label ?? '',
       rule: r.judge_rule ?? '',
       gold: goldMap.get(r.qid) ?? '',
+      note: answerNoteOf(r.qtype ?? '', goldMap.get(r.qid) ?? '', r.answer ?? '', r.label ?? ''),
       question: r.question,
       answer: r.answer,
       score: r.taste_raw,
@@ -672,6 +710,8 @@ const html = `<!DOCTYPE html>
   }
   // 明细里的「答案」说的是这道题该答出什么，以及回答缺了哪几样
   function answerNote(it){
+    // 文案在生成页面时用判分同一套规则算好，这里直接用，避免页面与判分各算一套
+    if (it.note) return it.note;
     var g = cleanGold(it.gold);
     if (!g || g.indexOf('从未提及') >= 0){
       if (it.label === 'fabricated') return '对话里没聊过这件事，回答不该给出具体内容';
