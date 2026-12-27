@@ -214,9 +214,9 @@ const html = `<!DOCTYPE html>
   .run .adj{color:var(--up);font-weight:600}
   main{padding:24px 26px 60px;min-width:0}
 
-  /* 两段式：左段综合评分与雷达为一组，右段类人信息为一组，中间留一道分隔 */
-  .hero{display:flex;gap:34px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px;flex-wrap:wrap}
-  .heroL{display:flex;gap:26px;align-items:center;flex-shrink:0}
+  /* 两段式：左右各占一半，左组合评分与雷达，右组类人信息，中间一道分隔 */
+  .hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px}
+  .heroL{display:flex;gap:28px;align-items:center;min-width:0}
   .scoreCol{min-width:196px}
   .cap{font-size:12px;color:var(--sub);letter-spacing:1px}
   .big{font-size:52px;font-weight:700;line-height:1.05;letter-spacing:-1.5px;margin-top:2px}
@@ -233,13 +233,13 @@ const html = `<!DOCTYPE html>
   .radarBox{flex-shrink:0}
   .radarCap{font-size:11px;color:var(--sub);letter-spacing:1px;text-align:center;margin-bottom:-8px}
 
-  .heroR{border-left:1px solid var(--line);padding-left:26px;display:flex;flex-direction:column;gap:12px;width:376px;flex-shrink:0;box-sizing:border-box}
-  .layer{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
-  .layer.l2{border-top:1px solid var(--line);padding-top:12px}
+  .heroR{border-left:1px solid var(--line);padding-left:36px;display:flex;flex-direction:column;gap:14px;min-width:0}
+  .layer{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
+  .layer.l2{border-top:1px solid var(--line);padding-top:13px}
   .kv{font-size:12px;color:var(--sub)}
-  .kv b{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-top:1px}
-  .kv.mono b{font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:400;word-break:break-all;max-width:170px}
-  .bar{display:flex;height:9px;border-radius:3px;overflow:hidden;margin-top:7px;width:132px}
+  .kv b{display:block;color:var(--ink);font-size:19px;font-weight:600;margin-top:1px}
+  .kv.mono b{font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:400;word-break:break-all;max-width:180px}
+  .bar{display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:7px;width:150px}
   .bar i{display:block;transition:flex .2s}
   .legend{font-size:10px;color:#9a9082;margin-top:4px}
 
@@ -283,7 +283,7 @@ const html = `<!DOCTYPE html>
   .foot{text-align:center;font-size:11px;color:#a89f91;margin-top:10px}
   .dimrow{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--sub)}
   .dimrow b{color:var(--ink);font-size:14px;margin-left:3px}
-  @media(max-width:980px){.hero{gap:20px}.heroR{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:14px;width:100%}}
+  @media(max-width:980px){.hero{grid-template-columns:1fr;gap:20px}.heroR{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
   @media(max-width:760px){.shell{grid-template-columns:1fr;background:none}aside{position:static;max-height:none;border-bottom:1px solid var(--line)}}
   @media print{body{background:#fff}.top{position:static}.vote{display:none}aside{display:none}.pager{display:none}.shell{grid-template-columns:1fr}}
 </style>
