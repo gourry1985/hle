@@ -230,7 +230,7 @@ const html = `<!DOCTYPE html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HLE 评测结果阅读器</title>
+<title>HLE 评测结果快照阅读器</title>
 <style>
   :root{
     --bg:#f7f5f1; --card:#fffefb; --ink:#22201d; --sub:#6b655c; --line:#e2ddd3;
@@ -242,6 +242,9 @@ const html = `<!DOCTYPE html>
   .top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:13px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
   .brand{font-size:17px;font-weight:700;letter-spacing:.3px}
   .brand small{font-weight:400;color:var(--sub);font-size:12px;margin-left:10px;letter-spacing:0}
+  .refresh{margin-left:10px;font-size:12px;padding:2px 9px;border:1px solid var(--line);background:none;color:var(--sub);border-radius:11px;cursor:pointer;font-family:inherit;letter-spacing:0}
+  .refresh:hover{color:var(--ink);border-color:var(--ink)}
+  .refresh[disabled]{opacity:.5;cursor:default}
   .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .prog{font-size:13px;color:var(--sub)}
   .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:7px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
@@ -339,7 +342,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <div class="top">
-  <div class="brand">HLE 评测结果阅读器<small id="gen"></small></div>
+  <div class="brand">HLE 评测结果快照阅读器<small id="gen"></small><button class="refresh" id="refresh">更新快照</button></div>
   <div class="actions">
     <span class="prog" id="prog"></span>
     <button class="btn ghost" id="clear">清空人工分</button>
@@ -376,6 +379,35 @@ const html = `<!DOCTYPE html>
   var state = { run: 0, session: 0 };
 
   document.getElementById('gen').textContent = '生成于 ' + D.generatedAt;
+
+  // 更新快照：本页是数据内嵌的静态快照，自己发现不了新批次，只能把线上最新发布的那份取回来。
+  // 取回后替换数据并重绘；人工分在浏览器与落盘的 human-deltas.json 里，不受影响。
+  document.getElementById('refresh').onclick = async function(){
+    var btn = this;
+    btn.disabled = true; btn.textContent = '取回中…';
+    function done(text){
+      btn.textContent = text;
+      setTimeout(function(){ btn.disabled = false; btn.textContent = '更新快照'; btn.title = ''; }, 1800);
+    }
+    try {
+      var resp = await fetch(location.pathname + '?t=' + Date.now(), {cache: 'no-store'});
+      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      var html = await resp.text();
+      var m = html.match(/<script id="payload" type="application\\/json">([\\s\\S]*?)<\\/script>/);
+      if (!m) throw new Error('取回的页面里没有快照数据');
+      var fresh = JSON.parse(m[1]);
+      if (fresh.generatedAt === D.generatedAt) { done('已是最新'); return; }
+      D = fresh;
+      document.getElementById('gen').textContent = '生成于 ' + D.generatedAt;
+      state = { run: 0, session: 0 };
+      seedSaved();
+      renderAll();
+      done('已更新');
+    } catch (e) {
+      btn.title = String((e && e.message) || e);
+      done('取回失败');
+    }
+  };
 
   function keyOf(runId, qid){ return runId + '|' + qid; }
   function clampScore(v){ return Math.min(5, Math.max(1, v)); }
