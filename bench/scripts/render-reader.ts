@@ -492,7 +492,7 @@ const html = `<!DOCTYPE html>
     var R2 = document.createElement('div');
     R2.className = 'radarBox';
     R2.innerHTML = '<div class="radarCap">四维雷达</div>' + radarSvg(dimsNow);
-    hero.appendChild(R2);
+    L.appendChild(R2); // 雷达属于左组，不能作为 hero 的第三个子元素，否则两列网格会把它挤到新行
 
     dimsNow.forEach(function(d, i){
       L.querySelectorAll('.dimrow button')[i].onclick = function(){ openSheet(i); };
