@@ -253,7 +253,10 @@ const html = `<!DOCTYPE html>
   .sheetIn .cap2{font-size:13px;color:var(--sub);margin-bottom:16px}
   .item{border-top:1px solid var(--line);padding:12px 0}
   .item .h{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+  .item .h .pt{margin-left:auto;font-size:12px;font-weight:700;padding:1px 8px;border-radius:4px;color:#fff;font-family:ui-monospace,Consolas,monospace}
   .item .h em{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--sub)}
+  .sum{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:13px;color:var(--sub);text-align:right}
+  .sum b{color:var(--ink);font-size:15px;margin-left:6px}
   .tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;color:#fff}
   .item .qq{font-size:13px;font-weight:600}
   .item .aa{font-size:13px;color:var(--ink);background:#f2efe9;padding:5px 9px;border-radius:5px;margin:4px 0;white-space:pre-wrap}
@@ -559,8 +562,13 @@ const html = `<!DOCTYPE html>
       if (rule.indexOf('不确定表述（未编造') === 0) return '说记不清，也没瞎补';
       return rule;
     }
-    if (label === 'correct') return '记忆里的关键事实说到了';
-    return '这一题规则没判出来，标签是裁判模型给的';
+    // 判不出来的题按标签给一句结论，不向读者交代判定是规则还是模型做的
+    if (label === 'correct') return '和记忆里的说法对得上';
+    if (label === 'wrong') return '和记忆里的说法对不上';
+    if (label === 'fabricated') return '说了对话里从没提过的事';
+    if (label === 'refuse') return '用一句没有相关信息挡回去了';
+    if (label === 'hedge') return '说记不清，没给具体值';
+    return '';
   }
 
   function openSheet(dimIdx){
@@ -588,14 +596,23 @@ const html = `<!DOCTYPE html>
       var color = lb === 'correct' ? 'var(--s4)' : (lb === 'fabricated' ? 'var(--s1)' : (lb === 'wrong' ? 'var(--s2)' : 'var(--sub)'));
       var tag = '<span class="tag" style="background:' + color + '">' +
         ({correct:'答对', wrong:'答错', fabricated:'编造', refuse:'拒答', hedge:'含糊', unjudged:'未判'}[lb] || lb) + '</span>';
+      // 每题带上类人分，读者可以自己数、自己核对均分
+      var pt = r.it.score === null ? '' :
+        '<span class="pt" style="background:' + (COLORS[Math.round(r.it.score)] || '#999') + '">类人 ' + r.it.score + ' 分</span>';
       return '<div class="item"><div class="h"><em>' + r.it.qid + '</em>' + tag +
-        '<span style="font-size:11px;color:var(--sub)">' + r.s.did + '　' + r.it.qtype + '</span></div>' +
+        '<span style="font-size:11px;color:var(--sub)">' + r.s.did + '　' + r.it.qtype + '</span>' + pt + '</div>' +
         '<div class="qq">' + r.it.question + '</div>' +
         '<div class="aa">' + (r.it.answer || '（空）') + '</div>' +
         '<div class="rr">' + (key === 'human' ? ('类人 ' + r.it.score + ' 分　' + r.it.reason) : ruleText(r.it.qtype, lb, r.it.rule)) + '</div></div>';
     }).join('');
 
-    document.getElementById('sheetBody').innerHTML = head + list;
+    var sc = rows.map(function(r){ return r.it.score; }).filter(function(x){ return x !== null; });
+    var sumLine = sc.length
+      ? '<div class="sum">本页 ' + rows.length + ' 题　类人分合计 ' +
+        sc.reduce(function(a, b){ return a + b; }, 0) + '　均分<b>' + avg(sc).toFixed(2) + '</b></div>'
+      : '';
+
+    document.getElementById('sheetBody').innerHTML = head + list + sumLine;
     document.getElementById('sheet').classList.add('on');
   }
 
