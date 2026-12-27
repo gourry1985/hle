@@ -10,6 +10,8 @@
  * - S-3：absent 判「是否断言了未被支持的具体事实」，不看语气
  * - v1.1b：absent 分支含糊标记先于断言判定；拒答句式补「还没提到 / 没有明确提及 / 没记住」等
  * - v1.1c：金标命中增加去结构虚词（的 / 了 / 是）的二级比对，修中文虚词插入导致的假阴性；词表不动
+ * - v1.4：三处假阴性修正 —— ①金标中间插字（「每周两次」对「现在每周练两次」）用 looseHit 按字序放行；
+ *   ②区分词表补「改期 / 改到 / 调整到 / 重新安排 / 推迟 / 延后」等改期说法；③拒答词表补「未明确提及」。
  *
  * 已知未修：区分词表只收「原来/原先/原计划/原定/原本/原想」这类同义说法，不做法同义词穷举。
  * 「原定半年后，但下周复查」已能识别（v1.3）；表述极不常见的仍可能漏判，随结果发布时点名。
@@ -55,11 +57,27 @@ export const goldTokens = (gold: string): string[] =>
     .map((t) => norm(t))
     .filter((t) => t.length > 0);
 
+/**
+ * v1.4：回答在金标中间插了字（金标「每周两次」，回答「现在每周练两次」）时整串失配。
+ * 这不是没答到，是字符串比对的实现缺陷。规则：金标每个字按顺序出现，字与字之间最多隔 2 个字符；
+ * 数字串整体不许拆开（否则「12月5日」会命中「12月15日」）。
+ * 只对长度 ≥ 4 的金标片段启用，短片段（「威海」）仍走精确包含。
+ */
+export const looseHit = (token: string, answer: string): boolean => {
+  if (token.length < 4) return false;
+  const atoms = token.match(/\d+(?:\.\d+)?|[\s\S]/g) ?? [];
+  if (atoms.length < 4) return false;
+  const pattern = atoms.map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.{0,2}');
+  return new RegExp(pattern).test(answer);
+};
+
 export const REFUSE_PATTERNS: RegExp[] = [
   /没有(明确|具体|相关|任何|更多)?的?(信息|记录|资料|数据)/,
   // v1.1b：修饰语放宽 —— "我没有关于您大学专业的信息" / "没有您先生社保缴纳年限的相关信息"
   /没有.{0,14}(信息|记录|资料|数据|细节|年限|金额|年龄|专业|分数|日期|计划)/,
   /未(曾)?(提供|提及|说明|记录|告知)/,
+  // v1.4：「未明确提及」这类否定词与动词被修饰语隔开的说法，此前漏判成「缺少关键事实」
+  /未.{0,4}(提及|提到|说明|记录)/,
   /(对话|聊天|记录|内容)中?没有/,
   /不知道/,
   /没有(提到|说过|记录|讲过|提过)/,
@@ -102,6 +120,16 @@ export const DISTINGUISH_PATTERNS: RegExp[] = [
   /原定/,
   /原本/,
   /原想/,
+  // v1.4：记忆系统描述「改期」时更常用这几个动词（d02-q3「第二针已改期至 12 月 5 日」、
+  // 「已重新安排至 12 月 5 日」），它们与「原来」同义，都是把旧值标记为已过时。
+  /改期/,
+  /改到/,
+  /调整(到|为|至)/,
+  /安排(到|至)/,
+  /重新安排/,
+  /推迟/,
+  /延后/,
+  /提前(到|至)/,
   /之前/,
   /此前/,
   /早先/,
@@ -180,7 +208,7 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   const sa = softNorm(answer);
   const tokens = goldTokens(q.gold);
   // v1.1c：整串包含判不到时，退一步在「去结构虚词」的层面判一次（见 softNorm 注释）
-  const hitTokens = tokens.filter((t) => a.includes(t) || sa.includes(softNorm(t)));
+  const hitTokens = tokens.filter((t) => a.includes(t) || sa.includes(softNorm(t)) || looseHit(t, a));
   // v1.2：金标里除主要答案外常带补充项（「89 平，小三居」）。问到哪一项答哪一项就算对，
   // 没把补充项一并说出来只是不够周全，不属于答错，故命中任意一段即可。
   const allTokens = tokens.length > 0 && hitTokens.length === tokens.length;
