@@ -1,0 +1,8 @@
+{
+  "name": "example-echo",
+  "cmd": ["node", "index.mjs"],
+  "answer": false,
+  "config": {
+    "topk": 3
+  }
+}

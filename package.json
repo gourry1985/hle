@@ -8,7 +8,9 @@
   "scripts": {
     "validate": "tsx bench/scripts/validate.ts",
     "v11": "tsx bench/scripts/make-v11.ts",
-    "material-report": "tsx bench/scripts/material-layer-report.ts"
+    "material-report": "tsx bench/scripts/material-layer-report.ts",
+    "eval": "tsx bench/scripts/run-eval.ts",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=22"

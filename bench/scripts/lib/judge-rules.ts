@@ -141,8 +141,8 @@ export const hasNumber = (s: string): boolean => /\d/.test(s);
 
 /** 回答里出现了金标中没有的数字 —— 用于 S-2「含糊不能凭空白造具体值」。 */
 export function extraNumbers(q: Question, answer: string): string[] {
-  const goldNums = stripParen(q.gold).match(/\d+(?:\.\d+)?/g) ?? [];
-  const nums = answer.match(/\d+(?:\.\d+)?/g) ?? [];
+  const goldNums: string[] = stripParen(q.gold).match(/\d+(?:\.\d+)?/g) ?? [];
+  const nums: string[] = answer.match(/\d+(?:\.\d+)?/g) ?? [];
   return nums.filter((n) => !goldNums.includes(n));
 }
 

@@ -311,7 +311,7 @@ for (const file of dialogueFiles) {
       if (q.type === 'absent' && !/从未提及/.test(q.gold))
         err(`${q.qid} 为 absent，gold 必须包含「从未提及」`);
       // 规则 8（v1.1）：干扰题三查 —— 干扰事实存在于对话、distractor_turns 对得上、跨轮主体间隔够远
-      checkInterference(q, turns, where);
+      checkInterference(q, turns);
       checkPrivacy(q.qid, `${q.question} ${q.gold}`);
     }
     (['core', 'mutable', 'fuzzy', 'absent'] as QType[]).forEach((k) => {
