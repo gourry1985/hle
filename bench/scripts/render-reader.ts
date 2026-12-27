@@ -406,14 +406,8 @@ const html = `<!DOCTYPE html>
 
   function combinedOf(dims){
     var vs = dims.filter(function(d){ return d.v !== null; }).map(function(d){ return d.v; });
-    if (!vs.length) return 0;
-    // 短板制：最低那一维占六成，其余维度均值只补四成。内容全对但表达不像人、
-    // 或者多题答不上来却从不编造，都会被最低那一维压住上限。
-    var lo = Math.min.apply(null, vs);
-    var i = vs.indexOf(lo);
-    var rest = vs.slice(0, i).concat(vs.slice(i + 1));
-    var restAvg = rest.length ? avg(rest) : lo;
-    return lo * 0.6 + restAvg * 0.4;
+    // 四维等权平均：算法直白、对外可解释，不做加权也不做短板压顶
+    return vs.length ? avg(vs) : 0;
   }
 
   function save(){ localStorage.setItem(KEY, JSON.stringify(saved)); renderAll(); }
