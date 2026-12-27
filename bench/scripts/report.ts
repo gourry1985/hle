@@ -81,4 +81,4 @@ run(renderArgs);
 
 process.stdout.write(`\n批次 ${batches.length} 个：${batches.sort().join(', ')}\n`);
 process.stdout.write(`页面：${outFile}\n`);
-process.stdout.write('看页面：npm run serve，然后浏览器打开 http://127.0.0.1:8787/\n');
+process.stdout.write('看页面：双击 results 目录里的「刷新快照.cmd」，或直接打开 results/reader.html\n');

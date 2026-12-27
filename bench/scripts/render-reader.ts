@@ -223,11 +223,23 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
 runs.sort((a, b) => (a.date < b.date ? 1 : -1));
 if (runs.length === 0) throw new Error('没有找到任何评测产物（results/*/judged/*/judged.jsonl）');
 
-// 页面要能直接读本地目录重算，就得有它拿不到的两样东西：金标和裁判模型的可读名。
-// 判分记录里不含 gold，模型名在配置里，所以单独落一份 meta.json 放在批次同级。
+// results 目录里的"刷新快照"：双击就重算 reader.html 再打开，省得记命令。
+// 用 CRLF 与英文提示写，避免 cmd 的中文编码问题。
 writeFileSync(
-  join(resultsRoot, 'meta.json'),
-  JSON.stringify({ gold: Object.fromEntries(goldMap), modelNames: Object.fromEntries(modelName) }, null, 2) + '\n',
+  join(resultsRoot, '刷新快照.cmd'),
+  [
+    '@echo off',
+    'cd /d "%~dp0..\\.."',
+    'call npx tsx bench/scripts/report.ts',
+    'if errorlevel 1 (',
+    '  echo.',
+    '  echo Failed to refresh. See the messages above.',
+    '  pause',
+    '  exit /b 1',
+    ')',
+    'start "" "%~dp0reader.html"',
+    '',
+  ].join('\r\n'),
 );
 
 const payload = { generatedAt: new Date().toISOString().slice(0, 19).replace('T', ' '), runs };
@@ -249,11 +261,6 @@ const html = `<!DOCTYPE html>
   .top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line);padding:13px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
   .brand{font-size:17px;font-weight:700;letter-spacing:.3px}
   .brand small{font-weight:400;color:var(--sub);font-size:12px;margin-left:10px;letter-spacing:0}
-  .refresh{margin-left:10px;font-size:12px;padding:2px 9px;border:1px solid var(--line);background:none;color:var(--sub);border-radius:11px;cursor:pointer;font-family:inherit;letter-spacing:0}
-  .refresh:hover{color:var(--ink);border-color:var(--ink)}
-  .refresh[disabled]{opacity:.5;cursor:default}
-  .rferr{margin-left:8px;font-size:11px;color:#b3423a;letter-spacing:0}
-  .refresh.on{border-color:var(--ink);color:var(--ink);font-weight:600}
   .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .prog{font-size:13px;color:var(--sub)}
   .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:7px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
@@ -351,7 +358,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <div class="top">
-  <div class="brand">HLE 评测结果快照阅读器<small id="gen"></small><button class="refresh" id="save" title="把当前这一份存成本地 html 文件；发给别人或留档，双击就能打开">保存快照</button></div>
+  <div class="brand">HLE 评测结果快照阅读器<small id="gen"></small></div>
   <div class="actions">
     <span class="prog" id="prog"></span>
     <button class="btn ghost" id="clear">清空人工分</button>
@@ -387,26 +394,11 @@ const html = `<!DOCTYPE html>
   seedSaved();
   var state = { run: 0, session: 0 };
 
-  // 这一页只认本地结果：要么由本地服务从 bench/results 现算，要么是"保存快照"存下来的本地文件。
+  // 这一页是本地快照：由 results 下的"刷新快照"重新生成，双击 reader.html 即可打开。
   function paintGen(){
     document.getElementById('gen').textContent = '快照更新于 ' + D.generatedAt;
   }
   paintGen();
-
-  // 保存快照：把当前这份（含数据与已填的人工分）存成本地 html，双击即可打开，也便于发给别人。
-  document.getElementById('save').onclick = function(){
-    var btn = this;
-    var html = '<!DOCTYPE html>\\n' + document.documentElement.outerHTML;
-    var name = 'HLE-快照-' + String(D.generatedAt || '').replace(/[^0-9]/g, '').slice(0, 12) + '.html';
-    var blob = new Blob([html], {type: 'text/html'});
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = name;
-    a.click();
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
-    btn.textContent = '已保存';
-    setTimeout(function(){ btn.textContent = '保存快照'; }, 1500);
-  };
 
   function keyOf(runId, qid){ return runId + '|' + qid; }
   function clampScore(v){ return Math.min(5, Math.max(1, v)); }
