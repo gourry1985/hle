@@ -222,15 +222,15 @@ const html = `<!DOCTYPE html>
   .big{font-size:64px;font-weight:700;line-height:1;letter-spacing:-2px;margin-top:2px}
   .big small{font-size:15px;font-weight:400;color:var(--sub);margin-left:7px;letter-spacing:0}
   .bigRow{display:flex;align-items:flex-start;gap:20px}
-  .objLine{font-size:12px;color:var(--sub);margin-top:10px;white-space:nowrap}
-  .objLine b{display:block;color:var(--ink);font-size:17px;font-weight:600;margin-top:2px}
+  .objLine{font-size:12px;color:var(--sub);margin-top:14px;white-space:nowrap}
+  .objLine b{color:var(--ink);font-size:17px;font-weight:600;margin-left:9px}
   .subline{font-size:13px;color:var(--sub);margin-top:6px}
   .delta{font-weight:700;margin-left:8px}
   .delta.up{color:var(--up)} .delta.down{color:var(--down)}
-  .dimrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
-  .dimrow button{border:1px dashed var(--line);background:transparent;border-radius:6px;padding:3px 9px;font-size:12px;color:var(--sub);cursor:pointer;font-family:inherit}
-  .dimrow button:hover{border-style:solid;border-color:var(--ink);color:var(--ink)}
-  .dimrow b{color:var(--ink);font-size:14px;margin-left:3px}
+  .dimrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:13px}
+  .dimrow button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:4px 11px;font-size:12px;color:var(--ink);cursor:pointer;font-family:inherit}
+  .dimrow button:hover{border-color:var(--ink)}
+  .dimrow b{color:var(--ink);font-size:15px;margin-left:4px}
   .radarBox{flex-shrink:0}
   .radarCap{font-size:11px;color:var(--sub);letter-spacing:1px;text-align:center;margin-bottom:-8px}
 
@@ -239,7 +239,8 @@ const html = `<!DOCTYPE html>
   .layer.l2{border-top:1px solid var(--line);padding-top:14px;gap:26px}
   .kv{font-size:13px;color:var(--sub)}
   .kv b{display:block;color:var(--ink);font-size:23px;font-weight:600;margin-top:2px;letter-spacing:-.5px}
-  .kv.mono b{font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:400;word-break:break-all;max-width:180px;letter-spacing:0}
+  .kv.mono{flex-basis:100%}
+  .kv.mono b{font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:400;word-break:break-all;max-width:none;letter-spacing:0}
   .bar{display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:7px;width:150px}
   .bar i{display:block;transition:flex .2s}
   .legend{font-size:10px;color:#9a9082;margin-top:4px}
@@ -463,6 +464,20 @@ const html = `<!DOCTYPE html>
     return s + '</svg>';
   }
 
+  // 1–2.99 红、3–3.99 黑、4 以上绿；维度标签用同档底色，字始终是墨色
+  function tierColor(v){
+    if (v === null) return 'var(--ink)';
+    if (v < 3) return 'var(--s1)';
+    if (v < 4) return 'var(--ink)';
+    return 'var(--s4)';
+  }
+  function tierBg(v){
+    if (v === null) return '';
+    if (v < 3) return 'background:#f5e4df;border-color:#e2bcb1';
+    if (v < 4) return 'background:#eeece6;border-color:#d9d3c7';
+    return 'background:#e0eee6;border-color:#b4d2c1';
+  }
+
   function renderHero(){
     var run = D.runs[state.run];
     var st = statsOf(run);
@@ -481,13 +496,13 @@ const html = `<!DOCTYPE html>
     L.innerHTML = '<div class="scoreCol">' +
         '<div class="cap">综合评分</div>' +
         '<div class="bigRow">' +
-          '<div class="big">' + now.toFixed(2) + '<small>/ 5</small></div>' +
+          '<div class="big" style="color:' + tierColor(now) + '">' + now.toFixed(2) + '<small>/ 5</small></div>' +
           '<div class="objLine">评测对象<b>' + run.system + '</b></div>' +
         '</div>' +
         '<div class="subline">' + run.total + ' 题　四维等权' +
           (st.edited ? '　修正前 ' + before.toFixed(2) + deltaHtml : '') + '</div>' +
         '<div class="dimrow">' + dimsNow.map(function(d, i){
-          return '<button data-dim="' + i + '">' + d.name + '<b>' + (d.v === null ? '—' : d.v.toFixed(2)) + '</b></button>';
+          return '<button data-dim="' + i + '" style="' + tierBg(d.v) + '">' + d.name + '<b>' + (d.v === null ? '—' : d.v.toFixed(2)) + '</b></button>';
         }).join('') + '</div>' +
       '</div>';
     hero.appendChild(L);
@@ -511,6 +526,7 @@ const html = `<!DOCTYPE html>
 
     RA.innerHTML =
       '<div class="layer">' +
+        '<div class="kv">类人评分<b>' + st.fin.toFixed(2) + ' / 5</b></div>' +
         '<div class="kv">裁判原分<b>' + st.raw.toFixed(2) + '</b></div>' +
         '<div class="kv">改动分<b>' + (st.edited ? ((diff >= 0 ? '+' : '') + diff.toFixed(2)) : '0.00') + '</b></div>' +
       '</div>' +
