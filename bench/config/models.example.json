@@ -1,0 +1,30 @@
+{
+  "_readme": "复制为 bench/config/models.json 后填写。空字符串代表未配置，check-models 会报出来。密钥只写环境变量名，不写值。",
+  "providers": {
+    "local": {
+      "type": "ollama",
+      "base_url": ""
+    },
+    "api": {
+      "type": "openai",
+      "base_url": "",
+      "api_key_env": ""
+    }
+  },
+  "models": {
+    "answerer": {
+      "provider": "local",
+      "model": "",
+      "temperature": 0
+    },
+    "judge": {
+      "provider": "api",
+      "model": "",
+      "temperature": 0
+    }
+  },
+  "roles": {
+    "answerer": "answerer",
+    "judges": ["judge"]
+  }
+}
