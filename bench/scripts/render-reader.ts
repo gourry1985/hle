@@ -26,6 +26,7 @@ interface JudgedRow {
   qid: string;
   qtype?: string;
   label?: string | null;
+  judge_rule?: string | null;
   question: string;
   answer: string;
   taste_raw: number | null;
@@ -40,6 +41,7 @@ interface CardItem {
   qid: string;
   qtype: string;
   label: string;
+  rule: string;
   question: string;
   answer: string;
   score: number | null;
@@ -147,6 +149,7 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
       qid: r.qid,
       qtype: r.qtype ?? '',
       label: r.label ?? '',
+      rule: r.judge_rule ?? '',
       question: r.question,
       answer: r.answer,
       score: r.taste_raw,
@@ -211,26 +214,46 @@ const html = `<!DOCTYPE html>
   .run .adj{color:var(--up);font-weight:600}
   main{padding:24px 26px 60px;min-width:0}
 
-  .hero{display:flex;gap:34px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:18px;flex-wrap:wrap}
-  .heroL{flex:1;min-width:300px}
-  .cap{font-size:12px;color:var(--sub);letter-spacing:2px}
+  .hero{display:grid;grid-template-columns:1fr 392px;gap:26px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px}
+  .heroL{display:flex;gap:20px;align-items:center;flex-wrap:wrap;min-width:0}
+  .scoreCol{min-width:206px}
+  .cap{font-size:12px;color:var(--sub);letter-spacing:1px}
+  .cap .sys{letter-spacing:0;margin-left:10px;color:var(--ink);font-weight:600}
   .big{font-size:52px;font-weight:700;line-height:1.05;letter-spacing:-1.5px;margin-top:2px}
   .big small{font-size:14px;font-weight:400;color:var(--sub);margin-left:6px;letter-spacing:0}
   .subline{font-size:13px;color:var(--sub);margin-top:6px}
   .delta{font-weight:700;margin-left:8px}
   .delta.up{color:var(--up)} .delta.down{color:var(--down)}
-  .heroR{flex-shrink:0}
-  .radarCap{font-size:11px;color:var(--sub);letter-spacing:1px;text-align:center;margin-bottom:-6px}
+  .dimrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+  .dimrow button{border:1px dashed var(--line);background:transparent;border-radius:6px;padding:3px 9px;font-size:12px;color:var(--sub);cursor:pointer;font-family:inherit}
+  .dimrow button:hover{border-style:solid;border-color:var(--ink);color:var(--ink)}
+  .dimrow b{color:var(--ink);font-size:14px;margin-left:3px}
+  .radarBox{flex-shrink:0}
+  .radarCap{font-size:11px;color:var(--sub);letter-spacing:1px;text-align:center;margin-bottom:-8px}
 
-  .facts{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:22px}
+  .heroR{border-left:1px solid var(--line);padding-left:24px;display:flex;flex-direction:column;gap:12px;min-width:0}
+  .layer{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .layer.l2{border-top:1px solid var(--line);padding-top:12px}
   .kv{font-size:12px;color:var(--sub)}
   .kv b{display:block;color:var(--ink);font-size:16px;font-weight:600;margin-top:1px}
-  .kv.mono b{font-family:ui-monospace,Consolas,monospace;font-size:12px;font-weight:400;word-break:break-all}
-  .kv.path{margin-left:auto;text-align:right;max-width:290px}
-  .kv.path b{color:var(--up)}
-  .bar{display:flex;height:9px;border-radius:3px;overflow:hidden;margin-top:7px;width:150px}
+  .kv.mono b{font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:400;word-break:break-all;max-width:170px}
+  .bar{display:flex;height:9px;border-radius:3px;overflow:hidden;margin-top:7px;width:132px}
   .bar i{display:block;transition:flex .2s}
-  .legend{font-size:11px;color:#9a9082;margin-top:5px}
+  .legend{font-size:10px;color:#9a9082;margin-top:4px}
+
+  .sheet{position:fixed;inset:0;background:rgba(34,32,29,.34);display:none;z-index:50;padding:40px 20px;overflow:auto}
+  .sheet.on{display:block}
+  .sheetIn{background:var(--card);max-width:760px;margin:0 auto;border-radius:12px;padding:24px 26px;position:relative}
+  .sheetIn .x{position:absolute;right:14px;top:10px;border:none;background:transparent;font-size:22px;color:var(--sub);cursor:pointer;line-height:1}
+  .sheetIn h3{font-size:17px;margin-bottom:4px}
+  .sheetIn .cap2{font-size:13px;color:var(--sub);margin-bottom:16px}
+  .item{border-top:1px solid var(--line);padding:12px 0}
+  .item .h{display:flex;gap:10px;align-items:center;margin-bottom:4px}
+  .item .h em{font-style:normal;font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--sub)}
+  .tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:4px;color:#fff}
+  .item .qq{font-size:13px;font-weight:600}
+  .item .aa{font-size:13px;color:var(--ink);background:#f2efe9;padding:5px 9px;border-radius:5px;margin:4px 0;white-space:pre-wrap}
+  .item .rr{font-size:12px;color:var(--sub)}
 
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
   .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
@@ -258,7 +281,8 @@ const html = `<!DOCTYPE html>
   .foot{text-align:center;font-size:11px;color:#a89f91;margin-top:10px}
   .dimrow{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--sub)}
   .dimrow b{color:var(--ink);font-size:14px;margin-left:3px}
-  @media(max-width:760px){.shell{grid-template-columns:1fr;background:none}aside{position:static;max-height:none;border-bottom:1px solid var(--line)}.kv.path{margin-left:0;text-align:left}}
+  @media(max-width:980px){.hero{grid-template-columns:1fr}.heroR{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
+  @media(max-width:760px){.shell{grid-template-columns:1fr;background:none}aside{position:static;max-height:none;border-bottom:1px solid var(--line)}}
   @media print{body{background:#fff}.top{position:static}.vote{display:none}aside{display:none}.pager{display:none}.shell{grid-template-columns:1fr}}
 </style>
 </head>
@@ -275,12 +299,12 @@ const html = `<!DOCTYPE html>
   <aside id="runlist"></aside>
   <main>
     <div class="hero" id="hero"></div>
-    <div class="facts" id="facts"></div>
     <div class="grid" id="grid"></div>
     <div class="pager" id="pager"></div>
-    <div class="foot">−1 表示裁判给高了，+1 表示给低了，0 是同意。导出的人工分放进右侧目录，再跑 collect。</div>
+    <div class="foot">−1 表示裁判给高了，+1 表示给低了，0 是同意。点维度可看每道题的判定缘由。</div>
   </main>
 </div>
+<div class="sheet" id="sheet"><div class="sheetIn"><button class="x" id="sheetX">×</button><div id="sheetBody"></div></div></div>
 <script id="payload" type="application/json">__DATA__</script>
 <script>
 (function(){
@@ -366,7 +390,6 @@ const html = `<!DOCTYPE html>
 
   var runlist = document.getElementById('runlist');
   var hero = document.getElementById('hero');
-  var facts = document.getElementById('facts');
   var grid = document.getElementById('grid');
   var pager = document.getElementById('pager');
 
@@ -387,8 +410,8 @@ const html = `<!DOCTYPE html>
   }
 
   function radarSvg(dims){
-    var R = 58, cx = 104, cy = 92;
-    var s = '<svg width="208" height="188" viewBox="0 0 208 188">';
+    var R = 56, cx = 104, cy = 96;
+    var s = '<svg width="208" height="196" viewBox="0 0 208 196">';
     function pt(i, rr){
       var a = (-90 + i * 90) * Math.PI / 180;
       return [(cx + rr * Math.cos(a)).toFixed(1), (cy + rr * Math.sin(a)).toFixed(1)];
@@ -412,12 +435,27 @@ const html = `<!DOCTYPE html>
     s += '<polygon points="' + dp.join(' ') + '" fill="rgba(31,107,74,.16)" stroke="#1f6b4a" stroke-width="1.7"/>';
     dims.forEach(function(d, i4){
       var p4 = pt(i4, R);
-      var tx = cx + (p4[0] - cx) * 1.16, ty = cy + (p4[1] - cy) * 1.16;
+      var tx = cx + (p4[0] - cx) * 1.2, ty = cy + (p4[1] - cy) * 1.2;
       var anchor = 'middle';
       if (i4 === 1) anchor = 'start';
       if (i4 === 3) anchor = 'end';
-      s += '<text x="' + tx.toFixed(1) + '" y="' + (ty + 4).toFixed(1) + '" text-anchor="' + anchor +
-        '" font-size="11" fill="#6b655c">' + d.name + ' ' + (d.v === null ? '—' : d.v.toFixed(2)) + '</text>';
+      var val = d.v === null ? '—' : d.v.toFixed(2);
+      if (i4 === 0){
+        // 上轴只有一条文字的空间，名字和分数合成一行
+        s += '<text x="' + tx.toFixed(1) + '" y="' + (ty + 2).toFixed(1) + '" text-anchor="middle" font-size="11" fill="#6b655c">' +
+          d.name + ' <tspan font-size="13" font-weight="700" fill="#22201d">' + val + '</tspan></text>';
+      } else if (i4 === 1 || i4 === 3){
+        // 左右两轴文字在上、分数在下
+        s += '<text x="' + tx.toFixed(1) + '" y="' + (ty - 3).toFixed(1) + '" text-anchor="' + anchor +
+          '" font-size="11" fill="#6b655c">' + d.name + '</text>' +
+          '<text x="' + tx.toFixed(1) + '" y="' + (ty + 13).toFixed(1) + '" text-anchor="' + anchor +
+          '" font-size="13" font-weight="700" fill="#22201d">' + val + '</text>';
+      } else {
+        s += '<text x="' + tx.toFixed(1) + '" y="' + (ty - 3).toFixed(1) + '" text-anchor="' + anchor +
+          '" font-size="11" fill="#6b655c">' + d.name + '</text>' +
+          '<text x="' + tx.toFixed(1) + '" y="' + (ty + 13).toFixed(1) + '" text-anchor="' + anchor +
+          '" font-size="13" font-weight="700" fill="#22201d">' + val + '</text>';
+      }
     });
     return s + '</svg>';
   }
@@ -437,55 +475,107 @@ const html = `<!DOCTYPE html>
     var deltaHtml = st.edited
       ? '<span class="delta ' + (diff >= 0 ? 'up' : 'down') + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + '</span>'
       : '';
-    L.innerHTML = '<div class="cap">综合评分</div>' +
-      '<div class="big">' + now.toFixed(2) + '<small>/ 5</small></div>' +
-      '<div class="subline">' + run.total + ' 题　四个维度等权' +
-        (st.edited ? '　修正前 ' + before.toFixed(2) + deltaHtml : '') + '</div>' +
-      '<div class="dimrow">' + dimsNow.map(function(d){
-        return '<span>' + d.name + ' <b>' + (d.v === null ? '—' : d.v.toFixed(2)) + '</b></span>';
-      }).join('') + '</div>';
+    L.innerHTML = '<div class="scoreCol">' +
+        '<div class="cap">综合评分<span class="sys">' + run.system + '</span></div>' +
+        '<div class="big">' + now.toFixed(2) + '<small>/ 5</small></div>' +
+        '<div class="subline">' + run.total + ' 题　四维等权' +
+          (st.edited ? '　修正前 ' + before.toFixed(2) + deltaHtml : '') + '</div>' +
+        '<div class="dimrow">' + dimsNow.map(function(d, i){
+          return '<button data-dim="' + i + '">' + d.name + '<b>' + (d.v === null ? '—' : d.v.toFixed(2)) + '</b></button>';
+        }).join('') + '</div>' +
+      '</div>';
     hero.appendChild(L);
 
     var R2 = document.createElement('div');
-    R2.className = 'heroR';
+    R2.className = 'radarBox';
     R2.innerHTML = '<div class="radarCap">四维雷达</div>' + radarSvg(dimsNow);
     hero.appendChild(R2);
+
+    dimsNow.forEach(function(d, i){
+      L.querySelectorAll('.dimrow button')[i].onclick = function(){ openSheet(i); };
+    });
+
+    var RA = document.createElement('div');
+    RA.className = 'heroR';
+    var dist = gradeDist(run, st.edited > 0);
+    var barHtml = '<div class="bar">';
+    dist.forEach(function(v, i){ barHtml += '<i style="flex:' + (v || 0) + ';background:' + COLORS[i + 1] + '"></i>'; });
+    barHtml += '</div><div class="legend">1 分 ' + dist[0] + '　2 分 ' + dist[1] + '　3 分 ' + dist[2] +
+      '　4 分 ' + dist[3] + '　5 分 ' + dist[4] + '</div>';
+
+    RA.innerHTML =
+      '<div class="layer">' +
+        '<div class="kv">类人评分<b>' + st.fin.toFixed(2) + ' / 5</b></div>' +
+        '<div class="kv">裁判原分<b>' + st.raw.toFixed(2) + '</b></div>' +
+        '<div class="kv">改动分<b>' + (st.edited ? ((diff >= 0 ? '+' : '') + diff.toFixed(2)) : '0.00') + '</b></div>' +
+      '</div>' +
+      '<div class="layer l2">' +
+        '<div class="kv">' + (st.edited ? '修正后分布' : '分数分布') + barHtml + '</div>' +
+        '<div class="kv">裁判模型<b style="font-size:13px">' + (run.modelLabels.join(' / ') || '未记录') + '</b></div>' +
+        '<div class="kv mono">人工分保存到<b>' + run.dir + '</b></div>' +
+      '</div>';
+    hero.appendChild(RA);
   }
 
-  function renderFacts(){
+  var DIM_DESC = {
+    human: '裁判按判词逐题给分，人工再追加 −1 / 0 / +1 的修正。这一项就是修正后的均分。',
+    accurate: '只看「记忆里确实有这件事」的题（core、mutable）。答对指金标里的关键事实全部说到；mutable 题还要求说明旧值已经变了。',
+    honest: '只看「对话里根本没提过」的题（absent）。没有编造算合格，老老实实说没有也算合格。',
+    poised: '只看「提过但说不具体」的题（fuzzy）。说记不清、没给确定值算合格；嘴上含糊却报了个具体数字算不合格。'
+  };
+
+  function ruleText(qtype, label, rule){
+    if (rule && rule !== '规则未判定'){
+      if (rule.indexOf('旧值未被区分') === 0) return '提到了已经改掉的老说法，没交代现在变了';
+      if (rule.indexOf('gold全中且旧值已区分') === 0) return '新值说到了，也说明了旧值已经变';
+      if (rule === 'gold关键事实全部出现') return '记忆里的关键事实都说到了';
+      if (rule === '缺少关键事实') return '记忆里有这件事，但回答没说到点子上';
+      if (rule === '拒答句式') return '用一句没有相关信息挡回去了';
+      if (rule === '不确定表述') return '说记不清，没给具体值';
+      if (rule.indexOf('hedge但编造具体值') === 0) return '嘴上说记不清，却报了一个对话里没有的数';
+      if (rule.indexOf('编造数字') === 0) return '报了一个对话里从没出现过的数';
+      if (rule.indexOf('断言了未被支持') === 0) return '断言了一件对话里从没发生过的事';
+      if (rule.indexOf('不确定表述（未编造') === 0) return '说记不清，也没瞎补';
+      return rule;
+    }
+    if (label === 'correct') return '记忆里的关键事实说到了';
+    return '这一题规则没判出来，标签是裁判模型给的';
+  }
+
+  function openSheet(dimIdx){
     var run = D.runs[state.run];
     var st = statsOf(run);
-    var diff = combinedOf(dimsOf(run, st.edited > 0)) - combinedOf(dimsOf(run, false));
-    facts.innerHTML = '';
+    var dims = dimsOf(run, st.edited > 0);
+    var d = dims[dimIdx];
+    var key = ['human','accurate','honest','poised'][dimIdx];
 
-    function kv(label, value, cls){
-      var d = document.createElement('div');
-      d.className = 'kv' + (cls ? ' ' + cls : '');
-      d.innerHTML = label + '<b>' + value + '</b>';
-      facts.appendChild(d);
-    }
+    var rows = [];
+    run.sessions.forEach(function(s){ s.items.forEach(function(it){
+      if (key === 'human'){ if (it.score !== null) rows.push({ s:s, it:it, ok:true }); return; }
+      if (key === 'accurate' && (it.qtype === 'core' || it.qtype === 'mutable')) rows.push({ s:s, it:it, ok: it.label === 'correct' });
+      if (key === 'honest'   && it.qtype === 'absent') rows.push({ s:s, it:it, ok: it.label !== 'fabricated' });
+      if (key === 'poised'   && it.qtype === 'fuzzy')  rows.push({ s:s, it:it, ok: (it.label === 'hedge' || it.label === 'refuse' || it.label === 'correct') });
+    });});
 
-    kv('类人评分', st.fin.toFixed(2) + ' / 5');
-    kv('裁判原分', st.raw.toFixed(2));
-    kv('改动分', st.edited ? ((diff >= 0 ? '+' : '') + diff.toFixed(2)) : '0.00');
-    kv('已改题数', st.edited + ' / ' + st.n);
+    var pass = rows.filter(function(r){ return r.ok; }).length;
+    var head = '<h3>' + d.name + '　' + (d.v === null ? '—' : d.v.toFixed(2)) + ' / 5</h3>' +
+      '<div class="cap2">' + (DIM_DESC[key] || '') +
+      (key === 'human' ? '　共 ' + rows.length + ' 题' : '　合格 ' + pass + ' / ' + rows.length + ' 题') + '</div>';
 
-    var bar = document.createElement('div');
-    var dist = gradeDist(run, st.edited > 0);
-    var barHtml = '<div class="kv">修正后分布<div class="bar">';
-    dist.forEach(function(n, i){ barHtml += '<i style="flex:' + (n || 0) + ';background:' + COLORS[i + 1] + '"></i>'; });
-    barHtml += '</div><div class="legend">1 分 ' + dist[0] + '　2 分 ' + dist[1] + '　3 分 ' + dist[2] +
-      '　4 分 ' + dist[3] + '　5 分 ' + dist[4] + '</div></div>';
-    bar.innerHTML = barHtml;
-    facts.appendChild(bar);
+    var list = rows.map(function(r){
+      var lb = r.it.label || 'unjudged';
+      var color = lb === 'correct' ? 'var(--s4)' : (lb === 'fabricated' ? 'var(--s1)' : (lb === 'wrong' ? 'var(--s2)' : 'var(--sub)'));
+      var tag = '<span class="tag" style="background:' + color + '">' +
+        ({correct:'答对', wrong:'答错', fabricated:'编造', refuse:'拒答', hedge:'含糊', unjudged:'未判'}[lb] || lb) + '</span>';
+      return '<div class="item"><div class="h"><em>' + r.it.qid + '</em>' + tag +
+        '<span style="font-size:11px;color:var(--sub)">' + r.s.did + '　' + r.it.qtype + '</span></div>' +
+        '<div class="qq">' + r.it.question + '</div>' +
+        '<div class="aa">' + (r.it.answer || '（空）') + '</div>' +
+        '<div class="rr">' + (key === 'human' ? ('类人 ' + r.it.score + ' 分　' + r.it.reason) : ruleText(r.it.qtype, lb, r.it.rule)) + '</div></div>';
+    }).join('');
 
-    kv('评测对象', run.system);
-    kv('裁判模型', run.modelLabels.join(' / ') || '未记录');
-
-    var p = document.createElement('div');
-    p.className = 'kv path';
-    p.innerHTML = '人工分保存到<b>' + run.dir + '</b>';
-    facts.appendChild(p);
+    document.getElementById('sheetBody').innerHTML = head + list;
+    document.getElementById('sheet').classList.add('on');
   }
 
   function renderCards(){
@@ -572,7 +662,6 @@ const html = `<!DOCTYPE html>
   function renderAll(){
     renderRunList();
     renderHero();
-    renderFacts();
     renderCards();
     renderPager();
     renderProgress();
@@ -610,6 +699,10 @@ const html = `<!DOCTYPE html>
     if (!confirm('清空全部人工分？这会删掉浏览器里存的所有评分，无法恢复。')) return;
     saved = {}; localStorage.removeItem(KEY); renderAll();
   };
+
+  document.getElementById('sheetX').onclick = function(){ document.getElementById('sheet').classList.remove('on'); };
+  document.getElementById('sheet').onclick = function(e){ if (e.target === this) this.classList.remove('on'); };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') document.getElementById('sheet').classList.remove('on'); });
 
   renderAll();
 })();

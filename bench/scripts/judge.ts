@@ -25,6 +25,7 @@ interface JudgeRecord {
   qid: string;
   qtype?: string;
   label?: string;
+  judge?: { rule?: string | null } | null;
   question?: string;
   answer?: string;
   [k: string]: unknown;
@@ -232,6 +233,8 @@ async function main(): Promise<void> {
       qtype: rec.qtype,
       // 规则脚本给出的对错标签原样带过来，报告里与类人分并排，不合并成一个数
       label: rec.label ?? null,
+      // 规则判定的理由原句，供阅读器把客观维度得分追到具体那一条
+      judge_rule: rec.judge?.rule ?? null,
       question,
       answer: rec.answer ?? '',
       taste_raw: scores.length > 0 ? Number(mean(scores).toFixed(2)) : null,
