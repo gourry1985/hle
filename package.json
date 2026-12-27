@@ -1,0 +1,21 @@
+{
+  "name": "hle-bench",
+  "version": "0.1.0",
+  "private": true,
+  "description": "类人记忆评测：数据集、判分规则与校验脚本",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "validate": "tsx bench/scripts/validate.ts",
+    "v11": "tsx bench/scripts/make-v11.ts",
+    "material-report": "tsx bench/scripts/material-layer-report.ts"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}
