@@ -264,8 +264,8 @@ const html = `<!DOCTYPE html>
   .cap{font-size:12px;color:var(--sub);letter-spacing:1px}
   .big{font-size:64px;font-weight:700;line-height:1;letter-spacing:-2px;margin-top:2px}
   .big small{font-size:15px;font-weight:400;color:var(--sub);margin-left:7px;letter-spacing:0}
-  .bigRow{display:flex;align-items:flex-start;gap:20px}
-  .objLine{font-size:12px;color:var(--sub);margin-top:14px;white-space:nowrap}
+  .bigRow{display:flex;align-items:flex-end;gap:20px}
+  .objLine{font-size:12px;color:var(--sub);margin:0 0 8px 0;white-space:nowrap}
   .objLine b{color:var(--ink);font-size:17px;font-weight:600;margin-left:9px}
   .subline{font-size:13px;color:var(--sub);margin-top:6px}
   .delta{font-weight:700;margin-left:8px}
