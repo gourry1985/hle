@@ -230,7 +230,7 @@ writeFileSync(
   JSON.stringify({ gold: Object.fromEntries(goldMap), modelNames: Object.fromEntries(modelName) }, null, 2) + '\n',
 );
 
-const payload = { generatedAt: new Date().toISOString().slice(0, 16).replace('T', ' '), runs };
+const payload = { generatedAt: new Date().toISOString().slice(0, 19).replace('T', ' '), runs };
 
 const html = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -351,7 +351,7 @@ const html = `<!DOCTYPE html>
 </head>
 <body>
 <div class="top">
-  <div class="brand">HLE 评测结果快照阅读器<small id="gen"></small><button class="refresh on" id="loadlocal" title="选一次 bench/results 目录，页面直接读里面的判分记录重算，不用发布、也不用重新生成">读取本地结果</button><button class="refresh" id="refresh" title="取回线上已发布的最新一版。本页不读本地文件，本地新跑的结果要先发布才拿得到。">取回线上版</button></div>
+  <div class="brand">HLE 评测结果快照阅读器<small id="gen"></small><button class="refresh" id="save" title="把当前这一份存成本地 html 文件；发给别人或留档，双击就能打开">保存快照</button></div>
   <div class="actions">
     <span class="prog" id="prog"></span>
     <button class="btn ghost" id="clear">清空人工分</button>
@@ -387,177 +387,29 @@ const html = `<!DOCTYPE html>
   seedSaved();
   var state = { run: 0, session: 0 };
 
-  // 两种来源：内嵌快照（线上发布版）与本地目录实时读取，页头要说清看的是哪一种
+  // 这一页只认本地结果：要么由本地服务从 bench/results 现算，要么是"保存快照"存下来的本地文件。
   function paintGen(){
-    document.getElementById('gen').textContent =
-      (D.source === 'local' ? '本地读取 · ' : '快照生成于 ') + D.generatedAt;
+    document.getElementById('gen').textContent = '快照更新于 ' + D.generatedAt;
   }
   paintGen();
 
-  // 更新快照：本页是数据内嵌的静态快照，自己发现不了新批次，只能把线上最新发布的那份取回来。
-  // 只取静态 HTML，不跑判分、不重跑 report，也不动本地文件；人工分在浏览器与落盘的 human-deltas.json 里，不受影响。
-  document.getElementById('refresh').onclick = async function(){
+  // 保存快照：把当前这份（含数据与已填的人工分）存成本地 html，双击即可打开，也便于发给别人。
+  document.getElementById('save').onclick = function(){
     var btn = this;
-    var gen = document.getElementById('gen');
-    btn.disabled = true; btn.textContent = '取回中…';
-    var stale = document.querySelector('.rferr'); if (stale) stale.remove();
-
-    function reset(){ btn.disabled = false; btn.textContent = '更新快照'; }
-    function flash(text){ btn.textContent = text; setTimeout(reset, 1800); }
-    function fail(msg){
-      btn.textContent = '取回失败';
-      var s = document.createElement('span');
-      s.className = 'rferr'; s.textContent = msg;
-      gen.after(s);
-      setTimeout(function(){ if (s.parentNode) s.remove(); }, 9000);
-      setTimeout(reset, 1800);
-    }
-
-    async function grab(){
-      var resp;
-      try {
-        resp = await fetch(location.pathname + '?t=' + Date.now(), {cache: 'no-store'});
-      } catch (netErr) {
-        throw new Error('连不上线上页面（网络请求失败），不是没有新报告');
-      }
-      if (!resp.ok) throw new Error('线上返回 HTTP ' + resp.status + '，这次取回没成功');
-      var html = await resp.text();
-      var m = html.match(/<script id="payload" type="application\\/json">([\\s\\S]*?)<\\/script>/);
-      if (!m) throw new Error('线上页面里没有快照数据，可能正在发布，稍后再点');
-      var json;
-      try {
-        json = JSON.parse(m[1]);
-      } catch (parseErr) {
-        throw new Error('线上快照数据不完整，可能正在发布，稍后再点');
-      }
-      return json;
-    }
-
-    try {
-      var fresh = null;
-      var waits = [1500, 3000, 5000];   // 发布生效常有几秒空窗，先自己退避重试，别让人手动点
-      for (var i = 0; i <= waits.length; i++) {
-        try {
-          fresh = await grab();
-          break;
-        } catch (err) {
-          if (i === waits.length) throw err;
-          btn.textContent = '重试中…';
-          await new Promise(function(r){ setTimeout(r, waits[i]); });
-        }
-      }
-      if (fresh.generatedAt === D.generatedAt) { flash('已是最新'); return; }
-      D = fresh;
-      D.source = 'remote';
-      paintGen();
-      state = { run: 0, session: 0 };
-      seedSaved();
-      renderAll();
-      flash('已更新');
-    } catch (e) {
-      fail(String((e && e.message) || e));
-    }
+    var html = '<!DOCTYPE html>\\n' + document.documentElement.outerHTML;
+    var name = 'HLE-快照-' + String(D.generatedAt || '').replace(/[^0-9]/g, '').slice(0, 12) + '.html';
+    var blob = new Blob([html], {type: 'text/html'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+    btn.textContent = '已保存';
+    setTimeout(function(){ btn.textContent = '保存快照'; }, 1500);
   };
 
-  // 读取本地结果目录：浏览器碰不到磁盘，必须由人点一次选目录。
-  // 选定后页面直接解析 judged.jsonl 现场重算，把新报告复制进批次目录、点一次就能看到，不用发布。
-  document.getElementById('loadlocal').onclick = async function(){
-    var btn = this;
-    var gen = document.getElementById('gen');
-    if (!window.showDirectoryPicker){ alert('这个浏览器不支持选择文件夹，用 Chrome 或 Edge 打开'); return; }
-    var stale = document.querySelector('.rferr'); if (stale) stale.remove();
-    btn.disabled = true; btn.textContent = '读取中…';
-    try {
-      var root = await window.showDirectoryPicker({ mode: 'read' });
-      var meta = { gold:{}, modelNames:{} };
-      try {
-        var mfh = await root.getFileHandle('meta.json');
-        meta = JSON.parse(await (await mfh.getFile()).text());
-      } catch(e){}
-
-      var runs = [];
-      for await (var ent of root.values()){
-        if (ent.kind !== 'directory') continue;
-        if (ent.name.charAt(0) === '_' || ent.name.charAt(0) === '.') continue;
-        var judgedDir = null;
-        try { judgedDir = await ent.getDirectoryHandle('judged'); } catch(e){ continue; }
-
-        var rows = [], groups = new Map();
-        for await (var sub of judgedDir.values()){
-          if (sub.kind !== 'directory') continue;
-          var fh = null;
-          try { fh = await sub.getFileHandle('judged.jsonl'); } catch(e){ continue; }
-          var text = await (await fh.getFile()).text();
-          text.split('\\n').forEach(function(line){
-            line = line.trim(); if (!line) return;
-            var r; try { r = JSON.parse(line); } catch(e){ return; }
-            rows.push(r);
-            var did = r.did || sub.name;
-            if (!groups.has(did)) groups.set(did, { name: did, items: [] });
-            groups.get(did).items.push(r);
-          });
-        }
-        if (!rows.length) continue;
-
-        var human = {};
-        try {
-          var hfh = await ent.getFileHandle('human-deltas.json');
-          var arr = JSON.parse(await (await hfh.getFile()).text());
-          (arr || []).forEach(function(e){ if (e && typeof e.human_delta === 'number') human[e.qid] = e; });
-        } catch(e){}
-
-        var first = rows[0];
-        var judgeKeys = Object.keys(first.judges || {});
-        var sessions = [];
-        groups.forEach(function(g){
-          sessions.push({ name: g.name, items: g.items.map(function(r){
-            var h = human[r.qid];
-            return {
-              qid: r.qid, qtype: r.qtype, label: r.label, rule: r.judge_rule || '',
-              gold: (meta.gold && meta.gold[r.qid]) || '',
-              question: r.question, answer: r.answer,
-              score: (typeof r.taste_raw === 'number' ? r.taste_raw : null),
-              reason: r.deduct || '',
-              evidence: (r.evidence || []).map(function(e){ return { turn: e.turn, content: e.content }; }),
-              humanDelta: h ? h.human_delta : (typeof r.human_delta === 'number' ? r.human_delta : null),
-              humanReason: (h && h.human_reason) || r.human_reason || ''
-            };
-          }) });
-        });
-
-        var dist = [0,0,0,0,0];
-        rows.forEach(function(r){ if (typeof r.taste_raw === 'number') dist[Math.round(r.taste_raw)-1]++; });
-        runs.push({
-          id: ent.name,
-          dir: '本地 bench/results/' + ent.name + '/',
-          date: String(first.judged_at || '').slice(0,16).replace('T',' '),
-          system: first.system || '未标注',
-          judges: judgeKeys,
-          modelLabels: judgeKeys.map(function(k){ return (meta.modelNames && meta.modelNames[k]) || k; }),
-          total: rows.length, mean: 0, dist: dist,
-          sessions: sessions
-        });
-      }
-      if (!runs.length) throw new Error('这个目录里没有判分结果，需要 <批次>/judged/<段>/judged.jsonl 这样的结构');
-      runs.sort(function(a,b){ return a.date < b.date ? 1 : -1; });
-      D = { generatedAt: new Date().toISOString().slice(0,16).replace('T',' '), source: 'local', runs: runs };
-      state = { run: 0, session: 0 };
-      seedSaved();
-      renderAll();
-      paintGen();
-      btn.textContent = '已读取 ' + runs.length + ' 个批次';
-      setTimeout(function(){ btn.disabled = false; btn.textContent = '读取本地结果'; }, 1800);
-    } catch (e) {
-      btn.disabled = false; btn.textContent = '读取本地结果';
-      if (e && e.name === 'AbortError') return;   // 取消选择，不算失败
-      var s = document.createElement('span');
-      s.className = 'rferr'; s.textContent = String((e && e.message) || e);
-      gen.after(s);
-      setTimeout(function(){ if (s.parentNode) s.remove(); }, 9000);
-    }
-  };
-
-  function keyOf(runId, qid){ return runId + '|' + qid; }  function clampScore(v){ return Math.min(5, Math.max(1, v)); }
+  function keyOf(runId, qid){ return runId + '|' + qid; }
+  function clampScore(v){ return Math.min(5, Math.max(1, v)); }
   function deltaOf(runId, qid){
     var v = saved[keyOf(runId, qid)];
     if (!v || v.d === null || v.d === undefined) return null;
