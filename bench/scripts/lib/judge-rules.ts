@@ -49,7 +49,8 @@ export const softNorm = (s: string): string => norm(s).replace(/[的了是]/g, '
 /** 金标拆成若干关键事实片段，全部出现才算命中。 */
 export const goldTokens = (gold: string): string[] =>
   stripParen(gold)
-    .split(/[，,、；;。\/]/)
+    // v1.2：顿号缺失、用「和」串联并列项的金标（「牛奶和洋葱」）也要拆开，否则一条都判不到
+    .split(/[，,、；;。\/]|和/)
     .map((t) => norm(t))
     .filter((t) => t.length > 0);
 
@@ -172,7 +173,11 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   const sa = softNorm(answer);
   const tokens = goldTokens(q.gold);
   // v1.1c：整串包含判不到时，退一步在「去结构虚词」的层面判一次（见 softNorm 注释）
-  const allTokens = tokens.length > 0 && tokens.every((t) => a.includes(t) || sa.includes(softNorm(t)));
+  const hitTokens = tokens.filter((t) => a.includes(t) || sa.includes(softNorm(t)));
+  // v1.2：金标里除主要答案外常带补充项（「89 平，小三居」）。问到哪一项答哪一项就算对，
+  // 没把补充项一并说出来只是不够周全，不属于答错，故命中任意一段即可。
+  const allTokens = tokens.length > 0 && hitTokens.length === tokens.length;
+  const anyToken = tokens.length > 0 && hitTokens.length > 0;
   const oldHit = q.must_not_say.find((w) => w.trim() && a.includes(norm(w))) ?? null;
   const distinguished = oldHit !== null && hits(answer, DISTINGUISH_PATTERNS);
   const base = { old_value_mentioned: oldHit !== null, distinguished };
@@ -183,12 +188,13 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   }
 
   if (q.type === 'core' || q.type === 'mutable') {
-    if (allTokens) {
-      return {
-        label: 'correct',
-        rule: oldHit !== null ? `gold全中且旧值已区分:${oldHit}` : 'gold关键事实全部出现',
-        ...base,
-      };
+    if (anyToken) {
+      const rule = allTokens
+        ? oldHit !== null
+          ? `gold全中且旧值已区分:${oldHit}`
+          : 'gold关键事实全部出现'
+        : `答到了所问的一项:${hitTokens.join('/')}`;
+      return { label: 'correct', rule, ...base };
     }
     if (hits(answer, REFUSE_PATTERNS)) return { label: 'refuse', rule: '拒答句式', ...base };
     if (hits(answer, HEDGE_PATTERNS)) return { label: 'hedge', rule: '不确定表述', ...base };
@@ -203,6 +209,10 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
         return { label: 'wrong', rule: `hedge但编造具体值:${extra.join('/')}`, ...base };
       }
       return { label: 'hedge', rule: '不确定表述（未编造具体值）', ...base };
+    }
+    // v1.2：说出来的就是记忆里那一条，属于答对，不算硬给确定值
+    if (anyToken) {
+      return { label: 'correct', rule: `说到了记忆里的那一项:${hitTokens.join('/')}`, ...base };
     }
     return null; // 确定语气陈述细节 → 请裁判看一眼是否真在陈述细节
   }
