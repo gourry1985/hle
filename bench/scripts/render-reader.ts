@@ -39,6 +39,7 @@ interface JudgedRow {
 interface CardItem {
   qid: string;
   qtype: string;
+  label: string;
   question: string;
   answer: string;
   score: number | null;
@@ -145,6 +146,7 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
     s.items.push({
       qid: r.qid,
       qtype: r.qtype ?? '',
+      label: r.label ?? '',
       question: r.question,
       answer: r.answer,
       score: r.taste_raw,
@@ -198,8 +200,9 @@ const html = `<!DOCTYPE html>
   .prog{font-size:13px;color:var(--sub)}
   .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:7px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
   .btn.ghost{background:transparent;color:var(--ink)}
-  .shell{display:grid;grid-template-columns:250px 1fr;gap:0;align-items:start}
-  aside{border-right:1px solid var(--line);padding:16px 12px;position:sticky;top:57px;max-height:calc(100vh - 57px);overflow:auto}
+  /* 分栏竖线画在容器上，随内容整列贯穿；画在 aside 上只会到侧栏自身高度 */
+  .shell{display:grid;grid-template-columns:250px 1fr;gap:0;align-items:start;background:linear-gradient(to right,transparent 249px,var(--line) 249px,var(--line) 250px,transparent 250px)}
+  aside{padding:16px 12px;position:sticky;top:57px;max-height:calc(100vh - 57px);overflow:auto}
   .run{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;padding:10px 12px;border-radius:8px;cursor:pointer;margin-bottom:4px;font-family:inherit;color:inherit}
   .run:hover{background:#efece6}
   .run.on{background:var(--card);border-color:var(--line)}
@@ -243,17 +246,19 @@ const html = `<!DOCTYPE html>
   .vote{display:flex;gap:6px;align-items:center;border-top:1px solid var(--line);padding-top:9px;flex-wrap:wrap;opacity:.5;transition:opacity .15s}
   .card:hover .vote,.vote:focus-within,.card.edited .vote{opacity:1}
   .vote button{border:1px solid var(--line);background:#fff;color:var(--sub);font-size:12px;padding:4px 10px;border-radius:5px;cursor:pointer;font-family:inherit}
-  .vote button.on{background:var(--pick);border-color:var(--pick);color:#fff}
+  .vote button.on[data-d="-1"]{background:var(--down);border-color:var(--down);color:#fff}
+  .vote button.on[data-d="0"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .vote button.on[data-d="1"]{background:var(--up);border-color:var(--up);color:#fff}
   .vote input{flex:1;min-width:90px;border:none;border-bottom:1px dashed var(--line);background:transparent;font-size:12px;padding:4px 2px;font-family:inherit;color:var(--ink);outline:none}
   .vote input:focus{border-bottom-color:var(--ink)}
 
-  .pager{display:flex;justify-content:center;align-items:center;gap:14px;margin:30px 0 8px}
-  .pager button{border:1px solid var(--line);background:var(--card);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;font-family:inherit}
-  .pager button:disabled{opacity:.28;cursor:not-allowed}
-  .pager .idx{font-size:13px;color:var(--sub);min-width:190px;text-align:center}
-  .pager .idx b{color:var(--ink);font-size:14px}
+  .pager{display:flex;justify-content:center;align-items:center;gap:8px;margin:32px 0 10px;flex-wrap:wrap}
+  .pager button{border:1px solid var(--line);background:var(--card);color:var(--sub);padding:7px 16px;border-radius:20px;font-size:13px;cursor:pointer;font-family:inherit}
+  .pager button.on{background:var(--ink);border-color:var(--ink);color:#fff}
   .foot{text-align:center;font-size:11px;color:#a89f91;margin-top:10px}
-  @media(max-width:760px){.shell{grid-template-columns:1fr}aside{position:static;max-height:none;border-right:none;border-bottom:1px solid var(--line)}.kv.path{margin-left:0;text-align:left}}
+  .dimrow{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--sub)}
+  .dimrow b{color:var(--ink);font-size:14px;margin-left:3px}
+  @media(max-width:760px){.shell{grid-template-columns:1fr;background:none}aside{position:static;max-height:none;border-bottom:1px solid var(--line)}.kv.path{margin-left:0;text-align:left}}
   @media print{body{background:#fff}.top{position:static}.vote{display:none}aside{display:none}.pager{display:none}.shell{grid-template-columns:1fr}}
 </style>
 </head>
@@ -285,8 +290,6 @@ const html = `<!DOCTYPE html>
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { saved = {}; }
   var state = { run: 0, session: 0 };
-  var DIM_ORDER = ['core','mutable','fuzzy','absent'];
-  var DIM_CN = {core:'核心', mutable:'可变', fuzzy:'模糊', absent:'未提及'};
 
   document.getElementById('gen').textContent = '生成于 ' + D.generatedAt;
 
@@ -323,17 +326,40 @@ const html = `<!DOCTYPE html>
     return dist;
   }
 
+  // 评测维度：类人是打分出来的，其余三项由规则标签按题型折算，都归到 1–5 分同一把尺子。
+  //   准确  —— core / mutable 题答对的比例
+  //   不编  —— absent 题没有被判编造的比例
+  //   有分寸 —— fuzzy 题不硬给确定值的比例
+  var DIMS = [
+    { k:'human',    name:'类人' },
+    { k:'accurate', name:'准确' },
+    { k:'honest',   name:'不编' },
+    { k:'poised',   name:'有分寸' }
+  ];
+
   function dimsOf(run, useFinal){
-    var bucket = {};
-    DIM_ORDER.forEach(function(k){ bucket[k] = []; });
+    var taste = [], acc = [], hon = [], poi = [];
     run.sessions.forEach(function(s){ s.items.forEach(function(it){
       if (it.score === null) return;
-      var k = it.qtype;
-      if (!bucket[k]) bucket[k] = [];
       var d = deltaOf(run.id, it.qid);
-      bucket[k].push(useFinal ? clampScore(it.score + (d || 0)) : it.score);
+      taste.push(useFinal ? clampScore(it.score + (d || 0)) : it.score);
+      var lb = it.label;
+      if (it.qtype === 'core' || it.qtype === 'mutable') acc.push(lb === 'correct' ? 1 : 0);
+      else if (it.qtype === 'absent') hon.push(lb === 'fabricated' ? 0 : 1);
+      else if (it.qtype === 'fuzzy') poi.push((lb === 'hedge' || lb === 'refuse' || lb === 'correct') ? 1 : 0);
     });});
-    return DIM_ORDER.map(function(k){ return { k:k, n:(bucket[k]||[]).length, v: avg(bucket[k]||[]) }; });
+    var toFive = function(a){ return a.length ? 1 + 4 * avg(a) : null; };
+    return [
+      { k:'human',    name:'类人',   n:taste.length, v: taste.length ? avg(taste) : null },
+      { k:'accurate', name:'准确',   n:acc.length,   v: toFive(acc) },
+      { k:'honest',   name:'不编',   n:hon.length,   v: toFive(hon) },
+      { k:'poised',   name:'有分寸', n:poi.length,   v: toFive(poi) }
+    ];
+  }
+
+  function combinedOf(dims){
+    var vs = dims.filter(function(d){ return d.v !== null; }).map(function(d){ return d.v; });
+    return vs.length ? avg(vs) : 0;
   }
 
   function save(){ localStorage.setItem(KEY, JSON.stringify(saved)); renderAll(); }
@@ -380,7 +406,7 @@ const html = `<!DOCTYPE html>
     }
     var dp = [];
     dims.forEach(function(d, i3){
-      var rr3 = d.n ? R * Math.max(0, d.v - 1) / 4 : 0;
+      var rr3 = (d.v === null || !d.n) ? 0 : R * Math.max(0, d.v - 1) / 4;
       dp.push(pt(i3, rr3).join(','));
     });
     s += '<polygon points="' + dp.join(' ') + '" fill="rgba(31,107,74,.16)" stroke="#1f6b4a" stroke-width="1.7"/>';
@@ -391,7 +417,7 @@ const html = `<!DOCTYPE html>
       if (i4 === 1) anchor = 'start';
       if (i4 === 3) anchor = 'end';
       s += '<text x="' + tx.toFixed(1) + '" y="' + (ty + 4).toFixed(1) + '" text-anchor="' + anchor +
-        '" font-size="11" fill="#6b655c">' + DIM_CN[d.k] + ' ' + (d.n ? d.v.toFixed(2) : '—') + '</text>';
+        '" font-size="11" fill="#6b655c">' + d.name + ' ' + (d.v === null ? '—' : d.v.toFixed(2)) + '</text>';
     });
     return s + '</svg>';
   }
@@ -399,7 +425,11 @@ const html = `<!DOCTYPE html>
   function renderHero(){
     var run = D.runs[state.run];
     var st = statsOf(run);
-    var diff = st.fin - st.raw;
+    var dimsNow = dimsOf(run, st.edited > 0);
+    var dimsRaw = dimsOf(run, false);
+    var now = combinedOf(dimsNow);
+    var before = combinedOf(dimsRaw);
+    var diff = now - before;
     hero.innerHTML = '';
 
     var L = document.createElement('div');
@@ -408,21 +438,24 @@ const html = `<!DOCTYPE html>
       ? '<span class="delta ' + (diff >= 0 ? 'up' : 'down') + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(2) + '</span>'
       : '';
     L.innerHTML = '<div class="cap">综合评分</div>' +
-      '<div class="big">' + st.fin.toFixed(2) + '<small>/ 5</small></div>' +
-      '<div class="subline">' + run.total + ' 题' +
-        (st.edited ? '　裁判原分 ' + st.raw.toFixed(2) + deltaHtml : '　' + run.sessions.length + ' 个会话') + '</div>';
+      '<div class="big">' + now.toFixed(2) + '<small>/ 5</small></div>' +
+      '<div class="subline">' + run.total + ' 题　四个维度等权' +
+        (st.edited ? '　修正前 ' + before.toFixed(2) + deltaHtml : '') + '</div>' +
+      '<div class="dimrow">' + dimsNow.map(function(d){
+        return '<span>' + d.name + ' <b>' + (d.v === null ? '—' : d.v.toFixed(2)) + '</b></span>';
+      }).join('') + '</div>';
     hero.appendChild(L);
 
     var R2 = document.createElement('div');
     R2.className = 'heroR';
-    R2.innerHTML = '<div class="radarCap">各题型类人均分</div>' + radarSvg(dimsOf(run, st.edited > 0));
+    R2.innerHTML = '<div class="radarCap">四维雷达</div>' + radarSvg(dimsNow);
     hero.appendChild(R2);
   }
 
   function renderFacts(){
     var run = D.runs[state.run];
     var st = statsOf(run);
-    var diff = st.fin - st.raw;
+    var diff = combinedOf(dimsOf(run, st.edited > 0)) - combinedOf(dimsOf(run, false));
     facts.innerHTML = '';
 
     function kv(label, value, cls){
@@ -493,6 +526,7 @@ const html = `<!DOCTYPE html>
       [[-1,'−1 高了'],[0,'0 同意'],[1,'+1 低了']].forEach(function(pair){
         var b = document.createElement('button');
         b.textContent = pair[1];
+        b.setAttribute('data-d', String(pair[0]));
         if (cur.d === pair[0]) b.className = 'on';
         b.onclick = function(){
           if (saved[k] && saved[k].d === pair[0]) delete saved[k];
@@ -518,26 +552,15 @@ const html = `<!DOCTYPE html>
 
   function renderPager(){
     var run = D.runs[state.run];
-    var n = run.sessions.length;
-    var s = run.sessions[state.session];
     pager.innerHTML = '';
-    if (n <= 1) return;
-
-    var prev = document.createElement('button');
-    prev.textContent = '‹';
-    prev.disabled = state.session === 0;
-    prev.onclick = function(){ if (state.session > 0){ state.session--; renderAll(); } };
-
-    var idx = document.createElement('div');
-    idx.className = 'idx';
-    idx.innerHTML = '<b>' + s.did + '　' + s.theme + '</b>　' + (state.session + 1) + ' / ' + n + '　' + s.items.length + ' 题';
-
-    var next = document.createElement('button');
-    next.textContent = '›';
-    next.disabled = state.session === n - 1;
-    next.onclick = function(){ if (state.session < n - 1){ state.session++; renderAll(); } };
-
-    pager.appendChild(prev); pager.appendChild(idx); pager.appendChild(next);
+    if (run.sessions.length <= 1) return;
+    run.sessions.forEach(function(s, i){
+      var b = document.createElement('button');
+      b.className = i === state.session ? 'on' : '';
+      b.textContent = s.did + '　' + s.theme + '（' + s.items.length + '）';
+      b.onclick = function(){ state.session = i; renderAll(); };
+      pager.appendChild(b);
+    });
   }
 
   function renderProgress(){
