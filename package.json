@@ -10,6 +10,7 @@
     "v11": "tsx bench/scripts/make-v11.ts",
     "material-report": "tsx bench/scripts/material-layer-report.ts",
     "eval": "tsx bench/scripts/run-eval.ts",
+    "judge": "tsx bench/scripts/judge.ts",
     "models:check": "tsx bench/scripts/check-models.ts",
     "typecheck": "tsc --noEmit"
   },

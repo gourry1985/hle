@@ -67,7 +67,10 @@ export function validateConfig(cfg: ModelsConfig): string[] {
     return problems;
   }
 
+  // 只校验被 models 引用到的 provider：没引用的可以留空
+  const usedProviders = new Set(Object.values(cfg.models).map((m) => m.provider));
   for (const [name, p] of Object.entries(cfg.providers)) {
+    if (!usedProviders.has(name)) continue;
     if (p.type !== 'ollama' && p.type !== 'openai') problems.push(`provider ${name} 的 type 必须是 ollama 或 openai`);
     if (!p.base_url || p.base_url.trim() === '') problems.push(`provider ${name} 的 base_url 为空`);
     if (p.type === 'openai') {
