@@ -35,6 +35,8 @@ interface JudgedRow {
   agreement?: number | null;
   evidence?: Array<{ turn: number; role: string; content: string }>;
   judged_at?: string;
+  human_delta?: number | null;
+  human_reason?: string;
 }
 
 interface CardItem {
@@ -48,6 +50,8 @@ interface CardItem {
   score: number | null;
   reason: string;
   evidence: Array<{ turn: number; content: string }>;
+  humanDelta: number | null;
+  humanReason: string;
 }
 
 interface Session {

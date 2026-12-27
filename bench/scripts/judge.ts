@@ -335,6 +335,8 @@ async function main(): Promise<void> {
     process.stdout.write(`平均分：${mean(scored.map((r) => Number(r.taste_raw))).toFixed(2)}\n`);
   }
   process.stdout.write(`产物：${outDir}\n`);
+  // reader.html 是静态页，数据内嵌，不会自己发现新批次；判完必须刷新一次才会出现在页面上
+  process.stdout.write('下一步：npm run report（重打标签并刷新 reader.html），再发布页面\n');
 }
 
 main().catch((err: unknown) => {
