@@ -11,6 +11,8 @@
     "material-report": "tsx bench/scripts/material-layer-report.ts",
     "eval": "tsx bench/scripts/run-eval.ts",
     "judge": "tsx bench/scripts/judge.ts",
+    "reader": "tsx bench/scripts/render-reader.ts",
+    "collect": "tsx bench/scripts/collect-human.ts",
     "models:check": "tsx bench/scripts/check-models.ts",
     "typecheck": "tsc --noEmit"
   },
