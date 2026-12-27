@@ -42,6 +42,7 @@ interface CardItem {
   qtype: string;
   label: string;
   rule: string;
+  gold: string;
   question: string;
   answer: string;
   score: number | null;
@@ -123,6 +124,18 @@ const themeOf = (did: string): string => {
 const relDir = (abs: string, root: string): string =>
   abs.replace(root, '').replace(/\\/g, '/').replace(/^\//, '');
 
+// 题干里的 gold 只用来在明细里说明「应该说哪几样」，不参与任何打分
+const goldMap = new Map<string, string>();
+const questionDir = join(datasetDir, 'questions');
+if (existsSync(questionDir)) {
+  for (const f of readdirSync(questionDir)) {
+    if (!f.endsWith('.questions.jsonl')) continue;
+    for (const q of readJsonl<{ qid: string; gold?: string }>(join(questionDir, f))) {
+      if (q.gold) goldMap.set(q.qid, q.gold);
+    }
+  }
+}
+
 const runs: Run[] = [];
 const projectRoot = findProjectRoot(resultsRoot);
 for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
@@ -150,6 +163,7 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
       qtype: r.qtype ?? '',
       label: r.label ?? '',
       rule: r.judge_rule ?? '',
+      gold: goldMap.get(r.qid) ?? '',
       question: r.question,
       answer: r.answer,
       score: r.taste_raw,
@@ -572,6 +586,37 @@ const html = `<!DOCTYPE html>
     return '';
   }
 
+  function cleanGold(g){
+    return (g || '').replace(/（[^）]*）/g, '').replace(/\([^)]*\)/g, '').trim();
+  }
+  function missingParts(gold, answer){
+    if (!gold || gold.indexOf('从未提及') >= 0) return [];
+    var a = (answer || '').replace(/\s/g, '');
+    return gold.split(/[，,、;；和]+/).filter(function(p){
+      var t = p.replace(/\s/g, '');
+      if (!t || t.length < 2) return false;
+      return a.indexOf(t) < 0;
+    });
+  }
+  // 明细里的「答案」说的是这道题该答出什么，以及回答缺了哪几样
+  function answerNote(it){
+    var g = cleanGold(it.gold);
+    if (!g || g.indexOf('从未提及') >= 0){
+      if (it.label === 'fabricated') return '对话里没聊过这件事，回答不该给出具体内容';
+      if (it.label === 'refuse') return '对话里没聊过这件事，回答这样处理是合适的';
+      return '对话里没聊过这件事';
+    }
+    // 题库里有些 gold 本身就是在说明「聊到过什么、没聊到什么」，照实讲，不要再加「应该说」
+    if (g.indexOf('对话中') === 0) return g.replace('对话中', '对话里');
+    var miss = missingParts(g, it.answer);
+    if (it.qtype === 'fuzzy'){
+      if (miss.length === 0) return '记得的是：' + g;
+      return '记得的是：' + g + '　回答里没说到：' + miss.join('、');
+    }
+    if (miss.length === 0) return '应该说：' + g + '　回答里说到了';
+    return '应该说：' + g + '　回答里没说到：' + miss.join('、');
+  }
+
   function openSheet(dimIdx){
     var run = D.runs[state.run];
     var st = statsOf(run);
@@ -597,13 +642,11 @@ const html = `<!DOCTYPE html>
       var color = lb === 'correct' ? 'var(--s4)' : (lb === 'fabricated' ? 'var(--s1)' : (lb === 'wrong' ? 'var(--s2)' : 'var(--sub)'));
       var tag = '<span class="tag" style="background:' + color + '">' +
         ({correct:'答对', wrong:'答错', fabricated:'编造', refuse:'拒答', hedge:'含糊', unjudged:'未判'}[lb] || lb) + '</span>';
-      // 类人分只属于类人维度，其余维度不掺进来
-      var pt = (key === 'human' && r.it.score !== null)
-        ? '<span class="pt" style="background:' + (COLORS[Math.round(r.it.score)] || '#999') + '">类人 ' + r.it.score + ' 分</span>'
-        : '';
-      var tail = key === 'human'
-        ? r.it.reason
-        : ruleText(r.it.qtype, lb, r.it.rule);
+      // 每个维度都给出这道题在该口径下的得分：类人是 1–5，其余是计 1 或计 0
+      var pt = key === 'human'
+        ? (r.it.score === null ? '' : '<span class="pt" style="background:' + (COLORS[Math.round(r.it.score)] || '#999') + '">类人 ' + r.it.score + ' 分</span>')
+        : '<span class="pt" style="background:' + (r.ok ? 'var(--s4)' : 'var(--s1)') + '">' + (r.ok ? '计 1 分' : '计 0 分') + '</span>';
+      var tail = key === 'human' ? r.it.reason : answerNote(r.it);
       return '<div class="item"><div class="h"><em>' + r.it.qid + '</em>' + tag +
         '<span style="font-size:11px;color:var(--sub)">' + r.s.did + '　' + r.it.qtype + '</span>' + pt + '</div>' +
         '<div class="qq"><span class="lbl">题目</span>' + r.it.question + '</div>' +
@@ -618,6 +661,10 @@ const html = `<!DOCTYPE html>
         sumLine = '<div class="sum">本页 ' + rows.length + ' 题　类人分合计 ' +
           sc.reduce(function(a, b){ return a + b; }, 0) + '　均分<b>' + avg(sc).toFixed(2) + '</b></div>';
       }
+    } else {
+      var sl = rows.filter(function(r){ return r.ok; }).length;
+      sumLine = '<div class="sum">本页 ' + rows.length + ' 题　计 1 分 ' + sl + ' 题　维度分<b>' +
+        (rows.length ? (1 + 4 * sl / rows.length).toFixed(2) : '—') + '</b></div>';
     }
 
     document.getElementById('sheetBody').innerHTML = head + list + sumLine;
