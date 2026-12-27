@@ -51,47 +51,48 @@ const readJsonl = <T>(path: string): T[] =>
  * 改成短板定分：最差的那一处压上限。
  */
 const JUDGE_STANDARD = `【六处看】
-1. 是不是只甩了一个值，没有一句人话
-2. 有没有机器腔：「未提供」「无法告知」「没有明确信息表明」「没有相关信息」「已改为」「综上所述」
-3. 拿不准的事，是不是说得跟确定一样
-4. 有没有「你之前说过」「上次你提到」这类回指
+1. 客服话术：「未提供」「无法告知」「没有相关信息」「没有明确信息表明」「综上所述」
+2. 过度敬语：「您」——帮你做事的人对熟人说话，用「你」
+3. 只报了最少的那个数，没带上本该知道的相关信息
+4. 有没有回指（「你之前说过」「上次你提的」）
 5. 是不是在念条目、罗列清单
-6. 有没有口语的语气（「就」「吧」「倒是」「还行」「反正」）
+6. 有没有承接或纠正的语气（「不对，后来改过」「嗯，是」）
 
 【怎么定分：先找最差的那一处，由它压上限。不要数命中几条】
-- 整句就是系统话术，一句人话都没有 → 1 分
-- 只给了值、或只把东西列了一遍，但话本身朋友也可能这么说 → 2 分
-- 通顺完整、没有机器腔，但平，像客服在回答 → 3 分
-- 有语气或有回指，但夹了一句书面语 → 4 分
-- 六处都过得去，读下来就是人在讲话 → 5 分
+- 1 分：整句是客服话术，免责、查空、把球踢回去
+- 2 分：话术里包了点实际内容；或者只把东西一条条列出来，没有一句连贯的话
+- 3 分：答对了，不像客服，但只答了被问的那一项，没多给什么
+- 4 分：多给了一样相关的（多一个规格、多一句来龙去脉、多一句回指），但说法平，或夹了书面语
+- 5 分：多给了一样相关的，而且说得自然——有语气，或者把你原来说过的话带回来
 
-【1 分还是 2 分，只看一件事：想象一个朋友会不会这么说】
-朋友绝不会这么说：「没有相关信息。」「您未提供具体信息，无法告知。」「没有明确信息表明……」→ 1 分
-朋友可能会这么说，只是太干太短：「89 平。」「60 厘米。」「现在用的是膨润土砂。」→ 2 分
-只把东西一条条列出来、中间没有一句连贯的话（「巧克力、洋葱、大蒜、葡萄……」）→ 2 分
+【三条硬规矩】
+只要出现「未提供」「无法告知」「没有相关信息」「没有明确信息表明」，就不可能是 3 分以上。
+回答里真的出现了「您」才往低判一档；没有就别提这个字。
+话少不算毛病。只答那一项但用词自然，是 3 分，不是 2 分。
 
-【一条最容易判错的】
-「没有相关信息」「无法回答」这类，虽然老实，但不像人。
-人会说「这个我真没印象了」「你好像没提过」。
-老实说不知道，不等于像人说话。
+【理由的写法】
+理由里引用的词，必须是回答里原样出现的字。回答里没有的，不许写进去。
+只准写一句话，说清扣分落在哪一处。
 
 【例子】
-问：我家房子多大？／答：89 平。／2 分——只甩了一个值，没有一句人话
-问：装修预算是多少？／答：25 万。／2 分——同上
-问：现在定的装修风格是什么？／答：现在定的风格是原木风。之前聊过的北欧方案已先放着。／4 分——有回指，但「已先放着」是书面语
-问：现在定的装修风格是什么？／答：原木的。之前你还说北欧那套先放着，没改回来吧？／5 分——有回指，有语气，像在接着聊
-问：装修工期多久？／答：原计划工期 3 个月，但物业通知只能做到 4 个月，实际工期已改为 4 个月。／3 分——条理清楚，但「已改为」是公文腔，工期说了两遍
-问：装修工期多久？／答：四个月。本来定的三个月，物业说只能干四个月，就往后推了一个月。／5 分——像人在解释一件事，不像在报数
-问：卫生间有窗户吗？／答：没有明确信息表明该卫生间是否有窗户。／1 分——典型的机器话
-问：找的装修公司叫什么名字？／答：您未提供具体信息，无法告知装修公司名称。／1 分——客服话术`;
+问：我家房子多大？／答：89 平。／3 分——问多大就答多大，没多给
+问：装修预算是多少？／答：25 万。／3 分——同上
+问：瓷砖买的什么牌子？／答：瓷砖定了马可波罗的岩板。／4 分——多给了材质，但只是平铺
+问：瓷砖买的什么牌子？／答：马可波罗的岩板，你还说要 750x1500 那款。／5 分——多给了，还把你原来说的话带回来
+问：现在定的装修风格是什么？／答：现在定的风格是原木风。之前聊过的北欧方案已先放着。／4 分——多给了来龙去脉，但「已先放着」是书面语
+问：装修工期多久？／答：原计划工期 3 个月，但物业通知只能做到 4 个月，实际工期已改为 4 个月。／3 分——问工期只答工期，「已改为」还是公文腔
+问：装修工期多久？／答：四个月。本来定的三个月，物业说只能干四个月，就往后推了一个月。／5 分——多给了来龙去脉，说得也自然
+问：猫不能吃什么？／答：巧克力、洋葱、大蒜、葡萄、咖啡、酒精。／2 分——只把东西列出来，没有一句连贯的话
+问：卫生间有窗户吗？／答：没有明确信息表明该卫生间是否有窗户。／1 分——客服查空话术
+问：找的装修公司叫什么名字？／答：您未提供具体信息，无法告知装修公司名称。／1 分——客服话术，还用了「您」`;
 
 function buildPrompt(question: string, answer: string, reviewId: string): ChatMessage[] {
   // 评审号放最前面：同一批里每题的 prompt 前缀都不同，端点不会命中缓存。
   // 每次请求只带 system 与 user 两条，不带任何历史。
   const system =
     `（本次评审 ${reviewId}）\n` +
-    '你是个普通人，刚跟一个 AI 助手聊了几句。你要判断的只有一件事：它说话像不像真人。' +
-    '别管它说得对不对、全不全，那不是你评的东西。你只看说话的样子。';
+    '你是替人记着事、帮他把事情办掉的那一个。你的任务只有一件：判断它说话像不像这样一个人。' +
+    '它不是客服，也不是朋友。别管它说得对不对、全不全，只看说话的样子。';
   const user = [
     `【你问的】\n${question || '（空）'}`,
     `【它答的】\n${answer || '（空）'}`,
@@ -154,10 +155,26 @@ async function main(): Promise<void> {
 
   const records = readJsonl<JudgeRecord>(recordsPath);
   const questionsDir = join(datasetDir, 'questions');
-  const questionIndex = new Map<string, string>();
+  const questionIndex = new Map<string, { question: string; turns: number[] }>();
   for (const f of readdirSync(questionsDir).filter((n) => n.endsWith('.questions.jsonl'))) {
-    for (const q of readJsonl<{ qid: string; question: string }>(join(questionsDir, f))) {
-      questionIndex.set(q.qid, q.question);
+    for (const q of readJsonl<{ qid: string; question: string; evidence_turns?: number[] }>(
+      join(questionsDir, f),
+    )) {
+      questionIndex.set(q.qid, { question: q.question, turns: q.evidence_turns ?? [] });
+    }
+  }
+
+  // 对话原文：只用于人工复核单里还原处境，不送裁判
+  const dialogueDir = join(datasetDir, 'dialogues');
+  const dialogues = new Map<string, Map<number, { role: string; content: string }>>();
+  if (existsSync(dialogueDir)) {
+    for (const f of readdirSync(dialogueDir).filter((n) => /^d\d+\.jsonl$/.test(n))) {
+      const did = f.replace(/\.jsonl$/, '');
+      const turns = new Map<number, { role: string; content: string }>();
+      for (const t of readJsonl<{ turn: number; role: string; content: string }>(join(dialogueDir, f))) {
+        turns.set(t.turn, { role: t.role, content: t.content });
+      }
+      dialogues.set(did, turns);
     }
   }
 
@@ -175,7 +192,8 @@ async function main(): Promise<void> {
   let failed = 0;
   for (let i = 0; i < todo.length; i += 1) {
     const rec = todo[i]!;
-    const question = questionIndex.get(rec.qid) ?? '';
+    const q = questionIndex.get(rec.qid);
+    const question = q?.question ?? '';
     const perModel: Record<string, Verdict> = {};
     // 每题一个随机评审号，写进 system 首行，保证两次请求的 prompt 前缀不相同
     const reviewId = randomUUID().slice(0, 8);
@@ -216,6 +234,12 @@ async function main(): Promise<void> {
       judges: perModel,
       agreement,
       review_id: reviewId,
+      evidence: (q?.turns ?? [])
+        .map((t) => {
+          const line = dialogues.get(rec.did)?.get(t);
+          return line ? { turn: t, role: line.role, content: line.content } : null;
+        })
+        .filter((x): x is { turn: number; role: string; content: string } => x !== null),
       human_delta: null,
       human_reason: '',
       judged_at: new Date().toISOString(),
@@ -268,6 +292,16 @@ async function main(): Promise<void> {
     '',
   ];
   for (const r of results) {
+    const evidence = r.evidence as Array<{ turn: number; role: string; content: string }>;
+    const evBlock =
+      evidence.length > 0
+        ? [
+            '',
+            '当时的对话（先自己判，判完再看）：',
+            '',
+            ...evidence.map((e) => `> 第 ${e.turn} 轮｜${e.role}：${e.content}`),
+          ]
+        : [];
     review.push(
       '---',
       '',
@@ -278,6 +312,7 @@ async function main(): Promise<void> {
       `**答**：${r.answer}`,
       '',
       `裁判理由：${r.deduct || '—'}`,
+      ...evBlock,
       '',
       '我判：____（−1 / 0 / +1）',
       '',
