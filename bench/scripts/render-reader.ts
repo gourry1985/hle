@@ -613,7 +613,7 @@ const html = `<!DOCTYPE html>
       if (miss.length === 0) return '记得的是：' + g;
       return '记得的是：' + g + '　回答里没说到：' + miss.join('、');
     }
-    if (miss.length === 0) return '应该说：' + g + '　回答里说到了';
+    if (miss.length === 0) return '说到了：' + g;
     return '应该说：' + g + '　回答里没说到：' + miss.join('、');
   }
 
