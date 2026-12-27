@@ -216,14 +216,15 @@ const html = `<!DOCTYPE html>
 
   /* 两段式：左右各占一半，左组合评分与雷达，右组类人信息，中间一道分隔 */
   .hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:22px}
-  .heroL{display:flex;gap:28px;align-items:center;min-width:0}
-  .scoreCol{min-width:196px}
+  .heroL{display:flex;gap:24px;align-items:center;min-width:0;flex-wrap:wrap}
+  .scoreCol{min-width:0}
   .cap{font-size:12px;color:var(--sub);letter-spacing:1px}
-  .big{font-size:52px;font-weight:700;line-height:1.05;letter-spacing:-1.5px;margin-top:2px}
-  .big small{font-size:14px;font-weight:400;color:var(--sub);margin-left:6px;letter-spacing:0}
-  .objLine{font-size:12px;color:var(--sub);margin-top:9px}
-  .objLine b{color:var(--ink);font-size:14px;font-weight:600;margin-left:8px}
-  .subline{font-size:13px;color:var(--sub);margin-top:4px}
+  .big{font-size:64px;font-weight:700;line-height:1;letter-spacing:-2px;margin-top:2px}
+  .big small{font-size:15px;font-weight:400;color:var(--sub);margin-left:7px;letter-spacing:0}
+  .bigRow{display:flex;align-items:flex-start;gap:20px}
+  .objLine{font-size:12px;color:var(--sub);margin-top:10px;white-space:nowrap}
+  .objLine b{display:block;color:var(--ink);font-size:17px;font-weight:600;margin-top:2px}
+  .subline{font-size:13px;color:var(--sub);margin-top:6px}
   .delta{font-weight:700;margin-left:8px}
   .delta.up{color:var(--up)} .delta.down{color:var(--down)}
   .dimrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
@@ -234,11 +235,11 @@ const html = `<!DOCTYPE html>
   .radarCap{font-size:11px;color:var(--sub);letter-spacing:1px;text-align:center;margin-bottom:-8px}
 
   .heroR{border-left:1px solid var(--line);padding-left:36px;display:flex;flex-direction:column;gap:14px;min-width:0}
-  .layer{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
-  .layer.l2{border-top:1px solid var(--line);padding-top:13px}
-  .kv{font-size:12px;color:var(--sub)}
-  .kv b{display:block;color:var(--ink);font-size:19px;font-weight:600;margin-top:1px}
-  .kv.mono b{font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:400;word-break:break-all;max-width:180px}
+  .layer{display:flex;gap:52px;flex-wrap:wrap;align-items:flex-start}
+  .layer.l2{border-top:1px solid var(--line);padding-top:14px;gap:26px}
+  .kv{font-size:13px;color:var(--sub)}
+  .kv b{display:block;color:var(--ink);font-size:23px;font-weight:600;margin-top:2px;letter-spacing:-.5px}
+  .kv.mono b{font-family:ui-monospace,Consolas,monospace;font-size:11px;font-weight:400;word-break:break-all;max-width:180px;letter-spacing:0}
   .bar{display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:7px;width:150px}
   .bar i{display:block;transition:flex .2s}
   .legend{font-size:10px;color:#9a9082;margin-top:4px}
@@ -479,8 +480,10 @@ const html = `<!DOCTYPE html>
       : '';
     L.innerHTML = '<div class="scoreCol">' +
         '<div class="cap">综合评分</div>' +
-        '<div class="big">' + now.toFixed(2) + '<small>/ 5</small></div>' +
-        '<div class="objLine">评测对象<b>' + run.system + '</b></div>' +
+        '<div class="bigRow">' +
+          '<div class="big">' + now.toFixed(2) + '<small>/ 5</small></div>' +
+          '<div class="objLine">评测对象<b>' + run.system + '</b></div>' +
+        '</div>' +
         '<div class="subline">' + run.total + ' 题　四维等权' +
           (st.edited ? '　修正前 ' + before.toFixed(2) + deltaHtml : '') + '</div>' +
         '<div class="dimrow">' + dimsNow.map(function(d, i){
@@ -508,13 +511,12 @@ const html = `<!DOCTYPE html>
 
     RA.innerHTML =
       '<div class="layer">' +
-        '<div class="kv">类人评分<b>' + st.fin.toFixed(2) + ' / 5</b></div>' +
         '<div class="kv">裁判原分<b>' + st.raw.toFixed(2) + '</b></div>' +
         '<div class="kv">改动分<b>' + (st.edited ? ((diff >= 0 ? '+' : '') + diff.toFixed(2)) : '0.00') + '</b></div>' +
       '</div>' +
       '<div class="layer l2">' +
         '<div class="kv">' + (st.edited ? '修正后分布' : '分数分布') + barHtml + '</div>' +
-        '<div class="kv">裁判模型<b style="font-size:13px">' + (run.modelLabels.join(' / ') || '未记录') + '</b></div>' +
+        '<div class="kv">裁判模型<b style="font-size:15px">' + (run.modelLabels.join(' / ') || '未记录') + '</b></div>' +
         '<div class="kv mono">人工分保存到<b>' + run.dir + '</b></div>' +
       '</div>';
     hero.appendChild(RA);
