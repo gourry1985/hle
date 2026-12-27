@@ -245,6 +245,7 @@ const html = `<!DOCTYPE html>
   .refresh{margin-left:10px;font-size:12px;padding:2px 9px;border:1px solid var(--line);background:none;color:var(--sub);border-radius:11px;cursor:pointer;font-family:inherit;letter-spacing:0}
   .refresh:hover{color:var(--ink);border-color:var(--ink)}
   .refresh[disabled]{opacity:.5;cursor:default}
+  .rferr{margin-left:8px;font-size:11px;color:#b3423a;letter-spacing:0}
   .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .prog{font-size:13px;color:var(--sub)}
   .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:7px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
@@ -381,31 +382,55 @@ const html = `<!DOCTYPE html>
   document.getElementById('gen').textContent = '快照生成于 ' + D.generatedAt;
 
   // 更新快照：本页是数据内嵌的静态快照，自己发现不了新批次，只能把线上最新发布的那份取回来。
-  // 取回后替换数据并重绘；人工分在浏览器与落盘的 human-deltas.json 里，不受影响。
+  // 只取静态 HTML，不跑判分、不重跑 report，也不动本地文件；人工分在浏览器与落盘的 human-deltas.json 里，不受影响。
   document.getElementById('refresh').onclick = async function(){
     var btn = this;
+    var gen = document.getElementById('gen');
     btn.disabled = true; btn.textContent = '取回中…';
-    function done(text){
-      btn.textContent = text;
-      setTimeout(function(){ btn.disabled = false; btn.textContent = '更新快照'; btn.title = ''; }, 1800);
+    var stale = document.querySelector('.rferr'); if (stale) stale.remove();
+
+    function reset(){ btn.disabled = false; btn.textContent = '更新快照'; }
+    function flash(text){ btn.textContent = text; setTimeout(reset, 1800); }
+    function fail(msg){
+      btn.textContent = '取回失败';
+      var s = document.createElement('span');
+      s.className = 'rferr'; s.textContent = msg;
+      gen.after(s);
+      setTimeout(function(){ if (s.parentNode) s.remove(); }, 9000);
+      setTimeout(reset, 1800);
     }
-    try {
+
+    async function grab(){
       var resp = await fetch(location.pathname + '?t=' + Date.now(), {cache: 'no-store'});
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
+      if (!resp.ok) throw new Error('线上返回 HTTP ' + resp.status);
       var html = await resp.text();
       var m = html.match(/<script id="payload" type="application\\/json">([\\s\\S]*?)<\\/script>/);
-      if (!m) throw new Error('取回的页面里没有快照数据');
-      var fresh = JSON.parse(m[1]);
-      if (fresh.generatedAt === D.generatedAt) { done('已是最新'); return; }
+      if (!m) throw new Error('线上页面还没有可用的快照数据，可能刚发布还在生效中');
+      return JSON.parse(m[1]);
+    }
+
+    try {
+      var fresh = null;
+      var waits = [1500, 3000, 5000];   // 发布生效常有几秒空窗，先自己退避重试，别让人手动点
+      for (var i = 0; i <= waits.length; i++) {
+        try {
+          fresh = await grab();
+          break;
+        } catch (err) {
+          if (i === waits.length) throw err;
+          btn.textContent = '重试中…';
+          await new Promise(function(r){ setTimeout(r, waits[i]); });
+        }
+      }
+      if (fresh.generatedAt === D.generatedAt) { flash('已是最新'); return; }
       D = fresh;
-      document.getElementById('gen').textContent = '快照生成于 ' + D.generatedAt;
+      gen.textContent = '快照生成于 ' + D.generatedAt;
       state = { run: 0, session: 0 };
       seedSaved();
       renderAll();
-      done('已更新');
+      flash('已更新');
     } catch (e) {
-      btn.title = String((e && e.message) || e);
-      done('取回失败');
+      fail(String((e && e.message) || e));
     }
   };
 
