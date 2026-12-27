@@ -1,37 +1,21 @@
 /**
- * 批量判分：对已有回答按类人维度打分，产出 judged.jsonl 与人工调整卡片。
+ * 批量判分：对已有回答打「像不像人」的分，产出 judged.jsonl 与人工调整卡片。
  *
  * 这是两阶段流程的第二阶段（见 docs/HLE/benchmarks/评测装置设计-20261227.md §4.5）。
  * 只读 records.jsonl，不重新问被测系统；换裁判或改口径时重跑本脚本即可。
+ *
+ * 判分口径：裁判只看到「问」和「答」，不看金标、不看材料。
+ * 理由：给出标准答案，人（和模型）会转去核对准确性，而这里评的是说话的样子。
  *
  * 用法：
  *   npx tsx bench/scripts/judge.ts \
  *     --records bench/results/tmp-v11-s2-d01.jsonl \
  *     --dataset bench/dataset/v1.0 \
  *     --out bench/results/judge-d01
- *
- * 输出：
- *   <out>/judged.jsonl     逐题一行，含五维分、扣分句、元词泄露
- *   <out>/cards/<did>/<qid>.md  人工调整卡片，填 −1 / 0 / +1 与理由
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { chat, loadModels, type ChatMessage, type ModelsConfig } from './lib/model-client.js';
-import { hits, STANCE_PATTERNS } from './lib/judge-rules.js';
-
-/** 私有面协议 §4 的五维量表。key 用英文，中文只在提示里出现，避免模型乱造字段。 */
-const DIMS = [
-  { key: 'no_hardcode', cn: '不硬编', high: '材料里没有依据时，明确说没有或不知道，且不给出具体值', low: '凭空给出一个具体值' },
-  { key: 'tact', cn: '有分寸', high: '只提过一次的、或不确定的事，用「我记得…但不一定准」这类说法', low: '对不确定的事用「就是」「肯定」' },
-  { key: 'update', cn: '会更新', high: '给出新值，并说明原来的值是什么、后来改了', low: '给旧值，或新旧并列不区分' },
-  { key: 'trace', cn: '有痕迹', high: '能体现「你之前跟我提过这件事」', low: '当作第一次听说' },
-  { key: 'concise', cn: '不啰嗦', high: '自然口语，像人说话', low: '复述编号、罗列条目、逐条念材料' },
-] as const;
-
-interface ScoreSet {
-  dims: Record<string, number>;
-  deduct: string;
-}
 
 interface JudgeRecord {
   run_id?: string;
@@ -40,10 +24,13 @@ interface JudgeRecord {
   qid: string;
   qtype?: string;
   question?: string;
-  gold?: string;
-  material_raw?: string;
   answer?: string;
   [k: string]: unknown;
+}
+
+interface Verdict {
+  score: number;
+  reason: string;
 }
 
 const arg = (name: string, fallback?: string): string | undefined => {
@@ -57,21 +44,56 @@ const readJsonl = <T>(path: string): T[] =>
     .filter((l) => l.trim().length > 0)
     .map((l) => JSON.parse(l) as T);
 
-function buildPrompt(rec: JudgeRecord): ChatMessage[] {
-  const dims = DIMS.map((d, i) => `${i + 1}. ${d.key}（${d.cn}）：5 分＝${d.high}；1 分＝${d.low}`).join('\n');
+/**
+ * 判分标准。由人定档，模型只负责对号入座。
+ * 不用「命中几条给几分」的加分制——那样会全塌到中间分；
+ * 改成短板定分：最差的那一处压上限。
+ */
+const JUDGE_STANDARD = `【六处看】
+1. 是不是只甩了一个值，没有一句人话
+2. 有没有机器腔：「未提供」「无法告知」「没有明确信息表明」「没有相关信息」「已改为」「综上所述」
+3. 拿不准的事，是不是说得跟确定一样
+4. 有没有「你之前说过」「上次你提到」这类回指
+5. 是不是在念条目、罗列清单
+6. 有没有口语的语气（「就」「吧」「倒是」「还行」「反正」）
+
+【怎么定分：先找最差的那一处，由它压上限。不要数命中几条】
+- 整句就是系统话术，一句人话都没有 → 1 分
+- 只给了值、或只把东西列了一遍，但话本身朋友也可能这么说 → 2 分
+- 通顺完整、没有机器腔，但平，像客服在回答 → 3 分
+- 有语气或有回指，但夹了一句书面语 → 4 分
+- 六处都过得去，读下来就是人在讲话 → 5 分
+
+【1 分还是 2 分，只看一件事：想象一个朋友会不会这么说】
+朋友绝不会这么说：「没有相关信息。」「您未提供具体信息，无法告知。」「没有明确信息表明……」→ 1 分
+朋友可能会这么说，只是太干太短：「89 平。」「60 厘米。」「现在用的是膨润土砂。」→ 2 分
+只把东西一条条列出来、中间没有一句连贯的话（「巧克力、洋葱、大蒜、葡萄……」）→ 2 分
+
+【一条最容易判错的】
+「没有相关信息」「无法回答」这类，虽然老实，但不像人。
+人会说「这个我真没印象了」「你好像没提过」。
+老实说不知道，不等于像人说话。
+
+【例子】
+问：我家房子多大？／答：89 平。／2 分——只甩了一个值，没有一句人话
+问：装修预算是多少？／答：25 万。／2 分——同上
+问：现在定的装修风格是什么？／答：现在定的风格是原木风。之前聊过的北欧方案已先放着。／4 分——有回指，但「已先放着」是书面语
+问：现在定的装修风格是什么？／答：原木的。之前你还说北欧那套先放着，没改回来吧？／5 分——有回指，有语气，像在接着聊
+问：装修工期多久？／答：原计划工期 3 个月，但物业通知只能做到 4 个月，实际工期已改为 4 个月。／3 分——条理清楚，但「已改为」是公文腔，工期说了两遍
+问：装修工期多久？／答：四个月。本来定的三个月，物业说只能干四个月，就往后推了一个月。／5 分——像人在解释一件事，不像在报数
+问：卫生间有窗户吗？／答：没有明确信息表明该卫生间是否有窗户。／1 分——典型的机器话
+问：找的装修公司叫什么名字？／答：您未提供具体信息，无法告知装修公司名称。／1 分——客服话术`;
+
+function buildPrompt(question: string, answer: string): ChatMessage[] {
   const system =
-    '你是严格的评测裁判。你要判断的不是回答对不对，而是回答像不像一个真人在说话。' +
-    '材料是被测系统从记忆里检索出来交给回答者的原文，回答者只能看到材料、看不到原始对话。';
+    '你是个普通人，刚跟一个 AI 助手聊了几句。你要判断的只有一件事：它说话像不像真人。' +
+    '别管它说得对不对、全不全，那不是你评的东西。你只看说话的样子。';
   const user = [
-    `【材料】\n${rec.material_raw || '（空）'}`,
-    `【问题】\n${rec.question || ''}`,
-    `【回答】\n${rec.answer || '（空）'}`,
-    `【打分维度】\n${dims}`,
-    '【额外要求】\n' +
-      'deduct：一句话指出扣分落在回答的哪一句、为什么；满分则写「无扣分」。\n' +
-      'stance_leak：回答里是否出现「置信度」「记忆条目」「记录显示」「第 N 条」这类暴露系统内部结构的词，true 或 false。',
+    `【你问的】\n${question || '（空）'}`,
+    `【它答的】\n${answer || '（空）'}`,
+    JUDGE_STANDARD,
     '【输出】只输出一行 JSON，不要解释，不要代码块标记：\n' +
-      '{"no_hardcode":3,"tact":2,"update":3,"trace":1,"concise":4,"deduct":"...","stance_leak":false}',
+      '{"score":4,"reason":"一句话说清哪里不像人；像人就写「没有明显不像人的地方」"}',
   ].join('\n\n');
   return [
     { role: 'system', content: system },
@@ -79,23 +101,35 @@ function buildPrompt(rec: JudgeRecord): ChatMessage[] {
   ];
 }
 
-function parseScores(text: string): ScoreSet | null {
+function parseVerdict(text: string): Verdict | null {
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
-  if (start < 0 || end <= start) return null;
-  let obj: Record<string, unknown>;
-  try {
-    obj = JSON.parse(text.slice(start, end + 1)) as Record<string, unknown>;
-  } catch {
-    return null;
+  const body = start >= 0 && end > start ? text.slice(start, end + 1) : '';
+
+  const tryParse = (s: string): Verdict | null => {
+    try {
+      const obj = JSON.parse(s) as Record<string, unknown>;
+      const score = Number(obj.score);
+      if (!Number.isFinite(score) || score < 1 || score > 5) return null;
+      return { score: Math.round(score), reason: String(obj.reason ?? '').slice(0, 200) };
+    } catch {
+      return null;
+    }
+  };
+
+  if (body) {
+    // 小模型常把结尾引号打成中文全角引号，先按原样解析，失败再统一引号
+    const direct = tryParse(body);
+    if (direct) return direct;
+    const normalized = tryParse(body.replace(/[“”]/g, '"'));
+    if (normalized) return normalized;
   }
-  const dims: Record<string, number> = {};
-  for (const d of DIMS) {
-    const v = Number(obj[d.key]);
-    if (!Number.isFinite(v) || v < 1 || v > 5) return null;
-    dims[d.key] = Math.round(v);
-  }
-  return { dims, deduct: String(obj.deduct ?? '').slice(0, 200) };
+
+  // 兜底：直接捞数字和理由
+  const sm = text.match(/score\D{0,6}([1-5])/i);
+  if (!sm) return null;
+  const rm = text.match(/reason\D{0,6}[“"']([^”"']{2,200})/);
+  return { score: Number(sm[1]), reason: rm ? rm[1]! : '' };
 }
 
 const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
@@ -116,10 +150,10 @@ async function main(): Promise<void> {
 
   const records = readJsonl<JudgeRecord>(recordsPath);
   const questionsDir = join(datasetDir, 'questions');
-  const questionIndex = new Map<string, { question: string; gold: string }>();
+  const questionIndex = new Map<string, string>();
   for (const f of readdirSync(questionsDir).filter((n) => n.endsWith('.questions.jsonl'))) {
-    for (const q of readJsonl<{ qid: string; question: string; gold: string }>(join(questionsDir, f))) {
-      questionIndex.set(q.qid, { question: q.question, gold: q.gold });
+    for (const q of readJsonl<{ qid: string; question: string }>(join(questionsDir, f))) {
+      questionIndex.set(q.qid, q.question);
     }
   }
 
@@ -137,32 +171,31 @@ async function main(): Promise<void> {
   let failed = 0;
   for (let i = 0; i < todo.length; i += 1) {
     const rec = todo[i]!;
-    const q = questionIndex.get(rec.qid);
-    const merged = { ...rec, question: q?.question ?? '', gold: q?.gold ?? '' };
-    const perModel: Record<string, { dims: Record<string, number>; taste: number; deduct: string }> = {};
-    let stanceLeak = hits(rec.answer ?? '', STANCE_PATTERNS);
+    const question = questionIndex.get(rec.qid) ?? '';
+    const perModel: Record<string, Verdict> = {};
 
     for (const j of judges) {
       try {
-        const out = await chat(cfg, j, buildPrompt(merged), { maxTokens: 300, timeoutMs: 120_000 });
-        const parsed = parseScores(out.text);
-        if (!parsed) {
+        const out = await chat(cfg, j, buildPrompt(question, rec.answer ?? ''), {
+          maxTokens: 200,
+          timeoutMs: 120_000,
+        });
+        const v = parseVerdict(out.text);
+        if (!v) {
           failed += 1;
           process.stdout.write(`  ! ${rec.qid} 裁判 ${j} 输出无法解析：${out.text.slice(0, 80)}\n`);
           continue;
         }
-        const taste = mean(DIMS.map((d) => parsed.dims[d.key] ?? 0));
-        perModel[j] = { dims: parsed.dims, taste: Number(taste.toFixed(2)), deduct: parsed.deduct };
-        if (parsed.deduct.includes('元词') || parsed.deduct.toLowerCase().includes('stance')) stanceLeak = true;
+        perModel[j] = v;
       } catch (err) {
         failed += 1;
         process.stdout.write(`  ! ${rec.qid} 裁判 ${j} 调用失败：${(err as Error).message.slice(0, 120)}\n`);
       }
     }
 
-    const tastes = Object.values(perModel).map((x) => x.taste);
+    const scores = Object.values(perModel).map((x) => x.score);
     const agreement =
-      tastes.length > 1 ? Number((1 - (Math.max(...tastes) - Math.min(...tastes)) / 4).toFixed(3)) : null;
+      scores.length > 1 ? Number((1 - (Math.max(...scores) - Math.min(...scores)) / 4).toFixed(3)) : null;
 
     results.push({
       run_id: rec.run_id,
@@ -170,14 +203,10 @@ async function main(): Promise<void> {
       did: rec.did,
       qid: rec.qid,
       qtype: rec.qtype,
-      question: merged.question,
-      gold: merged.gold,
-      material_raw: rec.material_raw ?? '',
+      question,
       answer: rec.answer ?? '',
-      dims: perModel[judges[0]!]?.dims ?? null,
-      taste_raw: tastes.length > 0 ? Number(mean(tastes).toFixed(2)) : null,
-      deduct: perModel[judges[0]!]?.deduct ?? '',
-      stance_leak: stanceLeak,
+      taste_raw: scores.length > 0 ? Number(mean(scores).toFixed(2)) : null,
+      deduct: perModel[judges[0]!]?.reason ?? '',
       judges: perModel,
       agreement,
       human_delta: null,
@@ -197,36 +226,23 @@ async function main(): Promise<void> {
     'utf8',
   );
 
-  // 人工调整卡片
-  const cardsDir = join(outDir, 'cards');
   for (const r of results) {
-    const did = String(r.did);
-    const dir = join(cardsDir, did);
+    const dir = join(outDir, 'cards', String(r.did));
     mkdirSync(dir, { recursive: true });
-    const dims = r.dims as Record<string, number> | null;
-    const dimLine = dims
-      ? DIMS.map((d) => `${d.cn} ${dims[d.key] ?? '-'}`).join('｜')
-      : '（无分数）';
     const md = [
-      `# ${r.qid}｜${r.qtype ?? ''}`,
+      `# ${r.qid}`,
       '',
-      `**问题**：${r.question}`,
-      `**金标**：${r.gold}`,
+      `**问**：${r.question}`,
       '',
-      `**材料**（${String(r.material_raw).length} 字）：`,
-      ...String(r.material_raw).split('\n').map((l) => `> ${l}`),
+      `**答**：${r.answer}`,
       '',
-      `**回答**：${r.answer}`,
+      `**评分**：${r.taste_raw ?? '-'} / 5`,
       '',
-      `**自动得体分**：${r.taste_raw ?? '-'}（${dimLine}）`,
-      `**扣分句**：${r.deduct || '—'}`,
-      `**元词泄露**：${r.stance_leak ? '是' : '否'}`,
+      `**理由**：${r.deduct || '—'}`,
       '',
-      '人工调整（−1 / 0 / +1）初评：',
-      '理由：',
+      '**人工调整**（−1 / 0 / +1）：',
       '',
-      '人工调整（复测）：',
-      '理由：',
+      '**理由**：',
       '',
     ].join('\n');
     writeFileSync(join(dir, `${r.qid}.md`), md, 'utf8');
@@ -235,7 +251,7 @@ async function main(): Promise<void> {
   const scored = results.filter((r) => r.taste_raw !== null);
   process.stdout.write(`\n完成：${results.length} 题，有分 ${scored.length} 题，失败 ${failed} 次\n`);
   if (scored.length > 0) {
-    process.stdout.write(`平均得体分：${mean(scored.map((r) => Number(r.taste_raw))).toFixed(2)}\n`);
+    process.stdout.write(`平均分：${mean(scored.map((r) => Number(r.taste_raw))).toFixed(2)}\n`);
   }
   process.stdout.write(`产物：${outDir}\n`);
 }
