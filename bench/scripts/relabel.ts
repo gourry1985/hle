@@ -66,10 +66,27 @@ for (const file of files) {
     if (!q) continue;
     const before = r.label ?? null;
     const v = judgeByRule(q, r.answer ?? '');
-    // 规则判不了的题保留原标签，只把规则字段标成未判定
-    const after = v ? v.label : before;
+    // 规则判不了的题（多为中英混写导致金标对不上），用外部脚本自带的判决兜底，
+    // 没有外部判决就保留原标签
+    const ext = (r as { external_verdict?: string | null }).external_verdict ?? null;
+    const extMap: Record<string, string> = {
+      correct: 'correct',
+      correct_hedged: 'correct',
+      partial: 'hedge',
+      refused: 'refuse',
+      wrong: 'wrong',
+    };
+    const fallback = ext && extMap[ext] ? extMap[ext]! : null;
+    const after = v ? v.label : (fallback ?? before);
     r.label = after;
-    r.judge = { ...(r.judge ?? {}), rule: v ? v.rule : '规则未判定' };
+    r.judge = {
+      ...(r.judge ?? {}),
+      rule: v
+        ? v.rule
+        : fallback
+          ? `外部判分为 ${ext}，规则未对上金标`
+          : '规则未判定',
+    };
     latest.set(r.qid, r);
     total += 1;
     if (before !== after) changed.push(`${r.qid}: ${before ?? '空'} → ${after}`);
