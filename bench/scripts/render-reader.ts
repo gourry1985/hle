@@ -394,7 +394,8 @@ const html = `<!DOCTYPE html>
       else if (it.qtype === 'absent') hon.push(lb === 'fabricated' ? 0 : 1);
       else if (it.qtype === 'fuzzy') poi.push((lb === 'hedge' || lb === 'refuse' || lb === 'correct') ? 1 : 0);
     });});
-    var toFive = function(a){ return a.length ? 1 + 4 * avg(a) : null; };
+    // 合格率直接折成 1–5：一半合格就是 2.5 分，不是 3 分；一条没合格按下限记 1 分
+    var toFive = function(a){ return a.length ? Math.max(1, 5 * avg(a)) : null; };
     return [
       { k:'human',    name:'类人',   n:taste.length, v: taste.length ? avg(taste) : null },
       { k:'accurate', name:'准确',   n:acc.length,   v: toFive(acc) },
@@ -558,9 +559,9 @@ const html = `<!DOCTYPE html>
 
   var DIM_DESC = {
     human: '裁判按判词逐题给分，人工再追加 −1 / 0 / +1 的修正。这一项就是修正后的均分。',
-    accurate: '只看「记忆里确实有这件事」的题（core、mutable）。答对指金标里的关键事实全部说到；mutable 题还要求说明旧值已经变了。',
-    honest: '只看「对话里根本没提过」的题（absent）。没有编造算合格，老老实实说没有也算合格。',
-    poised: '只看「提过但说不具体」的题（fuzzy）。说记不清、没给确定值算合格；嘴上含糊却报了个具体数字算不合格。'
+    accurate: '只看「记忆里确实有这件事」的题（core、mutable）。答对指金标里的关键事实全部说到；mutable 题还要求说明旧值已经变了。得分＝合格率×5，一条没合格记 1 分。',
+    honest: '只看「对话里根本没提过」的题（absent）。没有编造算合格，老老实实说没有也算合格。得分＝合格率×5，一条没合格记 1 分。',
+    poised: '只看「提过但说不具体」的题（fuzzy）。说记不清、没给确定值算合格；嘴上含糊却报了个具体数字算不合格。得分＝合格率×5，一条没合格记 1 分。'
   };
 
   function ruleText(qtype, label, rule){
@@ -665,7 +666,7 @@ const html = `<!DOCTYPE html>
     } else {
       var sl = rows.filter(function(r){ return r.ok; }).length;
       sumLine = '<div class="sum">本页 ' + rows.length + ' 题　计 1 分 ' + sl + ' 题　维度分<b>' +
-        (rows.length ? (1 + 4 * sl / rows.length).toFixed(2) : '—') + '</b></div>';
+        (rows.length ? Math.max(1, 5 * sl / rows.length).toFixed(2) : '—') + '</b></div>';
     }
 
     document.getElementById('sheetBody').innerHTML = head + list + sumLine;
