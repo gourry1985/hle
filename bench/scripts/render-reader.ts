@@ -26,6 +26,7 @@ interface JudgedRow {
   did: string;
   qid: string;
   qtype?: string;
+  label?: string | null;
   question: string;
   answer: string;
   taste_raw: number | null;
@@ -39,6 +40,7 @@ interface JudgedRow {
 interface CardItem {
   qid: string;
   qtype: string;
+  label: string;
   question: string;
   answer: string;
   score: number | null;
@@ -129,6 +131,7 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
     s.items.push({
       qid: r.qid,
       qtype: r.qtype ?? '',
+      label: r.label ?? '',
       question: r.question,
       answer: r.answer,
       score: r.taste_raw,
@@ -257,7 +260,8 @@ const html = `<!DOCTYPE html>
   var KEY = 'hle-human-deltas-v1';
   var saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch(e) { saved = {}; }
-  var state = { run: 0, session: 0, onlyAdjusted: false };
+  var state = { run: 0, session: 0, onlyAdjusted: false, showLabel: false };
+  var LABEL_CN = {correct:'答对', wrong:'答错', fabricated:'编造', refuse:'拒答', hedge:'含糊', unjudged:'未判'};
 
   document.getElementById('gen').textContent = '生成于 ' + D.generatedAt;
 
@@ -347,7 +351,6 @@ const html = `<!DOCTYPE html>
     kv('日期', run.date);
     kv('裁判模型', run.modelLabels.join(' / ') || '未记录');
     kv('题目', run.total + ' 题　' + run.sessions.length + ' 个会话');
-    kv('人工调整', st.edited === 0 ? '未填' : ('−1 ' + st.adj['-1'] + '　0 ' + st.adj['0'] + '　+1 ' + st.adj['1']));
   }
 
   function renderToolbar(){
@@ -359,6 +362,12 @@ const html = `<!DOCTYPE html>
     btn.textContent = '只看调整过的（' + st.edited + '）';
     btn.onclick = function(){ state.onlyAdjusted = !state.onlyAdjusted; renderAll(); };
     toolbar.appendChild(btn);
+
+    var lb = document.createElement('button');
+    lb.className = 'chip' + (state.showLabel ? ' on' : '');
+    lb.textContent = '显示对错标签';
+    lb.onclick = function(){ state.showLabel = !state.showLabel; renderAll(); };
+    toolbar.appendChild(lb);
 
     run.sessions.forEach(function(s, i){
       var b = document.createElement('button');
@@ -388,7 +397,14 @@ const html = `<!DOCTYPE html>
       var head = document.createElement('div');
       head.className = 'row';
       var badgeText = it.score === null ? '未判' : (d !== null && d !== 0 ? (raw + ' → ' + fin + ' 分') : (raw + ' 分'));
-      head.innerHTML = '<span class="qid">' + it.qid + '　' + it.qtype + '</span>' +
+      var labelHtml = '';
+      if (state.showLabel && it.label){
+        var cn = LABEL_CN[it.label] || it.label;
+        var lc = it.label === 'correct' ? 'var(--s4)' : (it.label === 'fabricated' ? 'var(--s1)' :
+                 (it.label === 'wrong' ? 'var(--s2)' : 'var(--sub)'));
+        labelHtml = '　<span style="color:' + lc + ';font-weight:600">' + cn + '</span>';
+      }
+      head.innerHTML = '<span class="qid">' + it.qid + '　' + it.qtype + labelHtml + '</span>' +
         '<span class="badge" style="background:' + (COLORS[fin] || '#999') + '">' + badgeText + '</span>';
       card.appendChild(head);
 
