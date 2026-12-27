@@ -428,7 +428,9 @@ const html = `<!DOCTYPE html>
       fin.push(clampScore(it.score + (d || 0)));
       if (d !== null) { adj[String(d)]++; edited++; }
     });});
-    return { n:n, raw: avg(raw), fin: avg(fin), adj: adj, edited: edited };
+    return { n:n, raw: avg(raw), fin: avg(fin), adj: adj, edited: edited,
+      combRaw: combinedOf(dimsOf(run, false)),
+      combFin: combinedOf(dimsOf(run, true)) };
   }
 
   function gradeDist(run, useFinal){
@@ -493,9 +495,10 @@ const html = `<!DOCTYPE html>
       var st = statsOf(run);
       var b = document.createElement('button');
       b.className = 'run' + (i === state.run ? ' on' : '');
-      var meanLine = st.edited ? (st.raw.toFixed(2) + ' → ' + st.fin.toFixed(2)) : st.raw.toFixed(2);
+      // 左侧列表里的分数是四维等权的综合分，不是类人单项分
+      var meanLine = st.edited ? (st.combRaw.toFixed(2) + ' → ' + st.combFin.toFixed(2)) : st.combRaw.toFixed(2);
       var line = '<b>' + run.id + '</b><span>' + run.system + '</span>' +
-        '<span>判分 ' + run.date + '</span><span>' + run.total + ' 题　均分 ' + meanLine + '</span>';
+        '<span>评测时间 ' + run.date + '</span><span>' + run.total + ' 题　综合 ' + meanLine + '</span>';
       if (st.edited) line += '<span class="adj">已改 ' + st.edited + ' 题</span>';
       b.innerHTML = line;
       b.onclick = function(){ state.run = i; state.session = 0; renderAll(); };
