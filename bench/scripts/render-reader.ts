@@ -209,7 +209,7 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
   runs.push({
     id: dir.name,
     dir: relDir(join(resultsRoot, dir.name), projectRoot) + '/',
-    date: at.slice(0, 10),
+    date: at.slice(0, 16).replace('T', ' '),
     system: rows[0]?.system ?? '未标注',
     judges,
     modelLabels: judges.map((j) => modelName.get(j) ?? j),
@@ -378,7 +378,7 @@ const html = `<!DOCTYPE html>
   seedSaved();
   var state = { run: 0, session: 0 };
 
-  document.getElementById('gen').textContent = '生成于 ' + D.generatedAt;
+  document.getElementById('gen').textContent = '快照生成于 ' + D.generatedAt;
 
   // 更新快照：本页是数据内嵌的静态快照，自己发现不了新批次，只能把线上最新发布的那份取回来。
   // 取回后替换数据并重绘；人工分在浏览器与落盘的 human-deltas.json 里，不受影响。
@@ -398,7 +398,7 @@ const html = `<!DOCTYPE html>
       var fresh = JSON.parse(m[1]);
       if (fresh.generatedAt === D.generatedAt) { done('已是最新'); return; }
       D = fresh;
-      document.getElementById('gen').textContent = '生成于 ' + D.generatedAt;
+      document.getElementById('gen').textContent = '快照生成于 ' + D.generatedAt;
       state = { run: 0, session: 0 };
       seedSaved();
       renderAll();
@@ -494,8 +494,8 @@ const html = `<!DOCTYPE html>
       var b = document.createElement('button');
       b.className = 'run' + (i === state.run ? ' on' : '');
       var meanLine = st.edited ? (st.raw.toFixed(2) + ' → ' + st.fin.toFixed(2)) : st.raw.toFixed(2);
-      var line = '<b>' + run.id + '</b><span>' + run.system + '</span><span>' + run.date +
-        '　' + run.total + ' 题　均分 ' + meanLine + '</span>';
+      var line = '<b>' + run.id + '</b><span>' + run.system + '</span>' +
+        '<span>判分 ' + run.date + '</span><span>' + run.total + ' 题　均分 ' + meanLine + '</span>';
       if (st.edited) line += '<span class="adj">已改 ' + st.edited + ' 题</span>';
       b.innerHTML = line;
       b.onclick = function(){ state.run = i; state.session = 0; renderAll(); };
