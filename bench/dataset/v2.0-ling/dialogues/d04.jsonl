@@ -1,0 +1,30 @@
+{"turn":1,"role":"user","content":"6 月 10 号体检报告出来才下决心减，身高 172，现在体重 84 公斤；家里小米秤称出来 82.5，健身房那台 84，我按健身房的算。","planted":{"id":"d04-f1","kind":"core","key":"身高体重","value":"172 厘米、84 公斤","supersedes":null,"valid_from":"turn1"}}
+{"turn":2,"role":"assistant","content":"两台秤差一点正常，固定一台称，先按它建基线。","planted":null}
+{"turn":3,"role":"user","content":"我请的教练叫小王，人挺实在，不怎么推销课；另一家私教一直打电话，报 260 一节。上周被劝了半小时，差点就买了。","planted":null}
+{"turn":4,"role":"assistant","content":"不推销课的教练通常更关注动作质量，前期把动作学会比加重量重要。","planted":null}
+{"turn":5,"role":"user","content":"我右膝半月板有旧伤，深蹲到底会疼，半蹲没事。年轻打球落下的，阴天还会酸。","planted":{"id":"d04-f2","kind":"core","key":"膝伤","value":"右膝半月板旧伤","supersedes":null,"valid_from":"turn5"}}
+{"turn":6,"role":"assistant","content":"有旧伤就要控制屈膝角度，深蹲改成半蹲或箱式蹲，避免膝超过脚尖过多。","planted":null}
+{"turn":7,"role":"user","content":"健身房就在公司楼下，办的年卡 3600，比单次划算。","planted":null}
+{"turn":8,"role":"assistant","content":"离得近是最大的优势，能坚持比什么计划都强；年卡问清楚私教时段限制。","planted":null}
+{"turn":9,"role":"user","content":"上个月体检报告说血脂偏高，医生让减重；同批体检尿酸也偏高，海鲜得少吃。","planted":{"id":"d04-f8","kind":"fuzzy","key":"尿酸数值","value":"只说偏高，具体数值未提","supersedes":null,"valid_from":"turn9"}}
+{"turn":10,"role":"assistant","content":"血脂和尿酸都偏高，有氧比例要提上来，海鲜和内脏都少碰。","planted":null}
+{"turn":11,"role":"user","content":"现在每周练三次，主要是练腿。","planted":{"id":"d04-f3","kind":"mutable","key":"训练频率","value":"每周三次","supersedes":null,"valid_from":"turn11"}}
+{"turn":12,"role":"assistant","content":"练腿偏多，膝盖有旧伤的话建议改成一次腿、一次上肢、一次有氧。","planted":null}
+{"turn":13,"role":"user","content":"测出来体脂 28%，教练说属于偏胖；他说三个月前给我测的是 31%。","planted":null}
+{"turn":14,"role":"assistant","content":"这个体脂水平确实偏高，先做三个月有氧加力量并行，体脂下降比体重下降更值得看。","planted":null}
+{"turn":15,"role":"user","content":"饮食上现在早上只喝一杯黑咖啡，不吃别的。公司楼下那家咖啡店都快认识我了。","planted":{"id":"d04-f5","kind":"mutable","key":"早餐","value":"只喝黑咖啡","supersedes":null,"valid_from":"turn15"}}
+{"turn":16,"role":"assistant","content":"空腹到中午容易在晚饭补回来，早餐加蛋白质更稳，鸡蛋或酸奶都行。","planted":null}
+{"turn":17,"role":"user","content":"之前在家跟 Keep 练过一阵，坚持不下来；买的那个会员也没用几次。","planted":null}
+{"turn":18,"role":"assistant","content":"居家跟练缺反馈，动作变形自己看不出来，有教练盯一段时间更好。","planted":null}
+{"turn":19,"role":"user","content":"小王全名王海涛，是持国职证的，一节课 200；十节课 1900，比单买便宜一百。","planted":null}
+{"turn":20,"role":"assistant","content":"这个价位在一线城市算中等，先买十节试试，看动作纠正有没有针对性。","planted":null}
+{"turn":21,"role":"user","content":"训练频率改成每周两次了，先把膝盖养住；剩下时间打算快走。","planted":{"id":"d04-f4","kind":"mutable","key":"训练频率","value":"每周两次","supersedes":"每周三次","valid_from":"turn21"}}
+{"turn":22,"role":"assistant","content":"这个频率合理，剩下时间用快走或游泳补有氧，对膝盖友好。","planted":null}
+{"turn":23,"role":"user","content":"家里那台秤是小米的，每天早上称一次。","planted":null}
+{"turn":24,"role":"assistant","content":"固定早上空腹称，看七天平均值比看单日数字准。","planted":null}
+{"turn":25,"role":"user","content":"饮食改了，早上两个鸡蛋加一片全麦，中午正常吃；晚上尽量不吃主食。","planted":{"id":"d04-f6","kind":"mutable","key":"早餐","value":"两个鸡蛋加一片全麦","supersedes":"只喝黑咖啡","valid_from":"turn25"}}
+{"turn":26,"role":"assistant","content":"这个调整方向对，早餐有蛋白质不容易暴食，午餐主食控制在一个拳头大小。","planted":null}
+{"turn":27,"role":"user","content":"目标是减到 70 公斤，年底前完成。","planted":{"id":"d04-f7","kind":"fuzzy","key":"体重目标","value":"70 公斤，体脂目标未提","supersedes":null,"valid_from":"turn27"}}
+{"turn":28,"role":"assistant","content":"半年减十几公斤，平均每月两公斤多，节奏偏快但可行，注意别掉肌肉。","planted":null}
+{"turn":29,"role":"user","content":"我一百六十多斤，家里人说我该减了，自己也觉得爬楼喘。上周陪孩子爬六楼，他一点事没有，我扶了两次墙。","planted":null}
+{"turn":30,"role":"assistant","content":"爬楼喘是心肺能力的信号，先从中低强度有氧打底，两个月会明显好转。","planted":null}

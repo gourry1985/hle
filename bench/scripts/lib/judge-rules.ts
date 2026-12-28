@@ -306,7 +306,11 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   const sa = softNorm(answer);
   const tokens = goldTokens(q.gold);
   // v1.1c：整串包含判不到时，退一步在「去结构虚词」的层面判一次（见 softNorm 注释）
-  const hitTokens = tokens.filter((t) => a.includes(t) || sa.includes(softNorm(t)) || looseHit(t, a) || numCover(t, a) || enHit(t, answer));
+  // v2.2：中文数字与插入语同时出现时（金标「25 万含家电」，回答「二十五万（含家电）」），
+  // 单一通道都失配。looseHit 在折算过中文数字的串上再跑一次。
+  const hitTokens = tokens.filter(
+    (t) => a.includes(t) || sa.includes(softNorm(t)) || looseHit(t, a) || looseHit(softNorm(t), sa) || numCover(t, a) || enHit(t, answer),
+  );
   // v1.2：金标里除主要答案外常带补充项（「89 平，小三居」）。问到哪一项答哪一项就算对，
   // 没把补充项一并说出来只是不够周全，不属于答错，故命中任意一段即可。
   // v1.8：但题目同时问了两件必答事实（「几个人、几台车」）时，只答一半就是不完整，

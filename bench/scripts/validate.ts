@@ -71,6 +71,8 @@ const warn = (m: string): void => {
 
 const root = process.argv[2] ?? 'bench/dataset/v1.0';
 const strict = process.argv.includes('--strict');
+// 对照实验用子集数据集（如 5 段指代版），总量校验不适用
+const partial = process.argv.includes('--partial');
 
 function readJsonl<T>(path: string): T[] {
   const text = readFileSync(path, 'utf8');
@@ -356,12 +358,12 @@ if (existsSync(memPath) && existsSync(qryPath)) {
 // ---------- 总量 ----------
 
 notes.unshift(`对话：${dialogueFiles.length} 段 / 题：${questionTotal} 道`);
-if (dialogueFiles.length !== 30) {
+if (!partial && dialogueFiles.length !== 30) {
   const msg = `对话段数为 ${dialogueFiles.length}，数据集目标为 30 段`;
   if (strict) err(msg);
   else warn(msg);
 }
-if (questionTotal !== 240 && questionTotal > 0) {
+if (!partial && questionTotal !== 240 && questionTotal > 0) {
   const msg = `题目总数为 ${questionTotal}，数据集目标为 240 道`;
   if (strict) err(msg);
   else warn(msg);
