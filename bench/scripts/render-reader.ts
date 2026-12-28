@@ -178,6 +178,15 @@ const answerNoteOf = (qtype: string, goldRaw: string, answer: string, label: str
 };
 
 const runs: Run[] = [];
+// judged_at 由 judge.ts 写成 UTC ISO（toISOString），直接截断会显示成 UTC 时刻，
+// 与本机文件时间和人的直觉差 8 小时，必须转成本机时区再上屏。
+const localStamp = (iso: string): string => {
+  if (!iso) return '';
+  const t = new Date(iso);
+  if (Number.isNaN(t.getTime())) return iso.slice(0, 16).replace('T', ' ');
+  const p = (n: number): string => String(n).padStart(2, '0');
+  return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`;
+};
 const projectRoot = findProjectRoot(resultsRoot);
 for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
   if (!dir.isDirectory() || dir.name.startsWith('_') || dir.name.startsWith('.')) continue;
@@ -247,7 +256,7 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
   runs.push({
     id: dir.name,
     dir: relDir(join(resultsRoot, dir.name), projectRoot) + '/',
-    date: at.slice(0, 16).replace('T', ' '),
+    date: localStamp(at),
     system: rows[0]?.system ?? '未标注',
     judges,
     modelLabels: judges.map((j) => modelName.get(j) ?? j),
