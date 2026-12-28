@@ -3,19 +3,21 @@
   "theme": "跨城搬家",
   "rounds": 60,
   "counts": {
-    "core": 0,
-    "mutable": 0,
-    "fuzzy": 0
+    "core": 2,
+    "mutable": 2,
+    "fuzzy": 3
   },
   "devices": {
     "appellation": {
       "turns": [
-        1
+        13,
+        25
       ]
     },
     "paraphrase": {
       "turns": [
-        2
+        7,
+        29
       ]
     }
   },

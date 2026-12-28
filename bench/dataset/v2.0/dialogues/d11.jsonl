@@ -1,18 +1,18 @@
-{"turn":1,"role":"user","content":"11 月初了，孩子 2019 年 10 月出生，明年九月上小学，这几个月一直在打听学区。","planted":null}
+{"turn":1,"role":"user","content":"11 月初了，孩子 2019 年 10 月出生，明年九月上小学，这几个月一直在打听学区。","planted":{"id":"d11-f1","kind":"core","key":"出生年月","value":"2019 年 10 月，明年九月上小学","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"卡的是 8 月 31 日之前满六周岁，十月出生要往后排一年，先跟教育局确认口径。","planted":null}
-{"turn":3,"role":"user","content":"户籍在昆山市玉山镇，房产证也是这边的，人户一致。","planted":null}
+{"turn":3,"role":"user","content":"户籍在昆山市玉山镇，房产证也是这边的，人户一致。","planted":{"id":"d11-f2","kind":"core","key":"户籍","value":"昆山市玉山镇，人户一致","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"人户一致是最稳的一档，把材料清单提前备好，别临时补。","planted":null}
-{"turn":5,"role":"user","content":"孩子现在上的幼儿园，带班老师姓周，全名我记不住，家长群都叫她周老师。","planted":null}
+{"turn":5,"role":"user","content":"孩子现在上的幼儿园，带班老师姓周，全名我记不住，家长群都叫她周老师。","planted":{"id":"d11-f7","kind":"fuzzy","key":"带班老师","value":"只知姓周，全名没记住","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"报名表一般填幼儿园名称，不填老师名字，知道姓氏够用了。","planted":null}
-{"turn":7,"role":"user","content":"一开始想的是明德外国语小学，离家近，接送方便。","planted":null}
+{"turn":7,"role":"user","content":"一开始想的是明德外国语小学，离家近，接送方便。","planted":{"id":"d11-f3","kind":"mutable","key":"目标小学","value":"明德外国语小学","supersedes":null,"valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"离家近对双职工很关键，但先看它今年招不招这个片区。","planted":null}
 {"turn":9,"role":"user","content":"明德今年片区调整了，我们不在地段内，只能放弃。","planted":null}
 {"turn":10,"role":"assistant","content":"地段变了就得重新排，别在它身上耗时间。","planted":null}
-{"turn":11,"role":"user","content":"改成青禾小学，也是公立，口碑比明德差一点，但稳妥。","planted":null}
+{"turn":11,"role":"user","content":"改成青禾小学，也是公立，口碑比明德差一点，但稳妥。","planted":{"id":"d11-f4","kind":"mutable","key":"目标小学","value":"青禾小学","supersedes":"明德外国语小学","valid_from":"turn11"}}
 {"turn":12,"role":"assistant","content":"稳妥优先，公立还有统筹这一层，先看它的招生计划。","planted":null}
-{"turn":13,"role":"user","content":"原本打算赶第一批，五月中旬就开放，我们材料差一份居住证明，赶不上。","planted":null}
+{"turn":13,"role":"user","content":"原本打算赶第一批，五月中旬就开放，我们材料差一份居住证明，赶不上。","planted":{"id":"d11-f5","kind":"mutable","key":"报名批次","value":"赶第一批","supersedes":null,"valid_from":"turn13"}}
 {"turn":14,"role":"assistant","content":"那走第二批更稳，第一批名额紧，材料不齐报上去也是退。","planted":null}
-{"turn":15,"role":"user","content":"就报第二批，五月底交材料，现在等通知。","planted":null}
+{"turn":15,"role":"user","content":"就报第二批，五月底交材料，现在等通知。","planted":{"id":"d11-f6","kind":"mutable","key":"报名批次","value":"第二批","supersedes":"赶第一批","valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"第二批排位靠后也正常，录不上还有统筹，别自己先慌。","planted":null}
 {"turn":17,"role":"user","content":"青禾小学 11 月 16 日有开放日，要带孩子去看一趟。","planted":null}
 {"turn":18,"role":"assistant","content":"开放日重点看厕所、食堂和放学秩序，别只看操场。","planted":null}
@@ -34,7 +34,7 @@
 {"turn":34,"role":"assistant","content":"认字多说明语感在，拼音是工具，开学后跟得上。","planted":null}
 {"turn":35,"role":"user","content":"孩子他爸说开放日他请不了假，让我拍视频给他看。","planted":null}
 {"turn":36,"role":"assistant","content":"拍视频把教室、走廊、操场各来一段，比照片直观。","planted":null}
-{"turn":37,"role":"user","content":"听说明年青禾要扩两个班，摇号的中签率会高一些。","planted":null}
+{"turn":37,"role":"user","content":"听说明年青禾要扩两个班，摇号的中签率会高一些。","planted":{"id":"d11-f8","kind":"fuzzy","key":"招生规模","value":"扩两个班、两百个名额，班额未提","supersedes":null,"valid_from":"turn37"}}
 {"turn":38,"role":"assistant","content":"扩班的消息先别当真，等招生简章出来再算。","planted":null}
 {"turn":39,"role":"user","content":"我同事家孩子在青禾读三年级，说作业不多，老师挺负责。","planted":null}
 {"turn":40,"role":"assistant","content":"在读家长的话比宣传册可信，可以再问问放学接送怎么排。","planted":null}

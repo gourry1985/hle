@@ -3,19 +3,21 @@
   "theme": "装修售后返工",
   "rounds": 30,
   "counts": {
-    "core": 0,
-    "mutable": 0,
-    "fuzzy": 0
+    "core": 2,
+    "mutable": 2,
+    "fuzzy": 2
   },
   "devices": {
     "appellation": {
       "turns": [
-        1
+        7,
+        13
       ]
     },
     "paraphrase": {
       "turns": [
-        2
+        5,
+        11
       ]
     }
   },

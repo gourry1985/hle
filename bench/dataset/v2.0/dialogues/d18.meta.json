@@ -3,19 +3,21 @@
   "theme": "老人医保报销",
   "rounds": 45,
   "counts": {
-    "core": 0,
-    "mutable": 0,
-    "fuzzy": 0
+    "core": 3,
+    "mutable": 2,
+    "fuzzy": 2
   },
   "devices": {
     "appellation": {
       "turns": [
-        1
+        11,
+        17
       ]
     },
     "paraphrase": {
       "turns": [
-        2
+        5,
+        37
       ]
     }
   },

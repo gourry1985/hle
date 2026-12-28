@@ -1,18 +1,18 @@
-{"turn":1,"role":"user","content":"我爸做的是左膝膝关节置换，手术做了三个小时。","planted":null}
+{"turn":1,"role":"user","content":"我爸做的是左膝膝关节置换，手术做了三个小时。","planted":{"id":"d28-f1","kind":"core","key":"手术","value":"左膝膝关节置换，三小时","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"术后关键是早下地，别怕疼一直躺着。","planted":null}
 {"turn":3,"role":"user","content":"手术是在市第三医院做的，骨科主任主刀。","planted":null}
 {"turn":4,"role":"assistant","content":"这家骨科口碑不错，术后康复方案也跟得上。","planted":null}
-{"turn":5,"role":"user","content":"出院那天抬上楼费了大劲，老楼三楼没有电梯。","planted":null}
+{"turn":5,"role":"user","content":"出院那天抬上楼费了大劲，老楼三楼没有电梯。","planted":{"id":"d28-f2","kind":"core","key":"居住条件","value":"老楼三楼没电梯，18 级台阶","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"三楼没电梯，出院前先练几天下楼梯再回家。","planted":null}
 {"turn":7,"role":"user","content":"楼下到门口有 18 级台阶，他自己走不了。","planted":null}
 {"turn":8,"role":"assistant","content":"这些台阶要两个人扶，一头一尾，别一个人硬扛。","planted":null}
-{"turn":9,"role":"user","content":"本来打算请半天护工，白天来就行。","planted":null}
+{"turn":9,"role":"user","content":"本来打算请半天护工，白天来就行。","planted":{"id":"d28-f3","kind":"mutable","key":"护工","value":"半天护工","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"夜里起夜最危险，半天护工解决不了这个。","planted":null}
-{"turn":11,"role":"user","content":"后来改成住家全天护工，晚上也睡在家里。","planted":null}
+{"turn":11,"role":"user","content":"后来改成住家全天护工，晚上也睡在家里。","planted":{"id":"d28-f4","kind":"mutable","key":"护工","value":"住家全天护工","supersedes":"半天护工","valid_from":"turn11"}}
 {"turn":12,"role":"assistant","content":"住家护工夜里能听见动静，床边再放个便盆更稳。","planted":null}
-{"turn":13,"role":"user","content":"护工一天 280，一个月算下来八千多。","planted":null}
+{"turn":13,"role":"user","content":"护工一天 280，一个月算下来八千多。","planted":{"id":"d28-f8","kind":"core","key":"护工日薪","value":"一天 280，一个月八千多","supersedes":null,"valid_from":"turn13"}}
 {"turn":14,"role":"assistant","content":"这个价在当地算中等，先按一个月定，看恢复再续。","planted":null}
-{"turn":15,"role":"user","content":"术后两周复查，医生又说伤口长得慢，提前到十天。","planted":null}
+{"turn":15,"role":"user","content":"术后两周复查，医生又说伤口长得慢，提前到十天。","planted":{"id":"d28-f5","kind":"mutable","key":"复查时间","value":"术后十天（原两周）","supersedes":null,"valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"提前查能早发现问题，按医生改的时间来。","planted":null}
 {"turn":17,"role":"user","content":"我爸不肯用助行器，说扶着墙就行。","planted":null}
 {"turn":18,"role":"assistant","content":"扶墙容易滑，助行器必须用，这个不能让。","planted":null}
@@ -38,7 +38,7 @@
 {"turn":38,"role":"assistant","content":"换人前把习惯交代清楚，别让老人重新适应。","planted":null}
 {"turn":39,"role":"user","content":"第二个护工手脚麻利，我爸也肯听。","planted":null}
 {"turn":40,"role":"assistant","content":"肯听就好办，康复动作让她盯着做。","planted":null}
-{"turn":41,"role":"user","content":"康复师上门一次要三百，一周两次。","planted":null}
+{"turn":41,"role":"user","content":"康复师上门一次要三百，一周两次。","planted":{"id":"d28-f6","kind":"fuzzy","key":"康复师","value":"一次三百、一周两次，机构未提","supersedes":null,"valid_from":"turn41"}}
 {"turn":42,"role":"assistant","content":"上门比去医院省折腾，这个钱别省。","planted":null}
 {"turn":43,"role":"user","content":"家里门槛高，助行器过不去。","planted":null}
 {"turn":44,"role":"assistant","content":"门槛加个斜坡，几十块钱的事，别让老人抬腿。","planted":null}
@@ -50,7 +50,7 @@
 {"turn":50,"role":"assistant","content":"让你妈少弯腰，护工在的时候都交给护工。","planted":null}
 {"turn":51,"role":"user","content":"术后第十天复查，片子看着位置正。","planted":null}
 {"turn":52,"role":"assistant","content":"位置正就没大问题，重点是练角度。","planted":null}
-{"turn":53,"role":"user","content":"医生让每天练弯曲到九十度。","planted":null}
+{"turn":53,"role":"user","content":"医生让每天练弯曲到九十度。","planted":{"id":"d28-f7","kind":"fuzzy","key":"练角度","value":"每天九十度，最终目标未提","supersedes":null,"valid_from":"turn53"}}
 {"turn":54,"role":"assistant","content":"这个角度是阶段性目标，练到位别硬压。","planted":null}
 {"turn":55,"role":"user","content":"家里的轮椅是借的，用完要还。","planted":null}
 {"turn":56,"role":"assistant","content":"还之前把刹车检查一遍，别摔着人。","planted":null}

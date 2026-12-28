@@ -1,10 +1,10 @@
-{"turn":1,"role":"user","content":"孩子高考 612 分，全省位次 8900，出分那天全家都没睡好。","planted":null}
+{"turn":1,"role":"user","content":"孩子高考 612 分，全省位次 8900，出分那天全家都没睡好。","planted":{"id":"d21-f1","kind":"core","key":"分数位次","value":"612 分，位次 8900","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"位次比分数好用，先按位次查去年对应的院校。","planted":null}
-{"turn":3,"role":"user","content":"选的是物理、化学、地理，理化地组合。","planted":null}
+{"turn":3,"role":"user","content":"选的是物理、化学、地理，理化地组合。","planted":{"id":"d21-f2","kind":"core","key":"选科","value":"物理、化学、地理","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"这个组合能报的专业面宽，工科基本不受限。","planted":null}
-{"turn":5,"role":"user","content":"一开始目标定的是江城大学，冲一冲。","planted":null}
+{"turn":5,"role":"user","content":"一开始目标定的是江城大学，冲一冲。","planted":{"id":"d21-f3","kind":"mutable","key":"院校","value":"江城大学","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"冲的放前面，但保底一定要有，别几个志愿全冲。","planted":null}
-{"turn":7,"role":"user","content":"专业方向原本想计算机，孩子说班里都报这个。","planted":null}
+{"turn":7,"role":"user","content":"专业方向原本想计算机，孩子说班里都报这个。","planted":{"id":"d21-f5","kind":"mutable","key":"专业","value":"计算机","supersedes":null,"valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"计算机分高且卷，看看他数学和物理的实际水平再定。","planted":null}
 {"turn":9,"role":"user","content":"招生计划那本书翻了三遍，江城大学今年在省内缩招。","planted":null}
 {"turn":10,"role":"assistant","content":"缩招就要看位次波动，去年的线今年未必管用。","planted":null}
@@ -12,9 +12,9 @@
 {"turn":12,"role":"assistant","content":"别卡最后一天，提前一天提交，系统会卡。","planted":null}
 {"turn":13,"role":"user","content":"请了个做志愿咨询的老师，花了 800，讲了两小时。","planted":null}
 {"turn":14,"role":"assistant","content":"老师讲这一场能把梯度排清楚，值；但最终决定还是你们自己。","planted":null}
-{"turn":15,"role":"user","content":"老师建议把江城大学换成明州理工，说性价比更高。","planted":null}
+{"turn":15,"role":"user","content":"老师建议把江城大学换成明州理工，说性价比更高。","planted":{"id":"d21-f4","kind":"mutable","key":"院校","value":"明州理工","supersedes":"江城大学","valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"明州理工在省内认可度不错，看看它的专业组怎么分。","planted":null}
-{"turn":17,"role":"user","content":"专业也改了，从计算机改成电子信息，孩子自己同意的。","planted":null}
+{"turn":17,"role":"user","content":"专业也改了，从计算机改成电子信息，孩子自己同意的。","planted":{"id":"d21-f6","kind":"mutable","key":"专业","value":"电子信息","supersedes":"计算机","valid_from":"turn17"}}
 {"turn":18,"role":"assistant","content":"电子信息偏硬件和信号，跟计算机的课程差别不小，让他先看培养方案。","planted":null}
 {"turn":19,"role":"user","content":"孩子说物理电学那块学得最好，电子信息更对路。","planted":null}
 {"turn":20,"role":"assistant","content":"对路比热门重要，读四年的是他自己。","planted":null}
@@ -28,11 +28,11 @@
 {"turn":28,"role":"assistant","content":"人多的宿舍便宜也热闹，第一年住宿舍比租房强。","planted":null}
 {"turn":29,"role":"user","content":"专业组里电子信息后面还挂着两个方向，一个偏通信一个偏自动化。","planted":null}
 {"turn":30,"role":"assistant","content":"看它大一怎么分流，问清是按成绩还是按志愿。","planted":null}
-{"turn":31,"role":"user","content":"招生办的电话打了两天才通，说分流按大一成绩。","planted":null}
+{"turn":31,"role":"user","content":"招生办的电话打了两天才通，说分流按大一成绩。","planted":{"id":"d21-f7","kind":"fuzzy","key":"分流规则","value":"按大一成绩，比例未提","supersedes":null,"valid_from":"turn31"}}
 {"turn":32,"role":"assistant","content":"那大一就得把绩点守住，入学前跟孩子说清楚。","planted":null}
 {"turn":33,"role":"user","content":"孩子说想进实验室，明州理工的电子实验室开放得早。","planted":null}
 {"turn":34,"role":"assistant","content":"大二能进实验室是加分项，提前找学长打听流程。","planted":null}
-{"turn":35,"role":"user","content":"学费一年五千八，住宿费一千二。","planted":null}
+{"turn":35,"role":"user","content":"学费一年五千八，住宿费一千二。","planted":{"id":"d21-f8","kind":"fuzzy","key":"学费住宿","value":"学费五千八、住宿一千二，奖助政策未给","supersedes":null,"valid_from":"turn35"}}
 {"turn":36,"role":"assistant","content":"公办这个价正常，把助学贷款和奖学金的政策也看一眼。","planted":null}
 {"turn":37,"role":"user","content":"孩子他奶奶听说要去隔壁市，抹了半天眼泪。","planted":null}
 {"turn":38,"role":"assistant","content":"老人舍不得正常，寒暑假多回来几趟就适应了。","planted":null}

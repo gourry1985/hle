@@ -1,18 +1,18 @@
-{"turn":1,"role":"user","content":"今年决定考公，目标先盯着县财政局的会计岗。","planted":null}
+{"turn":1,"role":"user","content":"今年决定考公，目标先盯着县财政局的会计岗。","planted":{"id":"d14-f1","kind":"core","key":"岗位","value":"县财政局会计岗","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"会计岗专业限制严，先查它今年招不招你这个专业。","planted":null}
-{"turn":3,"role":"user","content":"只报省内的岗位，跨省的不考虑，家里走不开。","planted":null}
+{"turn":3,"role":"user","content":"只报省内的岗位，跨省的不考虑，家里走不开。","planted":{"id":"d14-f2","kind":"core","key":"地区限制","value":"只报省内，跨省不考虑","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"范围收窄一半，把能报的地市提前筛一遍。","planted":null}
-{"turn":5,"role":"user","content":"一开始每天能学 2 小时，晚上孩子写完作业才能坐下来。","planted":null}
+{"turn":5,"role":"user","content":"一开始每天能学 2 小时，晚上孩子写完作业才能坐下来。","planted":{"id":"d14-f3","kind":"mutable","key":"学习时长","value":"每天 2 小时","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"起步这个量够，先把行测的模块过一遍，别急着刷套题。","planted":null}
-{"turn":7,"role":"user","content":"报了网课，1200 块，讲数量关系和资料分析最好。","planted":null}
+{"turn":7,"role":"user","content":"报了网课，1200 块，讲数量关系和资料分析最好。","planted":{"id":"d14-f6","kind":"fuzzy","key":"网课","value":"1200 块，机构与课时未提","supersedes":null,"valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"数量关系自学最费劲，有人带着讲能省一半时间。","planted":null}
 {"turn":9,"role":"user","content":"常去市图书馆自习，晚上 21 点闭馆，闭馆前半小时就赶人。","planted":null}
 {"turn":10,"role":"assistant","content":"这个节奏正好逼你白天多学，别把活儿都压到最后半小时。","planted":null}
 {"turn":11,"role":"user","content":"行测的常识模块最烦，背了忘，忘了背。","planted":null}
 {"turn":12,"role":"assistant","content":"常识性价比低，能拿的分先拿，别在这块死磕。","planted":null}
-{"turn":13,"role":"user","content":"调整为每天 3 小时了，早上起来学一小时再上班。","planted":null}
+{"turn":13,"role":"user","content":"调整为每天 3 小时了，早上起来学一小时再上班。","planted":{"id":"d14-f4","kind":"mutable","key":"学习时长","value":"每天 3 小时","supersedes":"每天 2 小时","valid_from":"turn13"}}
 {"turn":14,"role":"assistant","content":"早上那段适合背和练速算，晚上留给申论。","planted":null}
-{"turn":15,"role":"user","content":"原来说的是 3 月笔试，公告出来改到 4 月了。","planted":null}
+{"turn":15,"role":"user","content":"原来说的是 3 月笔试，公告出来改到 4 月了。","planted":{"id":"d14-f5","kind":"mutable","key":"笔试时间","value":"4 月（原说 3 月，公告改）","supersedes":null,"valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"多一个月就是多一轮真题，按新时间重新排计划。","planted":null}
 {"turn":17,"role":"user","content":"申论最怕写偏题，模拟考两次都被判跑题。","planted":null}
 {"turn":18,"role":"assistant","content":"跑题多半是没抓住题干里的身份和对象，先练审题。","planted":null}
@@ -24,7 +24,7 @@
 {"turn":24,"role":"assistant","content":"这个节奏能长期坚持，比考前突击靠谱。","planted":null}
 {"turn":25,"role":"user","content":"老婆说我这把年纪还折腾，不如把工作稳住。","planted":null}
 {"turn":26,"role":"assistant","content":"求稳本身也是理由，把账算给她听比争有用。","planted":null}
-{"turn":27,"role":"user","content":"模考成绩在岗位里排中游，还得往上提。","planted":null}
+{"turn":27,"role":"user","content":"模考成绩在岗位里排中游，还得往上提。","planted":{"id":"d14-f8","kind":"core","key":"考点","value":"市区考点，离家四十分钟公交","supersedes":null,"valid_from":"turn27"}}
 {"turn":28,"role":"assistant","content":"中游往上冲，重点在资料分析，那部分是纯练就能提的。","planted":null}
 {"turn":29,"role":"user","content":"图书馆周末人太多，占座要七点半去排队。","planted":null}
 {"turn":30,"role":"assistant","content":"要么早点去，要么换个社区图书室，人少但书少。","planted":null}
@@ -32,7 +32,7 @@
 {"turn":32,"role":"assistant","content":"急的问题直接翻讲义，别等回复。","planted":null}
 {"turn":33,"role":"user","content":"申论的字写得太丑，怕阅卷老师看不下去。","planted":null}
 {"turn":34,"role":"assistant","content":"每天练十分钟，横平竖直就行，别买字帖练楷书。","planted":null}
-{"turn":35,"role":"user","content":"这半年花的钱不多，网课加资料也就两千出头。","planted":null}
+{"turn":35,"role":"user","content":"这半年花的钱不多，网课加资料也就两千出头。","planted":{"id":"d14-f7","kind":"fuzzy","key":"备考总花费","value":"网课加资料两千出头","supersedes":null,"valid_from":"turn35"}}
 {"turn":36,"role":"assistant","content":"投入不大，重点在时间，别为省钱买盗版资料。","planted":null}
 {"turn":37,"role":"user","content":"报名那天系统卡了半小时，差点没抢上考场。","planted":null}
 {"turn":38,"role":"assistant","content":"首日都卡，选个离家近的考点比抢时间重要。","planted":null}

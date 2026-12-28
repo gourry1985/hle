@@ -1,16 +1,16 @@
-{"turn":1,"role":"user","content":"单位体检报告出来了，甲状腺有个结节，0.8 厘米，TI-RADS 3 类。","planted":null}
+{"turn":1,"role":"user","content":"单位体检报告出来了，甲状腺有个结节，0.8 厘米，TI-RADS 3 类。","planted":{"id":"d25-f1","kind":"core","key":"结节","value":"0.8 厘米，TI-RADS 3 类","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"三类多数是良性，先看形态描述，边界清不清。","planted":null}
 {"turn":3,"role":"user","content":"报告写边界清、形态规则，让定期复查。","planted":null}
 {"turn":4,"role":"assistant","content":"这几个描述都是好信号，按医嘱随访就行。","planted":null}
-{"turn":5,"role":"user","content":"体检套餐 1200，单位出一半，自己掏 600。","planted":null}
+{"turn":5,"role":"user","content":"体检套餐 1200，单位出一半，自己掏 600。","planted":{"id":"d25-f7","kind":"fuzzy","key":"体检套餐","value":"1200，单位出一半，自付 600","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"单位出钱就把该查的都查了，别省项目。","planted":null}
-{"turn":7,"role":"user","content":"体检时血压 135/85，医生说偏高一点。","planted":null}
+{"turn":7,"role":"user","content":"体检时血压 135/85，医生说偏高一点。","planted":{"id":"d25-f5","kind":"mutable","key":"血压","value":"135/85","supersedes":null,"valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"这个数值算临界，回家早晚各测一周再判断。","planted":null}
-{"turn":9,"role":"user","content":"我妈有甲状腺癌病史，年轻时治过。","planted":null}
+{"turn":9,"role":"user","content":"我妈有甲状腺癌病史，年轻时治过。","planted":{"id":"d25-f2","kind":"core","key":"家族史","value":"我妈有甲状腺癌病史","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"有家族史随访就要密一点，跟医生说明这条。","planted":null}
-{"turn":11,"role":"user","content":"本来医生定的是半年后复查，只做彩超。","planted":null}
+{"turn":11,"role":"user","content":"本来医生定的是半年后复查，只做彩超。","planted":{"id":"d25-f3","kind":"mutable","key":"复查项目","value":"只做彩超","supersedes":null,"valid_from":"turn11"}}
 {"turn":12,"role":"assistant","content":"半年是常规，有家族史可以提前。","planted":null}
-{"turn":13,"role":"user","content":"我提了家族史，医生改成下周复查，加做穿刺活检。","planted":null}
+{"turn":13,"role":"user","content":"我提了家族史，医生改成下周复查，加做穿刺活检。","planted":{"id":"d25-f4","kind":"mutable","key":"复查项目","value":"彩超加穿刺活检","supersedes":"只做彩超","valid_from":"turn13"}}
 {"turn":14,"role":"assistant","content":"穿刺是判断性质最直接的办法，别怕这个检查。","planted":null}
 {"turn":15,"role":"user","content":"穿刺前要停阿司匹林，我正好在吃。","planted":null}
 {"turn":16,"role":"assistant","content":"停药要问开药的医生，别自己停。","planted":null}
@@ -30,13 +30,13 @@
 {"turn":30,"role":"assistant","content":"良性就按年度随访，别再自己加检查。","planted":null}
 {"turn":31,"role":"user","content":"老婆说以后每年体检都要做甲状腺彩超。","planted":null}
 {"turn":32,"role":"assistant","content":"写进体检项目里，别等套餐默认。","planted":null}
-{"turn":33,"role":"user","content":"这次体检还查出肝上有个小囊肿，医生说不用管。","planted":null}
+{"turn":33,"role":"user","content":"这次体检还查出肝上有个小囊肿，医生说不用管。","planted":{"id":"d25-f8","kind":"fuzzy","key":"肝囊肿","value":"小囊肿、不用管，大小位置未提","supersedes":null,"valid_from":"turn33"}}
 {"turn":34,"role":"assistant","content":"囊肿多数是先天性的，按医生说的随访就行。","planted":null}
 {"turn":35,"role":"user","content":"同事说体检越查越焦虑，不如不查。","planted":null}
 {"turn":36,"role":"assistant","content":"查出良性和查出问题，是两个完全不同的结果。","planted":null}
 {"turn":37,"role":"user","content":"我妈听说我查出结节，天天打电话问。","planted":null}
 {"turn":38,"role":"assistant","content":"把良性结果告诉她一次，别让她反复猜。","planted":null}
-{"turn":39,"role":"user","content":"这几天血压又测了几次，都在 130 左右。","planted":null}
+{"turn":39,"role":"user","content":"这几天血压又测了几次，都在 130 左右。","planted":{"id":"d25-f6","kind":"mutable","key":"血压","value":"130 左右","supersedes":"135/85","valid_from":"turn39"}}
 {"turn":40,"role":"assistant","content":"连续测下来稳定就不用吃药，注意少盐。","planted":null}
 {"turn":41,"role":"user","content":"单位体检明年换医院了，套餐可能也变。","planted":null}
 {"turn":42,"role":"assistant","content":"换医院先看它甲状腺彩超做不做细。","planted":null}

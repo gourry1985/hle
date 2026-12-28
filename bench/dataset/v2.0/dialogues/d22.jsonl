@@ -1,12 +1,12 @@
-{"turn":1,"role":"user","content":"英语放下好多年了，四级才 470，邮件能看懂，开会一句话说不出来。","planted":null}
+{"turn":1,"role":"user","content":"英语放下好多年了，四级才 470，邮件能看懂，开会一句话说不出来。","planted":{"id":"d22-f1","kind":"core","key":"现有水平","value":"四级 470，开会说不出","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"读得懂说不了是输入够、输出缺，先练开口的量。","planted":null}
-{"turn":3,"role":"user","content":"目标是这个季度内能应付英文会议，不用多流利。","planted":null}
+{"turn":3,"role":"user","content":"目标是这个季度内能应付英文会议，不用多流利。","planted":{"id":"d22-f2","kind":"core","key":"目标","value":"这个季度内应付英文会议","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"季度目标务实，先准备会议里的高频句，别从语法书开始。","planted":null}
-{"turn":5,"role":"user","content":"一开始用背单词 App，会员 198 一年，背了两个月。","planted":null}
+{"turn":5,"role":"user","content":"一开始用背单词 App，会员 198 一年，背了两个月。","planted":{"id":"d22-f3","kind":"mutable","key":"练习方式","value":"背单词 App","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"背单词对会议帮助有限，词认识但连不成句。","planted":null}
-{"turn":7,"role":"user","content":"后来改成一对一外教，120 一节，25 分钟。","planted":null}
+{"turn":7,"role":"user","content":"后来改成一对一外教，120 一节，25 分钟。","planted":{"id":"d22-f4","kind":"mutable","key":"练习方式","value":"一对一外教","supersedes":"背单词 App","valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"短课时高频次比长课有效，一周排三次以上。","planted":null}
-{"turn":9,"role":"user","content":"原定下个月开始，后来提前到本周，怕自己拖。","planted":null}
+{"turn":9,"role":"user","content":"原定下个月开始，后来提前到本周，怕自己拖。","planted":{"id":"d22-f5","kind":"mutable","key":"开始时间","value":"本周（原定下个月）","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"提前是对的，拖延的成本比学费高。","planted":null}
 {"turn":11,"role":"user","content":"第一次上课紧张，自我介绍说了三遍才顺。","planted":null}
 {"turn":12,"role":"assistant","content":"自我介绍练熟是刚需，会议开场就用得上。","planted":null}
@@ -24,19 +24,19 @@
 {"turn":24,"role":"assistant","content":"孩子模仿力强，让他当听众，你练得也放松。","planted":null}
 {"turn":25,"role":"user","content":"老婆说我念得像念稿子，一点不像聊天。","planted":null}
 {"turn":26,"role":"assistant","content":"像念稿是背句子的痕迹，把句子拆短，加语气词。","planted":null}
-{"turn":27,"role":"user","content":"外教让我别写稿，直接说关键词，试了两次顺多了。","planted":null}
+{"turn":27,"role":"user","content":"外教让我别写稿，直接说关键词，试了两次顺多了。","planted":{"id":"d22-f8","kind":"core","key":"外教价格","value":"120 一节 25 分钟，后来涨到 140","supersedes":null,"valid_from":"turn27"}}
 {"turn":28,"role":"assistant","content":"关键词串联接近真实说话，比背诵有效。","planted":null}
 {"turn":29,"role":"user","content":"上周会议我主动提了一个问题，虽然语法有错。","planted":null}
 {"turn":30,"role":"assistant","content":"敢提问就是突破了，语法错在会议里没人计较。","planted":null}
 {"turn":31,"role":"user","content":"同事私下说我进步明显，问是不是报了班。","planted":null}
 {"turn":32,"role":"assistant","content":"被别人听出来，说明练习量到位了。","planted":null}
-{"turn":33,"role":"user","content":"现在每天通勤路上听播客，一次二十分钟。","planted":null}
+{"turn":33,"role":"user","content":"现在每天通勤路上听播客，一次二十分钟。","planted":{"id":"d22-f6","kind":"fuzzy","key":"听力材料","value":"通勤听播客二十分钟，内容未提","supersedes":null,"valid_from":"turn33"}}
 {"turn":34,"role":"assistant","content":"通勤时间最稳定，别换成需要专注的材料。","planted":null}
 {"turn":35,"role":"user","content":"播客里有些词听不懂，我就跳过，不查。","planted":null}
 {"turn":36,"role":"assistant","content":"跳过后能猜出大意就行，别停下来查词。","planted":null}
 {"turn":37,"role":"user","content":"外教涨价了，从 120 涨到 140，我在犹豫要不要换。","planted":null}
 {"turn":38,"role":"assistant","content":"涨价幅度不大，换老师要重新磨合，先撑完这个季度。","planted":null}
-{"turn":39,"role":"user","content":"季度末复盘，会议能听懂七八成，开口还是慢。","planted":null}
+{"turn":39,"role":"user","content":"季度末复盘，会议能听懂七八成，开口还是慢。","planted":{"id":"d22-f7","kind":"fuzzy","key":"听懂程度","value":"七八成，开口还慢","supersedes":null,"valid_from":"turn39"}}
 {"turn":40,"role":"assistant","content":"听得懂是第一步，开口慢靠次数堆，别急。","planted":null}
 {"turn":41,"role":"user","content":"下季度想加一个写作，写会议纪要。","planted":null}
 {"turn":42,"role":"assistant","content":"写纪要和开会是一套能力，加了正好互补。","planted":null}

@@ -1,16 +1,16 @@
-{"turn":1,"role":"user","content":"做 B 端软件六年了，现在是高级产品经理，想动一动。","planted":null}
+{"turn":1,"role":"user","content":"做 B 端软件六年了，现在是高级产品经理，想动一动。","planted":{"id":"d12-f1","kind":"core","key":"现状","value":"B 端产品经理六年","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"B 端做久了，跳的时候把行业和客户类型说清，比堆项目名有用。","planted":null}
-{"turn":3,"role":"user","content":"现在年包 52 万，期望 65 万，这个涨幅会不会太狠？","planted":null}
+{"turn":3,"role":"user","content":"现在年包 52 万，期望 65 万，这个涨幅会不会太狠？","planted":{"id":"d12-f2","kind":"core","key":"期望薪资","value":"现 52 万，期望 65 万","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"两成半的涨幅在 B 端产品里不算离谱，关键看对方急不急。","planted":null}
-{"turn":5,"role":"user","content":"先投的云枢科技，做供应链 SaaS，已经聊了两轮。","planted":null}
+{"turn":5,"role":"user","content":"先投的云枢科技，做供应链 SaaS，已经聊了两轮。","planted":{"id":"d12-f3","kind":"mutable","key":"主攻公司","value":"云枢科技","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"两轮还没谈钱，说明他们在看匹配度，别急着先报价。","planted":null}
 {"turn":7,"role":"user","content":"云枢那个岗位要带团队，我其实更想做专业线。","planted":null}
 {"turn":8,"role":"assistant","content":"带团队和专业线是两条路，先想清楚三年后想站在哪。","planted":null}
-{"turn":9,"role":"user","content":"前同事在星野数据，说那边在招 B 端产品负责人，内推奖八千。","planted":null}
+{"turn":9,"role":"user","content":"前同事在星野数据，说那边在招 B 端产品负责人，内推奖八千。","planted":{"id":"d12-f7","kind":"fuzzy","key":"内推奖","value":"八千，满三个月发","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"内推比自己投效率高，让他把 JD 发过来，先看职责边界。","planted":null}
 {"turn":11,"role":"user","content":"星野的 JD 写的是负责一条产品线，汇报给 CTO。","planted":null}
 {"turn":12,"role":"assistant","content":"汇报给 CTO 话语权够，但也意味着要背结果，问清考核口径。","planted":null}
-{"turn":13,"role":"user","content":"面完星野，决定主攻这家，云枢那边就先放着了。","planted":null}
+{"turn":13,"role":"user","content":"面完星野，决定主攻这家，云枢那边就先放着了。","planted":{"id":"d12-f4","kind":"mutable","key":"主攻公司","value":"星野数据","supersedes":"云枢科技","valid_from":"turn13"}}
 {"turn":14,"role":"assistant","content":"集中火力对一家是对的，别把另外那条线彻底断掉。","planted":null}
 {"turn":15,"role":"user","content":"星野二面问我定价策略，我讲了半小时。","planted":null}
 {"turn":16,"role":"assistant","content":"定价是 B 端最见功力的地方，这种题答得好加分很明显。","planted":null}
@@ -18,11 +18,11 @@
 {"turn":18,"role":"assistant","content":"报完就等，别主动往下让，第一次报价是锚。","planted":null}
 {"turn":19,"role":"user","content":"星野通勤单程 40 分钟，比现在多二十分钟，早上要早起。","planted":null}
 {"turn":20,"role":"assistant","content":"地铁上能处理邮件，多出来的这点距离算可接受，别为它放弃机会。","planted":null}
-{"turn":21,"role":"user","content":"谈薪底线我一开始想的是 63 万，得覆盖现在的落差。","planted":null}
+{"turn":21,"role":"user","content":"谈薪底线我一开始想的是 63 万，得覆盖现在的落差。","planted":{"id":"d12-f5","kind":"mutable","key":"谈薪底线","value":"63 万","supersedes":null,"valid_from":"turn21"}}
 {"turn":22,"role":"assistant","content":"底线先按这个撑住，谈判时别主动让，让一次就收不住。","planted":null}
-{"turn":23,"role":"user","content":"后来算上通勤和加班，底线降到 61 万。","planted":null}
+{"turn":23,"role":"user","content":"后来算上通勤和加班，底线降到 61 万。","planted":{"id":"d12-f6","kind":"mutable","key":"谈薪底线","value":"61 万","supersedes":"63 万","valid_from":"turn23"}}
 {"turn":24,"role":"assistant","content":"往下调说明你更看重这条线，但这个数别让 HR 知道。","planted":null}
-{"turn":25,"role":"user","content":"他们给的是 62 万加期权，比我底线高一点。","planted":null}
+{"turn":25,"role":"user","content":"他们给的是 62 万加期权，比我底线高一点。","planted":{"id":"d12-f8","kind":"fuzzy","key":"期权","value":"62 万加期权，股数未提","supersedes":null,"valid_from":"turn25"}}
 {"turn":26,"role":"assistant","content":"期权要看行权价和兑现节奏，别只看到手现金。","planted":null}
 {"turn":27,"role":"user","content":"最后签的是星野数据，年包谈下来 64 万。","planted":null}
 {"turn":28,"role":"assistant","content":"接近预期就是好结果，入职前把职级和汇报线写进合同。","planted":null}

@@ -3,19 +3,21 @@
   "theme": "学吉他",
   "rounds": 30,
   "counts": {
-    "core": 0,
-    "mutable": 0,
-    "fuzzy": 0
+    "core": 2,
+    "mutable": 2,
+    "fuzzy": 2
   },
   "devices": {
     "appellation": {
       "turns": [
-        1
+        7,
+        17
       ]
     },
     "paraphrase": {
       "turns": [
-        2
+        9,
+        21
       ]
     }
   },

@@ -1,18 +1,18 @@
-{"turn":1,"role":"user","content":"孩子 6 岁，明年上学前班，晚上睡前要听故事才肯睡。","planted":null}
+{"turn":1,"role":"user","content":"孩子 6 岁，明年上学前班，晚上睡前要听故事才肯睡。","planted":{"id":"d24-f1","kind":"core","key":"年龄","value":"6 岁，明年上学前班","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"这个年纪亲子共读比让他自己读有效，先固定时间。","planted":null}
-{"turn":3,"role":"user","content":"家里绘本攒了 200 多本，两个纸箱都装不下。","planted":null}
+{"turn":3,"role":"user","content":"家里绘本攒了 200 多本，两个纸箱都装不下。","planted":{"id":"d24-f2","kind":"core","key":"绘本数量","value":"200 多本，两箱装不下","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"书多了要分类，按主题或难度分，别全堆一起。","planted":null}
-{"turn":5,"role":"user","content":"一开始计划每天读一本，读了一个月孩子腻了。","planted":null}
+{"turn":5,"role":"user","content":"一开始计划每天读一本，读了一个月孩子腻了。","planted":{"id":"d24-f3","kind":"mutable","key":"阅读计划","value":"每天一本","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"每天一本容易变成任务，改成一周固定几本，留出重读的空间。","planted":null}
-{"turn":7,"role":"user","content":"后来定的是每周五本，周末一起复盘讲了什么。","planted":null}
+{"turn":7,"role":"user","content":"后来定的是每周五本，周末一起复盘讲了什么。","planted":{"id":"d24-f4","kind":"mutable","key":"阅读计划","value":"每周五本加周末复盘","supersedes":"每天一本","valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"复盘比读完更重要，让他自己讲一遍。","planted":null}
-{"turn":9,"role":"user","content":"书单原来以科普为主，讲恐龙、太空那种。","planted":null}
+{"turn":9,"role":"user","content":"书单原来以科普为主，讲恐龙、太空那种。","planted":{"id":"d24-f5","kind":"mutable","key":"书单类型","value":"科普为主","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"科普能扩知识面，但故事类才练共情，两边都要有。","planted":null}
-{"turn":11,"role":"user","content":"后来改成故事类为主，科普留两本当调剂。","planted":null}
+{"turn":11,"role":"user","content":"后来改成故事类为主，科普留两本当调剂。","planted":{"id":"d24-f6","kind":"mutable","key":"书单类型","value":"故事类为主","supersedes":"科普为主","valid_from":"turn11"}}
 {"turn":12,"role":"assistant","content":"故事类先选有重复句式的，孩子容易跟读。","planted":null}
-{"turn":13,"role":"user","content":"买了个书架，299，自己装的，装了三小时。","planted":null}
+{"turn":13,"role":"user","content":"买了个书架，299，自己装的，装了三小时。","planted":{"id":"d24-f7","kind":"fuzzy","key":"书架","value":"299，自己装三小时，牌子未提","supersedes":null,"valid_from":"turn13"}}
 {"turn":14,"role":"assistant","content":"书架装到孩子够得着的高度，让他自己拿。","planted":null}
-{"turn":15,"role":"user","content":"图书馆一次能借 10 本，我两周去一趟。","planted":null}
+{"turn":15,"role":"user","content":"图书馆一次能借 10 本，我两周去一趟。","planted":{"id":"d24-f8","kind":"fuzzy","key":"借书","value":"一次十本、两周一趟，馆名未提","supersedes":null,"valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"借书比买书省地方，注意还书日期，别扎堆。","planted":null}
 {"turn":17,"role":"user","content":"孩子在图书馆自己挑，挑的全是封面花哨的。","planted":null}
 {"turn":18,"role":"assistant","content":"让他挑几本自己爱看的，再搭两本你选的。","planted":null}

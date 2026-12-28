@@ -3,19 +3,21 @@
   "theme": "亲子阅读习惯",
   "rounds": 45,
   "counts": {
-    "core": 0,
-    "mutable": 0,
-    "fuzzy": 0
+    "core": 2,
+    "mutable": 2,
+    "fuzzy": 2
   },
   "devices": {
     "appellation": {
       "turns": [
-        1
+        9,
+        11
       ]
     },
     "paraphrase": {
       "turns": [
-        2
+        13,
+        15
       ]
     }
   },

@@ -1,24 +1,24 @@
-{"turn":1,"role":"user","content":"现在这台华为 P40 用了五年，电池一天两充，拍视频还发烫，真得换了。","planted":null}
+{"turn":1,"role":"user","content":"现在这台华为 P40 用了五年，电池一天两充，拍视频还发烫，真得换了。","planted":{"id":"d09-f2","kind":"core","key":"旧手机","value":"华为 P40，用了五年","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"确实该换了，先定预算，再看你最在意续航还是拍照。","planted":null}
-{"turn":3,"role":"user","content":"预算 5000 以内，主要拍照和拍视频，不玩大型游戏。","planted":null}
+{"turn":3,"role":"user","content":"预算 5000 以内，主要拍照和拍视频，不玩大型游戏。","planted":{"id":"d09-f1","kind":"core","key":"预算与用途","value":"5000 以内，拍照拍视频为主","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"这个预算拍照优先，中端旗舰的主摄够用，别为跑分多花钱。","planted":null}
-{"turn":5,"role":"user","content":"线上看了小米 15，店里说主摄传感器 1/1.3 英寸，样张挺好看。","planted":null}
+{"turn":5,"role":"user","content":"线上看了小米 15，店里说主摄传感器 1/1.3 英寸，样张挺好看。","planted":{"id":"d09-f3","kind":"mutable","key":"机型","value":"小米 15","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"这个尺寸在手机里算大的，进光量有优势，但各家算法调色不一样。","planted":null}
-{"turn":7,"role":"user","content":"去门店摸了真机，小米 15 偏重，单手举着拍视频有点坠。","planted":null}
+{"turn":7,"role":"user","content":"去门店摸了真机，小米 15 偏重，单手举着拍视频有点坠。","planted":{"id":"d09-f5","kind":"mutable","key":"购买渠道","value":"门店摸真机","supersedes":null,"valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"重量对拍视频影响大，长时间举着会抖，要么上稳定器，要么换轻一点的机型。","planted":null}
-{"turn":9,"role":"user","content":"又去看 vivo X200，握着轻，长焦拍孩子运动会好用。","planted":null}
+{"turn":9,"role":"user","content":"又去看 vivo X200，握着轻，长焦拍孩子运动会好用。","planted":{"id":"d09-f7","kind":"fuzzy","key":"试机体验","value":"摸了真机嫌偏重，续航实拍没试","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"长焦确实实用，记得问清是光学变焦还是裁切。","planted":null}
 {"turn":11,"role":"user","content":"孩子学校运动会下周六，去年拿旧手机拍，全是糊的。","planted":null}
 {"turn":12,"role":"assistant","content":"这种场景长焦加防抖最管用，提前去操场试一次。","planted":null}
-{"turn":13,"role":"user","content":"谈下来门店 4699，送充电头；线上同款便宜两百，但要等三天。","planted":null}
+{"turn":13,"role":"user","content":"谈下来门店 4699，送充电头；线上同款便宜两百，但要等三天。","planted":{"id":"d09-f6","kind":"mutable","key":"购买渠道","value":"门店，不等线上","supersedes":"门店摸真机","valid_from":"turn13"}}
 {"turn":14,"role":"assistant","content":"差得不多，值不值得等看你急不急，门店还能当场验机。","planted":null}
-{"turn":15,"role":"user","content":"就定 vivo X200，明天去门店拿。","planted":null}
+{"turn":15,"role":"user","content":"就定 vivo X200，明天去门店拿。","planted":{"id":"d09-f4","kind":"mutable","key":"机型","value":"vivo X200","supersedes":"小米 15","valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"门店买记得当场查序列号和激活日期，别拿到展示机。","planted":null}
 {"turn":17,"role":"user","content":"先把旧手机里的照片导出来，相册八千多张，导到移动硬盘上。","planted":null}
 {"turn":18,"role":"assistant","content":"导完再验证一遍张数，别急着恢复出厂。","planted":null}
 {"turn":19,"role":"user","content":"老婆说我这预算不如给孩子报个班，为这事念叨了一晚上。","planted":null}
 {"turn":20,"role":"assistant","content":"换手机是你天天用的东西，先把必要性说清，别在气头上争。","planted":null}
-{"turn":21,"role":"user","content":"我主要是拍孩子，一部手机能用五年，算下来一年也没多少钱。","planted":null}
+{"turn":21,"role":"user","content":"我主要是拍孩子，一部手机能用五年，算下来一年也没多少钱。","planted":{"id":"d09-f8","kind":"fuzzy","key":"相册导出","value":"八千多张，导到移动硬盘","supersedes":null,"valid_from":"turn21"}}
 {"turn":22,"role":"assistant","content":"这个账算得通，用得久就是省钱，别被新机节奏带着走。","planted":null}
 {"turn":23,"role":"user","content":"门店说要办张卡才给这个价，我不想办，最后多掏了五十。","planted":null}
 {"turn":24,"role":"assistant","content":"五十换不绑卡，值得，别为了低价背两年合约。","planted":null}

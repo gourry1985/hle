@@ -1,12 +1,12 @@
-{"turn":1,"role":"user","content":"8 月 3 号买了把民谣吉他，一千二，我完全是零基础，六根弦都分不清。","planted":null}
+{"turn":1,"role":"user","content":"8 月 3 号买了把民谣吉他，一千二，我完全是零基础，六根弦都分不清。","planted":{"id":"d07-f1","kind":"core","key":"基础","value":"零基础，六根弦都分不清","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"零基础先练右手拨弦和左手按弦的手感，别急着上谱子。","planted":null}
-{"turn":3,"role":"user","content":"就想弹会《成都》，为这一首学的，别的歌暂时没兴趣。","planted":null}
+{"turn":3,"role":"user","content":"就想弹会《成都》，为这一首学的，别的歌暂时没兴趣。","planted":{"id":"d07-f2","kind":"core","key":"目标曲目","value":"《成都》","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"《成都》和弦不难，但前奏的分解要练顺，别一上来就边弹边唱。","planted":null}
-{"turn":5,"role":"user","content":"一开始晚上九点以后练，孩子睡了安静，弹半小时手指就疼。","planted":null}
+{"turn":5,"role":"user","content":"一开始晚上九点以后练，孩子睡了安静，弹半小时手指就疼。","planted":{"id":"d07-f3","kind":"mutable","key":"练琴时间","value":"晚上九点以后","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"夜里练注意音量，用弱音器或者只按不扫，邻居不至于找上门。","planted":null}
-{"turn":7,"role":"user","content":"报的是小区门口琴行的课，老师周明远，一节课四十五分钟。","planted":null}
+{"turn":7,"role":"user","content":"报的是小区门口琴行的课，老师周明远，一节课四十五分钟。","planted":{"id":"d07-f5","kind":"mutable","key":"老师","value":"琴行周明远","supersedes":null,"valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"琴行老师入门够用，关键看他教不教弹唱，别只是照着教材念。","planted":null}
-{"turn":9,"role":"user","content":"每天能练 30 分钟，再多指尖受不了，已经磨出一层硬皮。","planted":null}
+{"turn":9,"role":"user","content":"每天能练 30 分钟，再多指尖受不了，已经磨出一层硬皮。","planted":{"id":"d07-f7","kind":"fuzzy","key":"每天时长","value":"30 分钟，能坚持多久未定","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"半小时专注练比一小时乱弹强，疼两周就过去了，别停。","planted":null}
 {"turn":11,"role":"user","content":"周老师一上来就让我练音阶，我想弹唱，跟他路子不合。","planted":null}
 {"turn":12,"role":"assistant","content":"想弹唱确实不必先啃音阶，换老师之前先把几个基础和弦过一遍。","planted":null}
@@ -14,17 +14,17 @@
 {"turn":14,"role":"assistant","content":"孩子跟着玩可以，别给他上正式的课，先当玩具摸一摸。","planted":null}
 {"turn":15,"role":"user","content":"家里那把琴放客厅，孩子老去拨，弦已经被他拧松过一次。","planted":null}
 {"turn":16,"role":"assistant","content":"琴放高处或者进琴包，调音器留着自己用，别让孩子拧弦轴。","planted":null}
-{"turn":17,"role":"user","content":"换成音乐学院在读的学生，上门教，价格比琴行便宜一半。","planted":null}
+{"turn":17,"role":"user","content":"换成音乐学院在读的学生，上门教，价格比琴行便宜一半。","planted":{"id":"d07-f6","kind":"mutable","key":"老师","value":"音乐学院在读学生","supersedes":"琴行周明远","valid_from":"turn17"}}
 {"turn":18,"role":"assistant","content":"在校生讲得细、价钱也轻，缺点是排课跟着考试走，得提前约。","planted":null}
 {"turn":19,"role":"user","content":"他上课喜欢让我先唱一遍，再讲和弦，比原来的老师灵活。","planted":null}
 {"turn":20,"role":"assistant","content":"先唱后配的方式适合弹唱，注意别把嗓子唱哑了耽误上班。","planted":null}
-{"turn":21,"role":"user","content":"学了一个月，《成都》前奏能连着弹下来，副歌还卡在换和弦。","planted":null}
+{"turn":21,"role":"user","content":"学了一个月，《成都》前奏能连着弹下来，副歌还卡在换和弦。","planted":{"id":"d07-f8","kind":"fuzzy","key":"进度","value":"一个月前奏能连下来，副歌还卡","supersedes":null,"valid_from":"turn21"}}
 {"turn":22,"role":"assistant","content":"换和弦卡是左手没形成肌肉记忆，单独把两个和弦之间来回换五十次。","planted":null}
 {"turn":23,"role":"user","content":"练得手指起了茧，按弦不疼了，就是指尖硬得像块皮。","planted":null}
 {"turn":24,"role":"assistant","content":"起茧是好事，别去抠它，抠破了要停好几天。","planted":null}
 {"turn":25,"role":"user","content":"老婆嫌我晚上弹得烦，说再弹就把琴收起来。","planted":null}
 {"turn":26,"role":"assistant","content":"那就把时间挪开，别跟她硬碰，白天练一样有效。","planted":null}
-{"turn":27,"role":"user","content":"练琴时间改成早上七点，起来练半小时再去上班；弦也换了达达里奥，手感软一点。","planted":null}
+{"turn":27,"role":"user","content":"练琴时间改成早上七点，起来练半小时再去上班；弦也换了达达里奥，手感软一点。","planted":{"id":"d07-f4","kind":"mutable","key":"练琴时间","value":"早上七点","supersedes":"晚上九点以后","valid_from":"turn27"}}
 {"turn":28,"role":"assistant","content":"早上练脑子清醒，换软弦按起来省力，注意新弦前几天容易跑音。","planted":null}
 {"turn":29,"role":"user","content":"周末想把《成都》整首录一遍发朋友圈，用手机录就行。","planted":null}
 {"turn":30,"role":"assistant","content":"手机录先找个安静角落，离琴一米左右，别对着空调出风口。","planted":null}

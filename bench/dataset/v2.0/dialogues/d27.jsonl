@@ -1,18 +1,18 @@
-{"turn":1,"role":"user","content":"婚礼日期定了，10 月 18 日，酒店也交了定金。","planted":null}
+{"turn":1,"role":"user","content":"婚礼日期定了，10 月 18 日，酒店也交了定金。","planted":{"id":"d27-f1","kind":"core","key":"婚期","value":"10 月 18 日","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"十月中旬天气还行，先把酒店和婚庆的档期锁死。","planted":null}
-{"turn":3,"role":"user","content":"整场预算 15 万，双方父母各出一半。","planted":null}
+{"turn":3,"role":"user","content":"整场预算 15 万，双方父母各出一半。","planted":{"id":"d27-f2","kind":"core","key":"预算","value":"15 万，双方父母各出一半","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"各出一半就把账目分开记，别到时候扯不清。","planted":null}
-{"turn":5,"role":"user","content":"酒席一开始报的 20 桌，酒店说最少 22 桌起订。","planted":null}
+{"turn":5,"role":"user","content":"酒席一开始报的 20 桌，酒店说最少 22 桌起订。","planted":{"id":"d27-f3","kind":"mutable","key":"桌数","value":"报 20 桌","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"起订桌数常见，多出来的位子可以留机动。","planted":null}
-{"turn":7,"role":"user","content":"后来女方亲戚又加了 2 桌，最后定 22 桌。","planted":null}
+{"turn":7,"role":"user","content":"后来女方亲戚又加了 2 桌，最后定 22 桌。","planted":{"id":"d27-f4","kind":"mutable","key":"桌数","value":"22 桌","supersedes":"报 20 桌","valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"桌数定下来才好排座位，先按家庭列名单。","planted":null}
-{"turn":9,"role":"user","content":"仪式原来想办户外草坪，怕十月下雨。","planted":null}
+{"turn":9,"role":"user","content":"仪式原来想办户外草坪，怕十月下雨。","planted":{"id":"d27-f5","kind":"mutable","key":"仪式场地","value":"户外草坪","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"户外好看但看天，室内宴会厅稳妥。","planted":null}
-{"turn":11,"role":"user","content":"改成室内宴会厅了，草坪那笔布置费省下来。","planted":null}
+{"turn":11,"role":"user","content":"改成室内宴会厅了，草坪那笔布置费省下来。","planted":{"id":"d27-f6","kind":"mutable","key":"仪式场地","value":"室内宴会厅","supersedes":"户外草坪","valid_from":"turn11"}}
 {"turn":12,"role":"assistant","content":"省下的钱加到音响和灯光上，效果更明显。","planted":null}
 {"turn":13,"role":"user","content":"婚庆公司找的是壹喜婚庆，朋友介绍。","planted":null}
 {"turn":14,"role":"assistant","content":"朋友介绍的要看清合同里的增项条款。","planted":null}
-{"turn":15,"role":"user","content":"蜜月想去长滩岛，机票还没订。","planted":null}
+{"turn":15,"role":"user","content":"蜜月想去长滩岛，机票还没订。","planted":{"id":"d27-f8","kind":"fuzzy","key":"蜜月机票","value":"长滩岛，机票未订","supersedes":null,"valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"十月是那边的旺季，机票越早订越便宜。","planted":null}
 {"turn":17,"role":"user","content":"婚纱照拍完了，选片选了一下午。","planted":null}
 {"turn":18,"role":"assistant","content":"选片别被销售带着加片，底片够用就行。","planted":null}
@@ -26,7 +26,7 @@
 {"turn":26,"role":"assistant","content":"桌数已经锁了，多的人只能挤或者另开一桌。","planted":null}
 {"turn":27,"role":"user","content":"最后把老家那边压缩到两桌。","planted":null}
 {"turn":28,"role":"assistant","content":"压缩要提前说，别让人临到才失望。","planted":null}
-{"turn":29,"role":"user","content":"婚庆报价里有个\"惊喜环节\"，要加三千。","planted":null}
+{"turn":29,"role":"user","content":"婚庆报价里有个\"惊喜环节\"，要加三千。","planted":{"id":"d27-f7","kind":"fuzzy","key":"惊喜环节","value":"加三千，内容未问出","supersedes":null,"valid_from":"turn29"}}
 {"turn":30,"role":"assistant","content":"惊喜环节多半是套路，先问清具体内容。","planted":null}
 {"turn":31,"role":"user","content":"摄像团队是婚庆包的，双机位。","planted":null}
 {"turn":32,"role":"assistant","content":"双机位够用，问清有没有航拍。","planted":null}

@@ -3,19 +3,21 @@
   "theme": "第二处房产水电改造",
   "rounds": 45,
   "counts": {
-    "core": 0,
-    "mutable": 0,
-    "fuzzy": 0
+    "core": 3,
+    "mutable": 2,
+    "fuzzy": 2
   },
   "devices": {
     "appellation": {
       "turns": [
-        1
+        5,
+        15
       ]
     },
     "paraphrase": {
       "turns": [
-        2
+        17,
+        33
       ]
     }
   },

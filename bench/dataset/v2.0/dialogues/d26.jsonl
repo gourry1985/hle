@@ -1,16 +1,16 @@
-{"turn":1,"role":"user","content":"决定了，搬到成都，落高新区，公司在那边。","planted":null}
+{"turn":1,"role":"user","content":"决定了，搬到成都，落高新区，公司在那边。","planted":{"id":"d26-f1","kind":"core","key":"城市区域","value":"成都高新区","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"跨省搬家先定时间和落脚点，其他都能后补。","planted":null}
-{"turn":3,"role":"user","content":"成都的房子已经看好了，两居室 89 平，月租 5500。","planted":null}
+{"turn":3,"role":"user","content":"成都的房子已经看好了，两居室 89 平，月租 5500。","planted":{"id":"d26-f2","kind":"core","key":"房子","value":"两居 89 平，月租 5500","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"这个价在高新区算中位，押付方式问清。","planted":null}
 {"turn":5,"role":"user","content":"押一付三，签合同的时候一次性给了两万二。","planted":null}
 {"turn":6,"role":"assistant","content":"押付方式对得上，把水电燃气过户一起办。","planted":null}
-{"turn":7,"role":"user","content":"原定 5 月 10 日搬，房东提前交房，改成 5 月 3 日。","planted":null}
+{"turn":7,"role":"user","content":"原定 5 月 10 日搬，房东提前交房，改成 5 月 3 日。","planted":{"id":"d26-f3","kind":"mutable","key":"搬家日期","value":"5 月 3 日（原 5 月 10 日）","supersedes":null,"valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"提前一周，车队和电梯都要重约，先打电话。","planted":null}
 {"turn":9,"role":"user","content":"搬家公司说 5 月 3 日档期还有，但要加两百。","planted":null}
 {"turn":10,"role":"assistant","content":"加价换档期正常，比改期折腾强。","planted":null}
-{"turn":11,"role":"user","content":"本来打算自己打包，东西一多就放弃了。","planted":null}
+{"turn":11,"role":"user","content":"本来打算自己打包，东西一多就放弃了。","planted":{"id":"d26-f4","kind":"mutable","key":"打包方式","value":"自己打包","supersedes":null,"valid_from":"turn11"}}
 {"turn":12,"role":"assistant","content":"自己打包省的是人工，费的是时间，时间紧就别硬撑。","planted":null}
-{"turn":13,"role":"user","content":"最后让搬家公司全包，连冰箱里的东西都帮着装箱。","planted":null}
+{"turn":13,"role":"user","content":"最后让搬家公司全包，连冰箱里的东西都帮着装箱。","planted":{"id":"d26-f5","kind":"mutable","key":"打包方式","value":"搬家公司全包","supersedes":"自己打包","valid_from":"turn13"}}
 {"turn":14,"role":"assistant","content":"全包省心，贵重物品自己随身带，别进箱子。","planted":null}
 {"turn":15,"role":"user","content":"车是 4.2 米厢车，师傅说装得下。","planted":null}
 {"turn":16,"role":"assistant","content":"这个车型跑长途稳，问清是不是带尾板。","planted":null}
@@ -22,11 +22,11 @@
 {"turn":22,"role":"assistant","content":"长途搬家具不划算，运费比家具贵。","planted":null}
 {"turn":23,"role":"user","content":"书装了二十多个箱子，最重的一箱四十斤。","planted":null}
 {"turn":24,"role":"assistant","content":"书箱别超过三十斤，搬运工容易闪腰。","planted":null}
-{"turn":25,"role":"user","content":"老婆舍不得那台旧洗衣机，非带上。","planted":null}
+{"turn":25,"role":"user","content":"老婆舍不得那台旧洗衣机，非带上。","planted":{"id":"d26-f6","kind":"fuzzy","key":"洗衣机","value":"要带上，能不能用未定","supersedes":null,"valid_from":"turn25"}}
 {"turn":26,"role":"assistant","content":"带洗衣机要问清电压和水管接口，成都的户型不一定对。","planted":null}
 {"turn":27,"role":"user","content":"楼下邻居送了本地的搬家攻略，说城西堵车厉害。","planted":null}
 {"turn":28,"role":"assistant","content":"绕开早晚高峰走，货车限行时段也要查。","planted":null}
-{"turn":29,"role":"user","content":"孩子的钢琴不搬了，到成都再租一台。","planted":null}
+{"turn":29,"role":"user","content":"孩子的钢琴不搬了，到成都再租一台。","planted":{"id":"d26-f7","kind":"fuzzy","key":"钢琴","value":"不搬，到成都再租，租金未定","supersedes":null,"valid_from":"turn29"}}
 {"turn":30,"role":"assistant","content":"租琴比运琴便宜，先问清调音费谁出。","planted":null}
 {"turn":31,"role":"user","content":"5 月 3 日早上六点装车，师傅说当天能到。","planted":null}
 {"turn":32,"role":"assistant","content":"当天到就别连夜开，司机疲劳驾驶风险大。","planted":null}
@@ -48,7 +48,7 @@
 {"turn":48,"role":"assistant","content":"纸箱进门垫高，别直接放地上。","planted":null}
 {"turn":49,"role":"user","content":"孩子的转学手续还差一张疫苗本复印件。","planted":null}
 {"turn":50,"role":"assistant","content":"疫苗本在社区卫生中心能补，别拖。","planted":null}
-{"turn":51,"role":"user","content":"新家的网要等一周才装，孩子上网课成问题。","planted":null}
+{"turn":51,"role":"user","content":"新家的网要等一周才装，孩子上网课成问题。","planted":{"id":"d26-f8","kind":"fuzzy","key":"网络安装","value":"等一周才装，日期未给","supersedes":null,"valid_from":"turn51"}}
 {"turn":52,"role":"assistant","content":"先用手机热点撑，或者去公司蹭网。","planted":null}
 {"turn":53,"role":"user","content":"老婆说这次搬家把人都搬散了，朋友都在原来的城市。","planted":null}
 {"turn":54,"role":"assistant","content":"头三个月最难，先建立新的生活节奏。","planted":null}

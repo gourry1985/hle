@@ -1,12 +1,12 @@
-{"turn":1,"role":"user","content":"店要开了，做咖啡加烘焙，铺面 25 平。","planted":null}
+{"turn":1,"role":"user","content":"店要开了，做咖啡加烘焙，铺面 25 平。","planted":{"id":"d30-f1","kind":"core","key":"业态面积","value":"咖啡加烘焙，25 平","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"这个面积做咖啡加烘焙，动线要挤得很紧，先把设备尺寸量好。","planted":null}
-{"turn":3,"role":"user","content":"启动资金 40 万，自有 25 万，剩下的跟亲戚借。","planted":null}
+{"turn":3,"role":"user","content":"启动资金 40 万，自有 25 万，剩下的跟亲戚借。","planted":{"id":"d30-f2","kind":"core","key":"启动资金","value":"40 万，自有 25 万，其余借","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"借款要写清利息和还款期，别含糊。","planted":null}
 {"turn":5,"role":"user","content":"设备预算 12 万，咖啡机和烤箱占大头。","planted":null}
 {"turn":6,"role":"assistant","content":"设备占三成，剩下的留给装修和流动资金。","planted":null}
-{"turn":7,"role":"user","content":"原定 6 月 1 日开业，装修拖了，改到 7 月 15 日。","planted":null}
+{"turn":7,"role":"user","content":"原定 6 月 1 日开业，装修拖了，改到 7 月 15 日。","planted":{"id":"d30-f3","kind":"mutable","key":"开业时间","value":"7 月 15 日（原 6 月 1 日）","supersedes":null,"valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"晚一个半月能把证照办齐，别赶。","planted":null}
-{"turn":9,"role":"user","content":"本来只做外带，房东说面积够，就加了 8 个座位。","planted":null}
+{"turn":9,"role":"user","content":"本来只做外带，房东说面积够，就加了 8 个座位。","planted":{"id":"d30-f4","kind":"mutable","key":"堂食","value":"加 8 个座位（原本只做外带）","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"堂食要加桌椅和洗手池，成本要重算。","planted":null}
 {"turn":11,"role":"user","content":"装修队是熟人介绍的，报价比别家低两万。","planted":null}
 {"turn":12,"role":"assistant","content":"熟人报价低，验收要更严，别不好意思说。","planted":null}
@@ -16,9 +16,9 @@
 {"turn":16,"role":"assistant","content":"许可证下来前别进货，证没到开店就是违规。","planted":null}
 {"turn":17,"role":"user","content":"首月流水目标定的是 6 万，按每天两千算。","planted":null}
 {"turn":18,"role":"assistant","content":"两千一天对这个面积是偏高的，先按一千五试。","planted":null}
-{"turn":19,"role":"user","content":"请了两个店员，一个做咖啡一个做烘焙。","planted":null}
+{"turn":19,"role":"user","content":"请了两个店员，一个做咖啡一个做烘焙。","planted":{"id":"d30-f7","kind":"core","key":"设备预算","value":"12 万","supersedes":null,"valid_from":"turn19"}}
 {"turn":20,"role":"assistant","content":"排班要错开，早晚高峰都得有人。","planted":null}
-{"turn":21,"role":"user","content":"咖啡豆找了个本地烘焙商，一周送两次。","planted":null}
+{"turn":21,"role":"user","content":"咖啡豆找了个本地烘焙商，一周送两次。","planted":{"id":"d30-f5","kind":"fuzzy","key":"咖啡豆供应","value":"本地烘焙商一周两次，名字价格未谈","supersedes":null,"valid_from":"turn21"}}
 {"turn":22,"role":"assistant","content":"按这个频次送保鲜够，先小批量试口味。","planted":null}
 {"turn":23,"role":"user","content":"开业前做了三天试营业，只请朋友来。","planted":null}
 {"turn":24,"role":"assistant","content":"试营业重点记出餐时间，别只看反馈好不好。","planted":null}
@@ -34,13 +34,13 @@
 {"turn":34,"role":"assistant","content":"早上做套餐引流，中午保出餐速度。","planted":null}
 {"turn":35,"role":"user","content":"有个顾客说咖啡太苦，我调了豆子。","planted":null}
 {"turn":36,"role":"assistant","content":"调豆子先小批量，别一次换掉全部库存。","planted":null}
-{"turn":37,"role":"user","content":"房东说物业费另算，一个月一千八。","planted":null}
+{"turn":37,"role":"user","content":"房东说物业费另算，一个月一千八。","planted":{"id":"d30-f6","kind":"fuzzy","key":"物业费","value":"一个月 1800，含不含水电未提","supersedes":null,"valid_from":"turn37"}}
 {"turn":38,"role":"assistant","content":"这笔物业费要算进固定成本，摊到每天六十。","planted":null}
 {"turn":39,"role":"user","content":"两个店员的工资加起来一个月一万。","planted":null}
 {"turn":40,"role":"assistant","content":"人工是最大头，排班按客流走，别平均分。","planted":null}
 {"turn":41,"role":"user","content":"烤箱是二手的，省了三万，但温控不太准。","planted":null}
 {"turn":42,"role":"assistant","content":"温控不准就配个炉温计，出品才稳定。","planted":null}
-{"turn":43,"role":"user","content":"开业那天做了买一送一，排了长队。","planted":null}
+{"turn":43,"role":"user","content":"开业那天做了买一送一，排了长队。","planted":{"id":"d30-f8","kind":"core","key":"店员工资","value":"两个人合计一万","supersedes":null,"valid_from":"turn43"}}
 {"turn":44,"role":"assistant","content":"开业活动拉人气可以，别连着做一周。","planted":null}
 {"turn":45,"role":"user","content":"第三天开始客流掉了一半，心里有点慌。","planted":null}
 {"turn":46,"role":"assistant","content":"开业流量本来会回落，看第二周能不能稳在一天一千五。","planted":null}

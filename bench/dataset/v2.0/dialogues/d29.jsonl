@@ -1,18 +1,18 @@
-{"turn":1,"role":"user","content":"现在怀孕 12 周了，早孕反应刚过去。","planted":null}
+{"turn":1,"role":"user","content":"现在怀孕 12 周了，早孕反应刚过去。","planted":{"id":"d29-f1","kind":"core","key":"孕周","value":"12 周","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"现在这个阶段是个节点，NT 检查就安排在这段时间。","planted":null}
-{"turn":3,"role":"user","content":"NT 做完了，1.2，单胎，医生说在正常范围。","planted":null}
+{"turn":3,"role":"user","content":"NT 做完了，1.2，单胎，医生说在正常范围。","planted":{"id":"d29-f2","kind":"core","key":"NT","value":"1.2，单胎，正常范围","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"这个值在安全区间，后面按常规产检走。","planted":null}
-{"turn":5,"role":"user","content":"一开始在社区医院建卡，后来转到区妇婴保健院。","planted":null}
+{"turn":5,"role":"user","content":"一开始在社区医院建卡，后来转到区妇婴保健院。","planted":{"id":"d29-f3","kind":"mutable","key":"产检医院","value":"区妇婴保健院（原社区建卡）","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"转院要把建卡资料带全，别重复抽血。","planted":null}
 {"turn":7,"role":"user","content":"社区那边说转院要开个转诊单。","planted":null}
 {"turn":8,"role":"assistant","content":"转诊单找建卡医生开，当天就能办。","planted":null}
 {"turn":9,"role":"user","content":"预产期是 7 月 8 日，正好赶上暑假。","planted":null}
 {"turn":10,"role":"assistant","content":"暑假生对上班的人友好，家里人也方便搭手。","planted":null}
-{"turn":11,"role":"user","content":"产检原来四周一次，医生按高龄改成两周一次。","planted":null}
+{"turn":11,"role":"user","content":"产检原来四周一次，医生按高龄改成两周一次。","planted":{"id":"d29-f4","kind":"mutable","key":"产检频率","value":"两周一次（原四周一次）","supersedes":null,"valid_from":"turn11"}}
 {"turn":12,"role":"assistant","content":"高龄确实要看得密一点，把每次的化验单按顺序夹好。","planted":null}
 {"turn":13,"role":"user","content":"现在体重 58 公斤，孕前是 52。","planted":null}
 {"turn":14,"role":"assistant","content":"这个增幅在正常区间，后面注意别涨太快。","planted":null}
-{"turn":15,"role":"user","content":"医生说整个孕期控制在增重十二公斤以内。","planted":null}
+{"turn":15,"role":"user","content":"医生说整个孕期控制在增重十二公斤以内。","planted":{"id":"d29-f8","kind":"core","key":"体重","value":"现在 58 公斤，孕前 52","supersedes":null,"valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"控制增重重点在后期，糖分和主食都要看着。","planted":null}
 {"turn":17,"role":"user","content":"老公每天下班回来给我做饭，口味越做越淡。","planted":null}
 {"turn":18,"role":"assistant","content":"淡一点对孕期合适，别为了口味加太多盐。","planted":null}
@@ -28,15 +28,15 @@
 {"turn":28,"role":"assistant","content":"铁剂饭后吃，配点维生素 C 吸收更好。","planted":null}
 {"turn":29,"role":"user","content":"区妇婴的号很难抢，凌晨放号。","planted":null}
 {"turn":30,"role":"assistant","content":"放号时间记下来，提前几分钟登录。","planted":null}
-{"turn":31,"role":"user","content":"同事推荐了一个月嫂，说档期很紧。","planted":null}
+{"turn":31,"role":"user","content":"同事推荐了一个月嫂，说档期很紧。","planted":{"id":"d29-f7","kind":"core","key":"预产期","value":"7 月 8 日","supersedes":null,"valid_from":"turn31"}}
 {"turn":32,"role":"assistant","content":"先见面聊一次，别只听推荐就定。","planted":null}
-{"turn":33,"role":"user","content":"月嫂报价一万二一个月，还不含节假日加价。","planted":null}
+{"turn":33,"role":"user","content":"月嫂报价一万二一个月，还不含节假日加价。","planted":{"id":"d29-f5","kind":"fuzzy","key":"月嫂","value":"一万二一个月，最后不订，姓名未提","supersedes":null,"valid_from":"turn33"}}
 {"turn":34,"role":"assistant","content":"这个价在本地算中上，问清都管哪些事。","planted":null}
 {"turn":35,"role":"user","content":"想想还是先不定，等我妈那边确定能不能来。","planted":null}
 {"turn":36,"role":"assistant","content":"家里有人搭手就先不订，最后一个月再找也来得及。","planted":null}
 {"turn":37,"role":"user","content":"糖耐约在 24 周，要空腹喝糖水。","planted":null}
 {"turn":38,"role":"assistant","content":"糖耐前一晚别吃太甜，空腹时间按医院要求。","planted":null}
-{"turn":39,"role":"user","content":"我最近晚上腿抽筋，疼醒了两次。","planted":null}
+{"turn":39,"role":"user","content":"我最近晚上腿抽筋，疼醒了两次。","planted":{"id":"d29-f6","kind":"fuzzy","key":"腿抽筋","value":"夜里疼醒两次，是否缺钙未定","supersedes":null,"valid_from":"turn39"}}
 {"turn":40,"role":"assistant","content":"抽筋多半是缺钙，跟医生确认要不要补。","planted":null}
 {"turn":41,"role":"user","content":"医生让多喝牛奶，少喝汤。","planted":null}
 {"turn":42,"role":"assistant","content":"牛奶的钙更直接，汤里的油反而多。","planted":null}

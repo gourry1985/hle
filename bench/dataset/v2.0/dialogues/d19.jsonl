@@ -1,32 +1,32 @@
-{"turn":1,"role":"user","content":"现在月薪 2.8 万，14 薪，年终看绩效。","planted":null}
+{"turn":1,"role":"user","content":"现在月薪 2.8 万，14 薪，年终看绩效。","planted":{"id":"d19-f1","kind":"core","key":"现薪资","value":"月薪 2.8 万，14 薪","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"多出来的那两个月要把绩效系数算进去，实际到手可能没那么多。","planted":null}
-{"turn":3,"role":"user","content":"谈薪底线是月薪 3.2 万，低于这个就不动。","planted":null}
+{"turn":3,"role":"user","content":"谈薪底线是月薪 3.2 万，低于这个就不动。","planted":{"id":"d19-f2","kind":"core","key":"底线","value":"月薪 3.2 万","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"底线定得清楚，谈的时候先让对方出价。","planted":null}
-{"turn":5,"role":"user","content":"公积金现在是 12%，按全额基数交的。","planted":null}
+{"turn":5,"role":"user","content":"公积金现在是 12%，按全额基数交的。","planted":{"id":"d19-f8","kind":"core","key":"公积金","value":"现在这家 12%，全额基数","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"这是上限档，跳槽时这条要对比，别只看月薪。","planted":null}
 {"turn":7,"role":"user","content":"年假现在有 10 天，加上调休能凑出两周长假。","planted":null}
 {"turn":8,"role":"assistant","content":"年假天数在新公司要问清，很多公司第一年不给满。","planted":null}
-{"turn":9,"role":"user","content":"第一家给的是月薪 3.3 万，没有签字费。","planted":null}
+{"turn":9,"role":"user","content":"第一家给的是月薪 3.3 万，没有签字费。","planted":{"id":"d19-f3","kind":"mutable","key":"offer","value":"第一家 3.3 万无签字费","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"这个数过了底线，但结构单一，先别答应。","planted":null}
 {"turn":11,"role":"user","content":"第二家给 3.1 万但要给 5 万签字费。","planted":null}
 {"turn":12,"role":"assistant","content":"签字费摊到一年，实际年包可能更高，绑定期要问。","planted":null}
 {"turn":13,"role":"user","content":"算了一下，第二家年包确实高一些，签字费分两次发。","planted":null}
 {"turn":14,"role":"assistant","content":"要看发放节点，离职要不要退，写进 offer。","planted":null}
-{"turn":15,"role":"user","content":"原定下月 15 日入职，后来推到再下个月。","planted":null}
+{"turn":15,"role":"user","content":"原定下月 15 日入职，后来推到再下个月。","planted":{"id":"d19-f5","kind":"mutable","key":"入职时间","value":"再下个月（原下月 15 日）","supersedes":null,"valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"推迟一个月正好把交接做完，别让老东家难做。","planted":null}
-{"turn":17,"role":"user","content":"第二家说试用期六个月，比常规长。","planted":null}
+{"turn":17,"role":"user","content":"第二家说试用期六个月，比常规长。","planted":{"id":"d19-f6","kind":"fuzzy","key":"试用期","value":"六个月，转正标准未问清","supersedes":null,"valid_from":"turn17"}}
 {"turn":18,"role":"assistant","content":"这么长的试用期要问清转正标准，别只看薪资。","planted":null}
 {"turn":19,"role":"user","content":"新公司通勤单程五十分钟，比现在多半小时。","planted":null}
 {"turn":20,"role":"assistant","content":"每天往返是硬成本，能不能接受自己算。","planted":null}
 {"turn":21,"role":"user","content":"老婆说通勤太久，早上送孩子上学会来不及。","planted":null}
 {"turn":22,"role":"assistant","content":"那就把送孩子的活儿分一部分给她，或者改成坐班车。","planted":null}
-{"turn":23,"role":"user","content":"班车要走一段高速，遇到堵车也说不准。","planted":null}
+{"turn":23,"role":"user","content":"班车要走一段高速，遇到堵车也说不准。","planted":{"id":"d19-f7","kind":"fuzzy","key":"班车","value":"走一段高速，路线班次未提","supersedes":null,"valid_from":"turn23"}}
 {"turn":24,"role":"assistant","content":"班车比自己开省心，堵在高速上至少不用自己踩刹车。","planted":null}
 {"turn":25,"role":"user","content":"第一家听说我在谈第二家，说可以加到 3.4 万。","planted":null}
 {"turn":26,"role":"assistant","content":"追加说明他们有预算，但结构还是单薄。","planted":null}
 {"turn":27,"role":"user","content":"两家都给了书面 offer，我把条款逐条对比了一遍。","planted":null}
 {"turn":28,"role":"assistant","content":"对比要看年包、试用期、签字费绑定期、年假四项。","planted":null}
-{"turn":29,"role":"user","content":"最后签的是第二家，月薪 3.1 万加 5 万签字费。","planted":null}
+{"turn":29,"role":"user","content":"最后签的是第二家，月薪 3.1 万加 5 万签字费。","planted":{"id":"d19-f4","kind":"mutable","key":"offer","value":"第二家 3.1 万加 5 万签字费","supersedes":"第一家 3.3 万无签字费","valid_from":"turn29"}}
 {"turn":30,"role":"assistant","content":"结构比单看月薪划算，把签字费的发放条件补进附件。","planted":null}
 {"turn":31,"role":"user","content":"签字费第一笔在入职当月发，第二笔要满一年。","planted":null}
 {"turn":32,"role":"assistant","content":"后一笔要写清\"离职不追回\"还是\"按比例退\"。","planted":null}

@@ -3,19 +3,21 @@
   "theme": "房屋出租",
   "rounds": 45,
   "counts": {
-    "core": 0,
-    "mutable": 0,
-    "fuzzy": 0
+    "core": 3,
+    "mutable": 2,
+    "fuzzy": 2
   },
   "devices": {
     "appellation": {
       "turns": [
-        1
+        7,
+        15
       ]
     },
     "paraphrase": {
       "turns": [
-        2
+        9,
+        17
       ]
     }
   },

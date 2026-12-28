@@ -3,19 +3,21 @@
   "theme": "体检异常复查",
   "rounds": 45,
   "counts": {
-    "core": 0,
-    "mutable": 0,
-    "fuzzy": 0
+    "core": 2,
+    "mutable": 2,
+    "fuzzy": 2
   },
   "devices": {
     "appellation": {
       "turns": [
-        1
+        9,
+        33
       ]
     },
     "paraphrase": {
       "turns": [
-        2
+        11,
+        39
       ]
     }
   },

@@ -1,26 +1,26 @@
-{"turn":1,"role":"user","content":"孩子学校在文昌路那边，城西，每天来回太折腾，想在学校附近租房。","planted":null}
+{"turn":1,"role":"user","content":"孩子学校在文昌路那边，城西，每天来回太折腾，想在学校附近租房。","planted":{"id":"d15-f1","kind":"core","key":"学校位置","value":"文昌路，城西","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"城西那片老小区多，先定预算再挑房，别被中介带着跑。","planted":null}
-{"turn":3,"role":"user","content":"预算每月 3000，再高就影响还房贷了。","planted":null}
+{"turn":3,"role":"user","content":"预算每月 3000，再高就影响还房贷了。","planted":{"id":"d15-f2","kind":"core","key":"租房预算","value":"每月 3000","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"预算卡住是对的，学校周边这个价能租到两居，但要挑楼层。","planted":null}
-{"turn":5,"role":"user","content":"先看的阳光家园，离学校两公里，骑车十五分钟。","planted":null}
+{"turn":5,"role":"user","content":"先看的阳光家园，离学校两公里，骑车十五分钟。","planted":{"id":"d15-f3","kind":"mutable","key":"小区","value":"阳光家园","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"这个距离对高中生算近，冬天冷的时候就知道值。","planted":null}
 {"turn":7,"role":"user","content":"阳光家园那套朝北，客厅没太阳，孩子写作业冷。","planted":null}
 {"turn":8,"role":"assistant","content":"朝北冬天阴冷，取暖费还得另算，再看看别的。","planted":null}
-{"turn":9,"role":"user","content":"那套物业费一个月 180，中介说在城西算正常。","planted":null}
+{"turn":9,"role":"user","content":"那套物业费一个月 180，中介说在城西算正常。","planted":{"id":"d15-f6","kind":"fuzzy","key":"物业费","value":"一个月 180，含不含电梯未核实","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"一百八不算贵，问清含不含电梯费和垃圾清运。","planted":null}
-{"turn":11,"role":"user","content":"后来又看了文昌里，就在学校后门，走路五分钟。","planted":null}
+{"turn":11,"role":"user","content":"后来又看了文昌里，就在学校后门，走路五分钟。","planted":{"id":"d15-f4","kind":"mutable","key":"小区","value":"文昌里","supersedes":"阳光家园","valid_from":"turn11"}}
 {"turn":12,"role":"assistant","content":"走过去这点路省下的不只是时间，中午还能回来躺一会儿。","planted":null}
-{"turn":13,"role":"user","content":"文昌里那套是两居，60 平，家具旧但能用。","planted":null}
+{"turn":13,"role":"user","content":"文昌里那套是两居，60 平，家具旧但能用。","planted":{"id":"d15-f7","kind":"fuzzy","key":"房屋条件","value":"两居 60 平，有无电梯未提","supersedes":null,"valid_from":"turn13"}}
 {"turn":14,"role":"assistant","content":"旧家具先看床和书桌，这两样不行就得换。","planted":null}
 {"turn":15,"role":"user","content":"房东要押一付三，还得签一年。","planted":null}
 {"turn":16,"role":"assistant","content":"押一付三在城西是常态，把维修责任写进合同。","planted":null}
 {"turn":17,"role":"user","content":"最后定的是文昌里，月租 2900，比预算还省一点。","planted":null}
 {"turn":18,"role":"assistant","content":"省下的钱正好补水电，老小区冬天用电取暖不便宜。","planted":null}
-{"turn":19,"role":"user","content":"本来房东说 8 月起租，我想让孩子早点适应，谈成 7 月。","planted":null}
+{"turn":19,"role":"user","content":"本来房东说 8 月起租，我想让孩子早点适应，谈成 7 月。","planted":{"id":"d15-f5","kind":"mutable","key":"起租时间","value":"7 月（原房东说 8 月）","supersedes":null,"valid_from":"turn19"}}
 {"turn":20,"role":"assistant","content":"提前一个月适应环境，比开学手忙脚乱强。","planted":null}
 {"turn":21,"role":"user","content":"搬家那天下了大雨，纸箱全湿，书泡了一半。","planted":null}
 {"turn":22,"role":"assistant","content":"书泡了先摊开吹，别晒，晒完纸就卷。","planted":null}
-{"turn":23,"role":"user","content":"孩子说住得比家里近，早上能多睡半小时。","planted":null}
+{"turn":23,"role":"user","content":"孩子说住得比家里近，早上能多睡半小时。","planted":{"id":"d15-f8","kind":"core","key":"租期","value":"押一付三，签一年","supersedes":null,"valid_from":"turn23"}}
 {"turn":24,"role":"assistant","content":"这半小时对高中生是真金白银，别小看。","planted":null}
 {"turn":25,"role":"user","content":"老婆嫌房子旧，说厨房的柜门都掉了。","planted":null}
 {"turn":26,"role":"assistant","content":"柜门这种小修自己动手，别为这个跟房东扯。","planted":null}

@@ -1,20 +1,20 @@
-{"turn":1,"role":"user","content":"湖滨花园那套两居要出租，89 平，空了大半年。","planted":null}
+{"turn":1,"role":"user","content":"湖滨花园那套两居要出租，89 平，空了大半年。","planted":{"id":"d20-f1","kind":"core","key":"房源","value":"湖滨花园两居，89 平","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"空半年先看是不是挂高了，同小区成交价先摸一遍。","planted":null}
-{"turn":3,"role":"user","content":"租金底线是每月 3800，低于这个不如空着。","planted":null}
+{"turn":3,"role":"user","content":"租金底线是每月 3800，低于这个不如空着。","planted":{"id":"d20-f2","kind":"core","key":"租金底线","value":"每月 3800","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"底线清楚，挂的时候往上留点还价空间。","planted":null}
-{"turn":5,"role":"user","content":"一开始挂的 4000，来看房的都嫌贵。","planted":null}
+{"turn":5,"role":"user","content":"一开始挂的 4000，来看房的都嫌贵。","planted":{"id":"d20-f3","kind":"mutable","key":"挂价","value":"挂 4000","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"看得多但不还价，说明挂高了，先降一档试试。","planted":null}
-{"turn":7,"role":"user","content":"中介费是半个月租金，租客出，这个行规我认。","planted":null}
+{"turn":7,"role":"user","content":"中介费是半个月租金，租客出，这个行规我认。","planted":{"id":"d20-f6","kind":"fuzzy","key":"中介费","value":"半个月租金、租客出，金额未直说","supersedes":null,"valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"租客出中介费会筛掉一部分人，急租可以谈分摊。","planted":null}
-{"turn":9,"role":"user","content":"车位另租，一个月 200，不包含在房租里。","planted":null}
+{"turn":9,"role":"user","content":"车位另租，一个月 200，不包含在房租里。","planted":{"id":"d20-f7","kind":"fuzzy","key":"车位","value":"一个月 200，含不含管理费未核实","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"车位单独租更灵活，问清物业收不收管理费。","planted":null}
 {"turn":11,"role":"user","content":"来看房的有个小伙子，说想租来当工作室。","planted":null}
 {"turn":12,"role":"assistant","content":"商用要问清能不能注册，别到时候被物业拦。","planted":null}
 {"turn":13,"role":"user","content":"最后租给的是一对小夫妻，看房当天就定了。","planted":null}
 {"turn":14,"role":"assistant","content":"当场定说明价格合适，签合同前查一下他们的履约能力。","planted":null}
-{"turn":15,"role":"user","content":"租金让到 3800，正好是底线，一分没再降。","planted":null}
+{"turn":15,"role":"user","content":"租金让到 3800，正好是底线，一分没再降。","planted":{"id":"d20-f4","kind":"mutable","key":"挂价","value":"让到 3800","supersedes":"挂 4000","valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"到底线就守住，再降不如空着等下一家。","planted":null}
-{"turn":17,"role":"user","content":"租期一开始谈的是一年，后来改成两年。","planted":null}
+{"turn":17,"role":"user","content":"租期一开始谈的是一年，后来改成两年。","planted":{"id":"d20-f5","kind":"mutable","key":"租期","value":"两年（原谈一年）","supersedes":null,"valid_from":"turn17"}}
 {"turn":18,"role":"assistant","content":"锁这么长对你有利，但要把涨租条款写清楚。","planted":null}
 {"turn":19,"role":"user","content":"押金收了一个月，家具清单列了两页。","planted":null}
 {"turn":20,"role":"assistant","content":"清单让租客逐项签字，退租时按单核对。","planted":null}
@@ -34,7 +34,7 @@
 {"turn":34,"role":"assistant","content":"床垫换了对留客有好处，把旧床垫处理掉别堆着。","planted":null}
 {"turn":35,"role":"user","content":"交接钥匙那天拍了水电表的照片。","planted":null}
 {"turn":36,"role":"assistant","content":"照片存好，退租时按表结清水电。","planted":null}
-{"turn":37,"role":"user","content":"老婆说租金偏低，同小区有人租到 4200。","planted":null}
+{"turn":37,"role":"user","content":"老婆说租金偏低，同小区有人租到 4200。","planted":{"id":"d20-f8","kind":"core","key":"热水器维修","value":"修了一次两百，房东出","supersedes":null,"valid_from":"turn37"}}
 {"turn":38,"role":"assistant","content":"四千二那套多半是装修过，你的旧装修挂不到那个价。","planted":null}
 {"turn":39,"role":"user","content":"我想着先租出去，等租客稳定了明年再谈涨租。","planted":null}
 {"turn":40,"role":"assistant","content":"一年后再谈涨租要有依据，把周边成交价记下来。","planted":null}

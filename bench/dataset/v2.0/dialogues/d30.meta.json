@@ -3,19 +3,21 @@
   "theme": "创业开店筹备",
   "rounds": 60,
   "counts": {
-    "core": 0,
-    "mutable": 0,
-    "fuzzy": 0
+    "core": 4,
+    "mutable": 2,
+    "fuzzy": 2
   },
   "devices": {
     "appellation": {
       "turns": [
-        1
+        7,
+        9
       ]
     },
     "paraphrase": {
       "turns": [
-        2
+        21,
+        37
       ]
     }
   },

@@ -1,18 +1,18 @@
-{"turn":1,"role":"user","content":"孩子 9 岁，三年级，对电脑特别感兴趣。","planted":null}
+{"turn":1,"role":"user","content":"孩子 9 岁，三年级，对电脑特别感兴趣。","planted":{"id":"d17-f1","kind":"core","key":"年龄年级","value":"9 岁，三年级","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"这个年纪先从图形化入手，别一上来就写代码。","planted":null}
-{"turn":3,"role":"user","content":"学校社团学过一年图形化，Scratch 那种，拖积木做小游戏。","planted":null}
+{"turn":3,"role":"user","content":"学校社团学过一年图形化，Scratch 那种，拖积木做小游戏。","planted":{"id":"d17-f2","kind":"core","key":"之前学的","value":"学校社团一年 Scratch 图形化","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"能坚持做完整作品就是好苗子，兴趣比进度重要。","planted":null}
-{"turn":5,"role":"user","content":"先报的是图形化进阶，上了两次课，孩子嫌重复。","planted":null}
+{"turn":5,"role":"user","content":"先报的是图形化进阶，上了两次课，孩子嫌重复。","planted":{"id":"d17-f3","kind":"mutable","key":"课程","value":"图形化进阶","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"进阶课多是重复练手，嫌重复说明该往上走了。","planted":null}
-{"turn":7,"role":"user","content":"机构一开始是码趣编程，离家近，教室小。","planted":null}
+{"turn":7,"role":"user","content":"机构一开始是码趣编程，离家近，教室小。","planted":{"id":"d17-f5","kind":"mutable","key":"机构","value":"码趣编程","supersedes":null,"valid_from":"turn7"}}
 {"turn":8,"role":"assistant","content":"班额少是优点，缺点是设备旧，看看电脑配置。","planted":null}
-{"turn":9,"role":"user","content":"换了星火学院，校区远一些，但老师是计算机专业的。","planted":null}
+{"turn":9,"role":"user","content":"换了星火学院，校区远一些，但老师是计算机专业的。","planted":{"id":"d17-f6","kind":"mutable","key":"机构","value":"星火学院","supersedes":"码趣编程","valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"师资对口比离家近重要，先约一节试听。","planted":null}
-{"turn":11,"role":"user","content":"试听约在周日 10 点，一小时，家长可以旁听。","planted":null}
+{"turn":11,"role":"user","content":"试听约在周日 10 点，一小时，家长可以旁听。","planted":{"id":"d17-f7","kind":"fuzzy","key":"试听安排","value":"周日 10 点一小时，频次班额未提","supersedes":null,"valid_from":"turn11"}}
 {"turn":12,"role":"assistant","content":"旁听重点看老师怎么纠错，别只看孩子开不开心。","planted":null}
 {"turn":13,"role":"user","content":"课时包是 48 次，6800 元，算下来一次一百四。","planted":null}
 {"turn":14,"role":"assistant","content":"这个单价在少儿编程里算中等，别一次买更大的包。","planted":null}
-{"turn":15,"role":"user","content":"改成 Python 入门了，图形化那套孩子说不玩了。","planted":null}
+{"turn":15,"role":"user","content":"改成 Python 入门了，图形化那套孩子说不玩了。","planted":{"id":"d17-f4","kind":"mutable","key":"课程","value":"Python 入门","supersedes":"图形化进阶","valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"转文本编程台阶不小，先看他对英文报错排不排斥。","planted":null}
 {"turn":17,"role":"user","content":"第一次课写了个猜数字的小程序，回来兴奋了一晚上。","planted":null}
 {"turn":18,"role":"assistant","content":"有即时反馈的项目最容易上瘾，让他自己改数字范围。","planted":null}
@@ -26,7 +26,7 @@
 {"turn":26,"role":"assistant","content":"除零要单独判断，让他先想清楚分母是零该怎么办。","planted":null}
 {"turn":27,"role":"user","content":"改完跑通了，他在家里给每个人演示了一遍。","planted":null}
 {"turn":28,"role":"assistant","content":"愿意反复演示说明真懂了，这种成就感比奖状有用。","planted":null}
-{"turn":29,"role":"user","content":"校区展示那天来了三十多个家长，孩子有点怯场。","planted":null}
+{"turn":29,"role":"user","content":"校区展示那天来了三十多个家长，孩子有点怯场。","planted":{"id":"d17-f8","kind":"fuzzy","key":"展示到场人数","value":"三十多个家长，没准确数","supersedes":null,"valid_from":"turn29"}}
 {"turn":30,"role":"assistant","content":"怯场正常，让他在家先对着你们讲两遍，上台就稳。","planted":null}
 {"turn":31,"role":"user","content":"老婆觉得学这个太早，不如把数学补一补。","planted":null}
 {"turn":32,"role":"assistant","content":"编程里的循环和变量跟数学是通的，别当成两件事。","planted":null}

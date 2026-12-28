@@ -1,20 +1,20 @@
-{"turn":1,"role":"user","content":"甲减确诊三年了，一直吃优甲乐，最近总觉得累。","planted":null}
+{"turn":1,"role":"user","content":"甲减确诊三年了，一直吃优甲乐，最近总觉得累。","planted":{"id":"d13-f1","kind":"core","key":"疾病","value":"甲减，确诊三年","supersedes":null,"valid_from":"turn1"}}
 {"turn":2,"role":"assistant","content":"累先查甲功，看 TSH 的变化，别自己加量。","planted":null}
-{"turn":3,"role":"user","content":"上次化验 TSH 是 4.8，参考上限写的是 4.2，医生说偏高一点。","planted":null}
+{"turn":3,"role":"user","content":"上次化验 TSH 是 4.8，参考上限写的是 4.2，医生说偏高一点。","planted":{"id":"d13-f5","kind":"mutable","key":"TSH","value":"4.8","supersedes":null,"valid_from":"turn3"}}
 {"turn":4,"role":"assistant","content":"超上限不算严重，但持续偏高会乏力，重点看这三个月的走势。","planted":null}
-{"turn":5,"role":"user","content":"一直是每天 50 微克，早上空腹吃，吃完半小时才吃饭。","planted":null}
+{"turn":5,"role":"user","content":"一直是每天 50 微克，早上空腹吃，吃完半小时才吃饭。","planted":{"id":"d13-f3","kind":"mutable","key":"剂量","value":"50 微克","supersedes":null,"valid_from":"turn5"}}
 {"turn":6,"role":"assistant","content":"空腹这点最关键，跟早餐隔开半小时以上，吸收才稳定。","planted":null}
 {"turn":7,"role":"user","content":"我还在吃钙片，骨科医生开的，一天两次。","planted":null}
 {"turn":8,"role":"assistant","content":"钙片和优甲乐要隔开，同服会把药效压下去。","planted":null}
-{"turn":9,"role":"user","content":"那隔多久合适？网上说至少四小时。","planted":null}
+{"turn":9,"role":"user","content":"那隔多久合适？网上说至少四小时。","planted":{"id":"d13-f2","kind":"core","key":"禁忌","value":"钙片铁剂要与优甲乐隔四小时","supersedes":null,"valid_from":"turn9"}}
 {"turn":10,"role":"assistant","content":"这个间隔对，早饭前吃药、午饭后补钙，这个顺序最省事。","planted":null}
 {"turn":11,"role":"user","content":"挂号挂的是专家号，30 块，普通号 10 块，专家讲得细一些。","planted":null}
 {"turn":12,"role":"assistant","content":"长期随访挂专家值这个差价，病史他一次能看全。","planted":null}
-{"turn":13,"role":"user","content":"医生说这次要加量，从 50 加到 75 微克，先吃一个月再查。","planted":null}
+{"turn":13,"role":"user","content":"医生说这次要加量，从 50 加到 75 微克，先吃一个月再查。","planted":{"id":"d13-f4","kind":"mutable","key":"剂量","value":"75 微克","supersedes":"50 微克","valid_from":"turn13"}}
 {"turn":14,"role":"assistant","content":"加量后四周复查是标准做法，别等有症状才来。","planted":null}
-{"turn":15,"role":"user","content":"加量之后心跳有点快，晚上躺着能感觉到。","planted":null}
+{"turn":15,"role":"user","content":"加量之后心跳有点快，晚上躺着能感觉到。","planted":{"id":"d13-f8","kind":"fuzzy","key":"加量反应","value":"心跳快，是否回调未定","supersedes":null,"valid_from":"turn15"}}
 {"turn":16,"role":"assistant","content":"心悸要报给医生，剂量可能要回调，别自己减。","planted":null}
-{"turn":17,"role":"user","content":"复查 TSH 降到 3.1 了，医生说可以维持。","planted":null}
+{"turn":17,"role":"user","content":"复查 TSH 降到 3.1 了，医生说可以维持。","planted":{"id":"d13-f6","kind":"mutable","key":"TSH","value":"3.1","supersedes":"4.8","valid_from":"turn17"}}
 {"turn":18,"role":"assistant","content":"落回参考范围内就维持，下次复查不用太密。","planted":null}
 {"turn":19,"role":"user","content":"本来约的是 3 月复诊，医生让我提前到 2 月，说要看一个完整周期。","planted":null}
 {"turn":20,"role":"assistant","content":"他是想看加量后的稳定值，按他说的来。","planted":null}
@@ -22,7 +22,7 @@
 {"turn":22,"role":"assistant","content":"铁剂和钙片一样要隔开，早药晚铁，别挤在一个时间。","planted":null}
 {"turn":23,"role":"user","content":"早上吃药、午饭后钙片、晚上铁剂，这样排下来一天三顿都错开了。","planted":null}
 {"turn":24,"role":"assistant","content":"这个排法清楚，把时间写在药盒上，出门也不会乱。","planted":null}
-{"turn":25,"role":"user","content":"单位体检又加了个甲状腺彩超，说我有个小结节。","planted":null}
+{"turn":25,"role":"user","content":"单位体检又加了个甲状腺彩超，说我有个小结节。","planted":{"id":"d13-f7","kind":"fuzzy","key":"结节","value":"三类，尺寸只说小","supersedes":null,"valid_from":"turn25"}}
 {"turn":26,"role":"assistant","content":"小结节先看分级，多数是良性，跟甲减不是一回事。","planted":null}
 {"turn":27,"role":"user","content":"彩超报告写的是三类，让我半年后再查。","planted":null}
 {"turn":28,"role":"assistant","content":"三类随访半年是常规，别自己吓自己。","planted":null}
