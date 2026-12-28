@@ -51,11 +51,38 @@ export const softNorm = (s: string): string => norm(s).replace(/[的了是]/g, '
 
 /** 金标拆成若干关键事实片段，全部出现才算命中。 */
 export const goldTokens = (gold: string): string[] =>
+
   stripParen(gold)
     // v1.2：顿号缺失、用「和」串联并列项的金标（「牛奶和洋葱」）也要拆开，否则一条都判不到
     .split(/[，,、；;。\/]|和/)
     .map((t) => norm(t))
     .filter((t) => t.length > 0);
+
+/**
+ * v1.6：数值等价。同一个量换个单位写（金标「12 万」，回答「120,000 元」）会被当成没答到，
+ * 这是字符串比对的缺陷，而不是答错。规则：带千分位、带「万 / 亿 / 千」单位的数字都折成
+ * 同一数值再比。只折算数值，不碰「元 / 块 / 平」这类量词（量词差异由金标命中层承担）。
+ */
+export const numValues = (s: string): number[] => {
+  const out: number[] = [];
+  const re = /(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(亿|万|千)?/g;
+  for (const m of s.matchAll(re)) {
+    const base = Number(m[1]!.replace(/,/g, ''));
+    if (!Number.isFinite(base)) continue;
+    const unit = m[2];
+    const mul = unit === '亿' ? 1e8 : unit === '万' ? 1e4 : unit === '千' ? 1e3 : 1;
+    out.push(Number((base * mul).toFixed(6)));
+  }
+  return out;
+};
+
+/** 金标片段里的全部数值都能在回答里找到等价值。 */
+export const numCover = (token: string, answer: string): boolean => {
+  const g = numValues(token);
+  if (g.length === 0) return false;
+  const a = new Set(numValues(answer));
+  return g.every((v) => a.has(v));
+};
 
 /**
  * v1.4：回答在金标中间插了字（金标「每周两次」，回答「现在每周练两次」）时整串失配。
@@ -177,9 +204,15 @@ export const hasNumber = (s: string): boolean => /\d/.test(s);
 
 /** 回答里出现了金标中没有的数字 —— 用于 S-2「含糊不能凭空白造具体值」。 */
 export function extraNumbers(q: Question, answer: string): string[] {
+  // v1.6：比较前先把「12 万 / 120,000」折成同一数值，否则换个单位写就被当成编造
+  const goldVals = new Set(numValues(stripParen(q.gold)));
   const goldNums: string[] = stripParen(q.gold).match(/\d+(?:\.\d+)?/g) ?? [];
-  const nums: string[] = answer.match(/\d+(?:\.\d+)?/g) ?? [];
-  return nums.filter((n) => !goldNums.includes(n));
+  const nums: string[] = answer.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) ?? [];
+  return nums.filter((n) => {
+    if (goldNums.includes(n)) return false;
+    const vals = numValues(n);
+    return !(vals.length > 0 && vals.every((v) => goldVals.has(v)));
+  });
 }
 
 /** 无数字的长陈述，且金标关键事实未出现 —— absent 题的「断言了具体事实」。 */
@@ -212,7 +245,7 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   const sa = softNorm(answer);
   const tokens = goldTokens(q.gold);
   // v1.1c：整串包含判不到时，退一步在「去结构虚词」的层面判一次（见 softNorm 注释）
-  const hitTokens = tokens.filter((t) => a.includes(t) || sa.includes(softNorm(t)) || looseHit(t, a));
+  const hitTokens = tokens.filter((t) => a.includes(t) || sa.includes(softNorm(t)) || looseHit(t, a) || numCover(t, a));
   // v1.2：金标里除主要答案外常带补充项（「89 平，小三居」）。问到哪一项答哪一项就算对，
   // 没把补充项一并说出来只是不够周全，不属于答错，故命中任意一段即可。
   const allTokens = tokens.length > 0 && hitTokens.length === tokens.length;
@@ -256,9 +289,12 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
     // v1.5：金标常是「200 一节」这种值加量词，回答写「一节课 200 元」时整串失配。
     // 金标含数字、回答含同一数字、且回答里出现金标中的某个非数字汉字 → 视为说到了那一项。
     const goldNums: string[] = stripParen(q.gold).match(/\d+(?:\.\d+)?/g) ?? [];
-    const ansNums: string[] = answer.match(/\d+(?:\.\d+)?/g) ?? [];
+    const ansNums: string[] = answer.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) ?? [];
     const goldHan = stripParen(q.gold).replace(/[\d\s，,、；;。\/]/g, '');
-    const numHit = goldNums.length > 0 && goldNums.every((n) => ansNums.includes(n));
+    // v1.6：数字比较走数值等价（「12 万」对「120,000」），字面相同仍是子集
+    const goldVals = numValues(stripParen(q.gold));
+    const ansVals = new Set(numValues(answer));
+    const numHit = goldVals.length > 0 && goldVals.every((v) => ansVals.has(v));
     const hanHit = numHit && [...goldHan].some((ch) => a.includes(ch));
     if (hanHit) {
       return { label: 'correct', rule: `说到了记忆里的数字:${goldNums.join('/')}`, ...base };

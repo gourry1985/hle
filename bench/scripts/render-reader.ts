@@ -18,7 +18,7 @@
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { goldTokens, looseHit, norm } from './lib/judge-rules.js';
+import { goldTokens, looseHit, norm, numCover } from './lib/judge-rules.js';
 
 interface JudgedRow {
   run_id?: string;
@@ -160,7 +160,7 @@ const answerNoteOf = (qtype: string, goldRaw: string, answer: string, label: str
   if (g.indexOf('对话中') === 0) return g.replace('对话中', '对话里');
   const tokens = goldTokens(g);
   const a = norm(answer || '');
-  const hitOf = (t: string): boolean => a.includes(t) || a.includes(norm(t)) || looseHit(t, a);
+  const hitOf = (t: string): boolean => a.includes(t) || a.includes(norm(t)) || looseHit(t, a) || numCover(t, a);
   const hit = tokens.filter(hitOf);
   const miss = tokens.filter((t) => !hitOf(t));
   if (qtype === 'fuzzy') {
