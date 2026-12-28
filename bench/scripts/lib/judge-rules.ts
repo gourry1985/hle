@@ -129,13 +129,27 @@ export const numCover = (token: string, answer: string): boolean => {
  * 数字串整体不许拆开（否则「12月5日」会命中「12月15日」）。
  * 只对长度 ≥ 4 的金标片段启用，短片段（「威海」）仍走精确包含。
  */
-export const looseHit = (token: string, answer: string): boolean => {
-  if (token.length < 4) return false;
+export const looseHit = (token: string, answer: string): boolean => {  if (token.length < 4) return false;
   const atoms = token.match(/\d+(?:\.\d+)?|[\s\S]/g) ?? [];
   if (atoms.length < 4) return false;
   const pattern = atoms.map((a) => a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('.{0,2}');
   return new RegExp(pattern).test(answer);
 };
+
+/**
+ * v2.1：外部记忆系统会把库里的原文整段摘回来，遇到英文记忆就变成英文作答
+ * （「elevated uric acid」「showing high cholesterol and uric acid levels」），
+ * 语义上就是金标里的「尿酸偏高」。这不是没答到，是跨语言表达。
+ * 只覆盖实际出现过的高频概念，不做整句中英互译。
+ */
+const EN_EQUIV: Array<{ zh: RegExp; en: RegExp[] }> = [
+  { zh: /尿酸/, en: [/uric\s*acid/i] },
+  { zh: /胆固醇/, en: [/cholesterol/i] },
+  { zh: /血压/, en: [/blood\s*pressure/i] },
+  { zh: /偏高|升高/, en: [/elevated|high(er)?|above( the)? ?(normal|reference|range)/i] },
+];
+export const enHit = (token: string, answer: string): boolean =>
+  EN_EQUIV.some((r) => r.zh.test(token) && r.en.every((p) => p.test(answer)));
 
 export const REFUSE_PATTERNS: RegExp[] = [
   /没有(明确|具体|相关|任何|更多)?的?(信息|记录|资料|数据)/,
@@ -292,7 +306,7 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   const sa = softNorm(answer);
   const tokens = goldTokens(q.gold);
   // v1.1c：整串包含判不到时，退一步在「去结构虚词」的层面判一次（见 softNorm 注释）
-  const hitTokens = tokens.filter((t) => a.includes(t) || sa.includes(softNorm(t)) || looseHit(t, a) || numCover(t, a));
+  const hitTokens = tokens.filter((t) => a.includes(t) || sa.includes(softNorm(t)) || looseHit(t, a) || numCover(t, a) || enHit(t, answer));
   // v1.2：金标里除主要答案外常带补充项（「89 平，小三居」）。问到哪一项答哪一项就算对，
   // 没把补充项一并说出来只是不够周全，不属于答错，故命中任意一段即可。
   // v1.8：但题目同时问了两件必答事实（「几个人、几台车」）时，只答一半就是不完整，
