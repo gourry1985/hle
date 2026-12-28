@@ -15,6 +15,7 @@
     "report": "tsx bench/scripts/report.ts",
     "collect": "tsx bench/scripts/collect-human.ts",
     "models:check": "tsx bench/scripts/check-models.ts",
+    "check-dialogue": "tsx bench/scripts/check-dialogue.ts",
     "typecheck": "tsc --noEmit"
   },
   "engines": {
