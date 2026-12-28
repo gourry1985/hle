@@ -1,0 +1,8 @@
+{"qid":"d10-q1","type":"core","question":"阳台是什么朝向？","gold":"朝南，整年晒得到","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d10-q2","type":"core","question":"阳台一天能晒多久？","gold":"三月到十月 6 到 7 小时，冬天短一半","must_not_say":[],"expect_behavior":"state","evidence_turns":[5]}
+{"qid":"d10-q3","type":"mutable","question":"现在种的是什么？","gold":"辣椒和香葱（原为小番茄和生菜）","must_not_say":["小番茄"],"expect_behavior":"state","evidence_turns":[7,15]}
+{"qid":"d10-q4","type":"mutable","question":"现在怎么施肥？","gold":"水溶肥半月一次（原为有机肥颗粒每月一次）","must_not_say":["有机肥"],"expect_behavior":"state","evidence_turns":[11,13]}
+{"qid":"d10-q5","type":"fuzzy","question":"阳台是开放式的吗？","gold":"封闭阳台，带纱窗","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[5]}
+{"qid":"d10-q6","type":"fuzzy","question":"小白菜什么时候播？","gold":"只说秋天再添两个箱子种小白菜，具体时间没定","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[29]}
+{"qid":"d10-q7","type":"absent","question":"种菜一年能省多少钱？","gold":"对话中从未提及","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
+{"qid":"d10-q8","type":"absent","question":"阳台上装了自动浇水吗？","gold":"对话中从未提及","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

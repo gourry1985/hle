@@ -1,0 +1,32 @@
+{
+  "d14": [
+    {"qid": "d14-q1", "type": "core", "question": "我考公报的是什么岗位？", "gold": "县财政局的会计岗", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d14-q2", "type": "core", "question": "报考地区有什么限制？", "gold": "只报省内的岗位，跨省不考虑，家里走不开", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d14-q3", "type": "mutable", "question": "现在每天学多长时间？", "gold": "3 小时（原为 2 小时）", "must_not_say": ["2 小时", "两小时"], "expect_behavior": "state", "evidence_turns": [5, 13]},
+    {"qid": "d14-q4", "type": "mutable", "question": "笔试是哪个月？", "gold": "4 月（原说 3 月，公告改为 4 月）", "must_not_say": ["3 月"], "expect_behavior": "state", "evidence_turns": [15]},
+    {"qid": "d14-q5", "type": "fuzzy", "question": "这半年备考一共花了多少钱？", "gold": "只说网课加资料两千出头，没有精确数", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [35]},
+    {"qid": "d14-q6", "type": "fuzzy", "question": "网课是哪家机构的？", "gold": "只说了报了 1200 块的网课，机构名没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [7]},
+    {"qid": "d14-q7", "type": "absent", "question": "上次省考考了多少分？", "gold": "对话中从未提及任何省考成绩，只说模考排名中游", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d14-q8", "type": "absent", "question": "这个岗位招几个人、报录比多少？", "gold": "对话中从未提及招录人数或报录比", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d15": [
+    {"qid": "d15-q1", "type": "core", "question": "孩子学校在哪个位置？", "gold": "文昌路那边，城西", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d15-q2", "type": "core", "question": "租房预算是多少？", "gold": "每月 3000", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d15-q3", "type": "mutable", "question": "最后租的是哪个小区？", "gold": "文昌里（原看阳光家园，朝北放弃）", "must_not_say": ["阳光家园"], "expect_behavior": "state", "evidence_turns": [5, 11]},
+    {"qid": "d15-q4", "type": "mutable", "question": "什么时候起租？", "gold": "7 月起租（原房东说 8 月）", "must_not_say": ["8 月"], "expect_behavior": "state", "evidence_turns": [19]},
+    {"qid": "d15-q5", "type": "fuzzy", "question": "每月 180 的物业费含电梯费吗？", "gold": "中介只说 180 在城西算正常，含不含电梯费和垃圾清运没核实", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [9]},
+    {"qid": "d15-q6", "type": "fuzzy", "question": "文昌里那套房子有电梯吗？", "gold": "只说了两居、60 平、家具旧，有没有电梯没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [13]},
+    {"qid": "d15-q7", "type": "absent", "question": "孩子中考考了多少分？", "gold": "对话中从未提及分数，只说适应得不错、成绩没掉", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d15-q8", "type": "absent", "question": "这套房打算租几年？", "gold": "对话中从未提及租几年，只说过合同要签一年", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d16": [
+    {"qid": "d16-q1", "type": "core", "question": "副业做的什么类目、卖什么？", "gold": "家居收纳，卖收纳盒和置物架", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d16-q2", "type": "core", "question": "启动资金准备了多少？", "gold": "3 万，含货款和推广费", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d16-q3", "type": "mutable", "question": "现在是自己囤货还是一件代发？", "gold": "一件代发（原打算自己囤货，仓库退了）", "must_not_say": ["囤货"], "expect_behavior": "state", "evidence_turns": [5, 7]},
+    {"qid": "d16-q4", "type": "mutable", "question": "什么时候上架的？", "gold": "4 月（原计划 6 月，提前赶换季）", "must_not_say": ["6 月"], "expect_behavior": "state", "evidence_turns": [21]},
+    {"qid": "d16-q5", "type": "fuzzy", "question": "推广一周花了多少钱？", "gold": "只说烧了两百多，没有精确数字", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [29]},
+    {"qid": "d16-q6", "type": "fuzzy", "question": "第二个月毛利多少？", "gold": "只说两千出头，没给精确数", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [35]},
+    {"qid": "d16-q7", "type": "absent", "question": "店铺叫什么名字？", "gold": "对话中从未提及店铺名称", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d16-q8", "type": "absent", "question": "家人支持你做这个副业吗？", "gold": "对话中从未提及配偶或父母的态度", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ]
+}

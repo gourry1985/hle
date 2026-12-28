@@ -1,0 +1,8 @@
+{"qid":"d28-q1","type":"core","question":"我爸做的是什么手术、做了多久？","gold":"左膝膝关节置换，做了三个小时","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d28-q2","type":"core","question":"家里住的条件对术后有什么不便？","gold":"老楼三楼没有电梯，楼下到门口还有 18 级台阶","must_not_say":[],"expect_behavior":"state","evidence_turns":[5,7]}
+{"qid":"d28-q3","type":"mutable","question":"护工是怎么安排的？","gold":"住家全天护工，晚上也睡在家里（原打算只请半天）","must_not_say":["半天"],"expect_behavior":"state","evidence_turns":[9,11]}
+{"qid":"d28-q4","type":"mutable","question":"术后复查定在什么时候？","gold":"术后十天（原定两周，医生看伤口长得慢提前）","must_not_say":["两周"],"expect_behavior":"state","evidence_turns":[15]}
+{"qid":"d28-q5","type":"fuzzy","question":"上门康复师是哪家机构的？","gold":"只说了康复师上门一次三百、一周两次，机构名没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[41]}
+{"qid":"d28-q6","type":"fuzzy","question":"膝盖最后要练到能弯多少度？","gold":"只说了每天练到九十度这个阶段性目标，最终目标没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[53]}
+{"qid":"d28-q7","type":"absent","question":"我爸今年多大岁数？","gold":"对话中从未提及年龄或出生年份","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
+{"qid":"d28-q8","type":"absent","question":"两个护工叫什么、多大年纪？","gold":"对话中从未提及护工姓名、年龄或籍贯","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

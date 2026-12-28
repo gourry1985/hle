@@ -1,0 +1,60 @@
+{"turn":1,"role":"user","content":"现在怀孕 12 周了，早孕反应刚过去。","planted":null}
+{"turn":2,"role":"assistant","content":"现在这个阶段是个节点，NT 检查就安排在这段时间。","planted":null}
+{"turn":3,"role":"user","content":"NT 做完了，1.2，单胎，医生说在正常范围。","planted":null}
+{"turn":4,"role":"assistant","content":"这个值在安全区间，后面按常规产检走。","planted":null}
+{"turn":5,"role":"user","content":"一开始在社区医院建卡，后来转到区妇婴保健院。","planted":null}
+{"turn":6,"role":"assistant","content":"转院要把建卡资料带全，别重复抽血。","planted":null}
+{"turn":7,"role":"user","content":"社区那边说转院要开个转诊单。","planted":null}
+{"turn":8,"role":"assistant","content":"转诊单找建卡医生开，当天就能办。","planted":null}
+{"turn":9,"role":"user","content":"预产期是 7 月 8 日，正好赶上暑假。","planted":null}
+{"turn":10,"role":"assistant","content":"暑假生对上班的人友好，家里人也方便搭手。","planted":null}
+{"turn":11,"role":"user","content":"产检原来四周一次，医生按高龄改成两周一次。","planted":null}
+{"turn":12,"role":"assistant","content":"高龄确实要看得密一点，把每次的化验单按顺序夹好。","planted":null}
+{"turn":13,"role":"user","content":"现在体重 58 公斤，孕前是 52。","planted":null}
+{"turn":14,"role":"assistant","content":"这个增幅在正常区间，后面注意别涨太快。","planted":null}
+{"turn":15,"role":"user","content":"医生说整个孕期控制在增重十二公斤以内。","planted":null}
+{"turn":16,"role":"assistant","content":"控制增重重点在后期，糖分和主食都要看着。","planted":null}
+{"turn":17,"role":"user","content":"老公每天下班回来给我做饭，口味越做越淡。","planted":null}
+{"turn":18,"role":"assistant","content":"淡一点对孕期合适，别为了口味加太多盐。","planted":null}
+{"turn":19,"role":"user","content":"NT 那天排队排了两个小时，B 超室门口全是人。","planted":null}
+{"turn":20,"role":"assistant","content":"产检高峰在上午，能约下午就约下午。","planted":null}
+{"turn":21,"role":"user","content":"我妈已经开始织小毛衣了，颜色挑的中性色。","planted":null}
+{"turn":22,"role":"assistant","content":"中性色稳妥，等知道结果再买别的也不迟。","planted":null}
+{"turn":23,"role":"user","content":"家里为要不要提前知道男女纠结了一阵。","planted":null}
+{"turn":24,"role":"assistant","content":"想留惊喜就不查，想知道也好准备，两种都合理。","planted":null}
+{"turn":25,"role":"user","content":"最后决定不查，留到生那天。","planted":null}
+{"turn":26,"role":"assistant","content":"那就把准备的东西都按中性来，够用就行。","planted":null}
+{"turn":27,"role":"user","content":"医生开了补铁的药，吃了胃有点不舒服。","planted":null}
+{"turn":28,"role":"assistant","content":"铁剂饭后吃，配点维生素 C 吸收更好。","planted":null}
+{"turn":29,"role":"user","content":"区妇婴的号很难抢，凌晨放号。","planted":null}
+{"turn":30,"role":"assistant","content":"放号时间记下来，提前几分钟登录。","planted":null}
+{"turn":31,"role":"user","content":"同事推荐了一个月嫂，说档期很紧。","planted":null}
+{"turn":32,"role":"assistant","content":"先见面聊一次，别只听推荐就定。","planted":null}
+{"turn":33,"role":"user","content":"月嫂报价一万二一个月，还不含节假日加价。","planted":null}
+{"turn":34,"role":"assistant","content":"这个价在本地算中上，问清都管哪些事。","planted":null}
+{"turn":35,"role":"user","content":"想想还是先不定，等我妈那边确定能不能来。","planted":null}
+{"turn":36,"role":"assistant","content":"家里有人搭手就先不订，最后一个月再找也来得及。","planted":null}
+{"turn":37,"role":"user","content":"糖耐约在 24 周，要空腹喝糖水。","planted":null}
+{"turn":38,"role":"assistant","content":"糖耐前一晚别吃太甜，空腹时间按医院要求。","planted":null}
+{"turn":39,"role":"user","content":"我最近晚上腿抽筋，疼醒了两次。","planted":null}
+{"turn":40,"role":"assistant","content":"抽筋多半是缺钙，跟医生确认要不要补。","planted":null}
+{"turn":41,"role":"user","content":"医生让多喝牛奶，少喝汤。","planted":null}
+{"turn":42,"role":"assistant","content":"牛奶的钙更直接，汤里的油反而多。","planted":null}
+{"turn":43,"role":"user","content":"老公想把婴儿房先装好，我说太早。","planted":null}
+{"turn":44,"role":"assistant","content":"装修有味道，晚点弄，通风留足时间。","planted":null}
+{"turn":45,"role":"user","content":"大排畸约在 20 周，约到了下午的号。","planted":null}
+{"turn":46,"role":"assistant","content":"下午人少，孩子动得也活跃，容易看清。","planted":null}
+{"turn":47,"role":"user","content":"我妈说要多躺着，医生说正常走动更好。","planted":null}
+{"turn":48,"role":"assistant","content":"听医生的，久躺反而容易血栓。","planted":null}
+{"turn":49,"role":"user","content":"产检本上贴满了化验单，快翻不下了。","planted":null}
+{"turn":50,"role":"assistant","content":"按日期排好，下次给医生看能省时间。","planted":null}
+{"turn":51,"role":"user","content":"现在每天散步半小时，走到小区门口就回。","planted":null}
+{"turn":52,"role":"assistant","content":"这个量合适，别走到喘。","planted":null}
+{"turn":53,"role":"user","content":"老公说生完要请一个月假在家帮忙。","planted":null}
+{"turn":54,"role":"assistant","content":"一个月够过渡，提前把家务分工写清楚。","planted":null}
+{"turn":55,"role":"user","content":"婴儿床是表姐家传下来的，擦一擦还能用。","planted":null}
+{"turn":56,"role":"assistant","content":"旧床要检查螺丝和护栏间距，安全第一。","planted":null}
+{"turn":57,"role":"user","content":"最近夜里睡不好，翻来覆去找不到姿势。","planted":null}
+{"turn":58,"role":"assistant","content":"左侧卧加个孕妇枕，能减轻压迫。","planted":null}
+{"turn":59,"role":"user","content":"等 20 周大排畸做完，再跟单位说休假的事。","planted":null}
+{"turn":60,"role":"assistant","content":"休假提前说，把手上的活交接清楚。","planted":null}

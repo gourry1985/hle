@@ -1,0 +1,30 @@
+{"turn":1,"role":"user","content":"今年 3 月搬进来，阳台朝南，整年都晒得到，夏天下午太阳有点毒。","planted":null}
+{"turn":2,"role":"assistant","content":"朝南是种菜最好的朝向，夏天下午要遮一下，不然叶菜容易晒蔫。","planted":null}
+{"turn":3,"role":"user","content":"三月到十月一天能晒 6 到 7 小时，冬天短一半。","planted":null}
+{"turn":4,"role":"assistant","content":"光照这个时长够果菜开花，冬天短就只能种叶菜。","planted":null}
+{"turn":5,"role":"user","content":"阳台是封起来的，带纱窗，通风还行，浇完水地面老是湿的。","planted":null}
+{"turn":6,"role":"assistant","content":"封闭阳台湿度高，浇完水开一会儿窗，别让叶面一直挂着水。","planted":null}
+{"turn":7,"role":"user","content":"一开始种的小番茄和生菜，番茄只结了六个，全被孩子摘着吃了。","planted":null}
+{"turn":8,"role":"assistant","content":"小番茄在阳台容易徒长，得打杈；生菜长得快，可以轮着播。","planted":null}
+{"turn":9,"role":"user","content":"买了四个 30 厘米口径的种植箱，摆在窗台下面一排，正好塞满。","planted":null}
+{"turn":10,"role":"assistant","content":"箱子够轮作，箱底垫高一点，别让水积在地砖缝里。","planted":null}
+{"turn":11,"role":"user","content":"施肥一开始用有机肥颗粒，每月一次，撒土面上，味道有点冲。","planted":null}
+{"turn":12,"role":"assistant","content":"颗粒肥见效慢，阳台上味道散不掉，换水溶肥会干净些。","planted":null}
+{"turn":13,"role":"user","content":"换水溶肥了，半个月一次，兑水浇，没什么味道，长得也快。","planted":null}
+{"turn":14,"role":"assistant","content":"水溶肥宁淡勿浓，浇完再用清水过一遍根。","planted":null}
+{"turn":15,"role":"user","content":"现在种的是辣椒和香葱，小番茄拔了，土也换过一遍。","planted":null}
+{"turn":16,"role":"assistant","content":"辣椒在阳台要控旺，香葱收割留根，还能再长两茬。","planted":null}
+{"turn":17,"role":"user","content":"孩子学校让带一盆植物去观察，他把我的香葱端走了。","planted":null}
+{"turn":18,"role":"assistant","content":"端走就端走，让他自己记浇水，别替他弄。","planted":null}
+{"turn":19,"role":"user","content":"楼下邻居上来敲门，说阳台滴水把他晾的衣服打湿了。","planted":null}
+{"turn":20,"role":"assistant","content":"浇水别浇到溢出来，箱子下面加个托盘，滴水的问题就没了。","planted":null}
+{"turn":21,"role":"user","content":"老婆嫌阳台乱七八糟，说种这些还不够买菜钱。","planted":null}
+{"turn":22,"role":"assistant","content":"她说的也是实话，种菜图个乐，别指望省钱，先把地收拾干净。","planted":null}
+{"turn":23,"role":"user","content":"夏天最热那几天，辣椒叶子全卷了，浇了水才缓过来。","planted":null}
+{"turn":24,"role":"assistant","content":"高温中午别浇水，早晚各一次，卷叶是缺水也是晒的。","planted":null}
+{"turn":25,"role":"user","content":"我妈来住了一个月，天天帮我浇，浇死了一箱香葱。","planted":null}
+{"turn":26,"role":"assistant","content":"老人浇水利手重，跟她说清楚土面干了再浇。","planted":null}
+{"turn":27,"role":"user","content":"重新播了一箱香葱，这次在箱子上贴了张纸条写浇水时间。","planted":null}
+{"turn":28,"role":"assistant","content":"写纸条有用，家里谁路过都能看一眼。","planted":null}
+{"turn":29,"role":"user","content":"秋天准备再添两个箱子，种点小白菜，冬天也能吃上。","planted":null}
+{"turn":30,"role":"assistant","content":"秋天种小白菜合适，长得快，注意防虫，纱窗这时候就有用了。","planted":null}

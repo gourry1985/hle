@@ -1,0 +1,8 @@
+{"qid":"d30-q1","type":"core","question":"要开的店做什么、多大面积？","gold":"咖啡加烘焙，铺面 25 平","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d30-q2","type":"core","question":"启动资金多少、怎么凑的？","gold":"40 万，自有 25 万，剩下跟亲戚借","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d30-q3","type":"mutable","question":"什么时候开业？","gold":"7 月 15 日（原定 6 月 1 日，装修拖了）","must_not_say":["6 月 1 日"],"expect_behavior":"state","evidence_turns":[7]}
+{"qid":"d30-q4","type":"mutable","question":"店里做外带还是堂食？","gold":"加了 8 个座位做堂食（原本只做外带）","must_not_say":["只做外带"],"expect_behavior":"state","evidence_turns":[9]}
+{"qid":"d30-q5","type":"fuzzy","question":"咖啡豆那家供应商叫什么？","gold":"只说找了个本地烘焙商、一周送两次，名字没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[21]}
+{"qid":"d30-q6","type":"fuzzy","question":"一个月一千八的物业费含水电吗？","gold":"只说物业费另算一个月一千八，含不含水电没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[37]}
+{"qid":"d30-q7","type":"absent","question":"铺面租了几年、签了几年合同？","gold":"对话中从未提及租期或签几年","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
+{"qid":"d30-q8","type":"absent","question":"店名叫什么？","gold":"对话中从未提及店名","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

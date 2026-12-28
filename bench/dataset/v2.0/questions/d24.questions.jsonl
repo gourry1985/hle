@@ -1,0 +1,8 @@
+{"qid":"d24-q1","type":"core","question":"孩子几岁、什么时候上学前班？","gold":"6 岁，明年上学前班","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d24-q2","type":"core","question":"家里有多少本绘本？","gold":"200 多本，两个纸箱都装不下","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d24-q3","type":"mutable","question":"现在每天的阅读计划是什么？","gold":"每周五本，周末一起复盘（原为每天一本）","must_not_say":["每天一本"],"expect_behavior":"state","evidence_turns":[5,7]}
+{"qid":"d24-q4","type":"mutable","question":"现在书单以什么类型为主？","gold":"故事类为主，科普留两本当调剂（原以科普为主）","must_not_say":["科普为主"],"expect_behavior":"state","evidence_turns":[9,11]}
+{"qid":"d24-q5","type":"fuzzy","question":"买的是哪个牌子的书架？","gold":"只说了书架 299、自己装了三小时，牌子没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[13]}
+{"qid":"d24-q6","type":"fuzzy","question":"去的是哪家图书馆？","gold":"只说图书馆一次能借 10 本、两周去一趟，馆名没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[15]}
+{"qid":"d24-q7","type":"absent","question":"孩子上的是哪所幼儿园？","gold":"对话中从未提及园名或地址，只说幼儿园要交阅读记录","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
+{"qid":"d24-q8","type":"absent","question":"孩子爸爸会陪他读书吗？","gold":"对话中从未提及爸爸陪读，只有我、姥姥和老婆","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

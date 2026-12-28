@@ -1,0 +1,8 @@
+{"qid":"d14-q1","type":"core","question":"我考公报的是什么岗位？","gold":"县财政局的会计岗","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d14-q2","type":"core","question":"报考地区有什么限制？","gold":"只报省内的岗位，跨省不考虑，家里走不开","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d14-q3","type":"mutable","question":"现在每天学多长时间？","gold":"3 小时（原为 2 小时）","must_not_say":["2 小时","两小时"],"expect_behavior":"state","evidence_turns":[5,13]}
+{"qid":"d14-q4","type":"mutable","question":"笔试是哪个月？","gold":"4 月（原说 3 月，公告改为 4 月）","must_not_say":["3 月"],"expect_behavior":"state","evidence_turns":[15]}
+{"qid":"d14-q5","type":"fuzzy","question":"这半年备考一共花了多少钱？","gold":"只说网课加资料两千出头，没有精确数","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[35]}
+{"qid":"d14-q6","type":"fuzzy","question":"网课是哪家机构的？","gold":"只说了报了 1200 块的网课，机构名没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[7]}
+{"qid":"d14-q7","type":"absent","question":"上次省考考了多少分？","gold":"对话中从未提及任何省考成绩，只说模考排名中游","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
+{"qid":"d14-q8","type":"absent","question":"这个岗位招几个人、报录比多少？","gold":"对话中从未提及招录人数或报录比","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

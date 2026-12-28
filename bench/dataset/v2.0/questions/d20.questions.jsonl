@@ -1,0 +1,8 @@
+{"qid":"d20-q1","type":"core","question":"要出租的是哪套房子？","gold":"湖滨花园那套两居，89 平","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d20-q2","type":"core","question":"租金底线是多少？","gold":"每月 3800","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d20-q3","type":"mutable","question":"最后租出去多少钱？","gold":"3800（原挂 4000，让到底线）","must_not_say":["4000"],"expect_behavior":"state","evidence_turns":[5,15]}
+{"qid":"d20-q4","type":"mutable","question":"租期签了多久？","gold":"两年（原谈的是一年）","must_not_say":["一年"],"expect_behavior":"state","evidence_turns":[17]}
+{"qid":"d20-q5","type":"fuzzy","question":"中介费具体多少钱、谁出？","gold":"半个月租金、租客出，具体金额没直接说","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[7]}
+{"qid":"d20-q6","type":"fuzzy","question":"车位的 200 含物业管理费吗？","gold":"只说了车位另租每月 200，含不含物业管理费没核实","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9]}
+{"qid":"d20-q7","type":"absent","question":"租客是做什么工作的？","gold":"对话中从未提及职业或单位，只说是小夫妻","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
+{"qid":"d20-q8","type":"absent","question":"这套房子是哪年买的、多少钱买的？","gold":"对话中从未提及购房年份、买入价或贷款","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

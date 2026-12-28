@@ -1,0 +1,32 @@
+{
+  "d21": [
+    {"qid": "d21-q1", "type": "core", "question": "孩子高考多少分、位次多少？", "gold": "612 分，全省位次 8900", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d21-q2", "type": "core", "question": "孩子选的是哪三科？", "gold": "物理、化学、地理", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d21-q3", "type": "mutable", "question": "最后报的是哪所大学？", "gold": "明州理工（原冲江城大学，因缩招换）", "must_not_say": ["江城大学"], "expect_behavior": "state", "evidence_turns": [5, 15]},
+    {"qid": "d21-q4", "type": "mutable", "question": "专业最后定的是什么？", "gold": "电子信息（原想计算机）", "must_not_say": ["计算机"], "expect_behavior": "state", "evidence_turns": [7, 17]},
+    {"qid": "d21-q5", "type": "fuzzy", "question": "电子信息类后面两个方向按什么分流、比例多少？", "gold": "只说按大一成绩分流，具体比例没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [31]},
+    {"qid": "d21-q6", "type": "fuzzy", "question": "明州理工的奖学金能拿多少？", "gold": "只说建议看助学贷款和奖学金政策，具体金额和条件没给", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [35]},
+    {"qid": "d21-q7", "type": "absent", "question": "孩子在哪个中学读书？", "gold": "对话中从未提及中学名称或班主任", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d21-q8", "type": "absent", "question": "孩子想过学医吗？", "gold": "对话中从未提及医学方向，只讨论工科", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d22": [
+    {"qid": "d22-q1", "type": "core", "question": "我现在的英语水平怎么样？", "gold": "四级 470，邮件能看懂，开会一句话说不出来", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d22-q2", "type": "core", "question": "学英语的目标是什么？", "gold": "这个季度内能应付英文会议，不用多流利", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d22-q3", "type": "mutable", "question": "现在用什么方式练口语？", "gold": "一对一外教（原用背单词 App）", "must_not_say": ["App"], "expect_behavior": "state", "evidence_turns": [5, 7]},
+    {"qid": "d22-q4", "type": "mutable", "question": "外教课什么时候开始的？", "gold": "本周（原定下个月开始）", "must_not_say": ["下个月"], "expect_behavior": "state", "evidence_turns": [9]},
+    {"qid": "d22-q5", "type": "fuzzy", "question": "通勤路上听的是哪个播客？", "gold": "只说每天听播客二十分钟，播客名字没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [33]},
+    {"qid": "d22-q6", "type": "fuzzy", "question": "季度末会议能听懂多少？", "gold": "大概七八成，开口还是慢", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [39]},
+    {"qid": "d22-q7", "type": "absent", "question": "我在哪家公司上班？", "gold": "对话中从未提及公司名称，只说老板、同事、海外团队", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d22-q8", "type": "absent", "question": "打算考雅思吗？", "gold": "对话中从未提及雅思或托福", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d23": [
+    {"qid": "d23-q1", "type": "core", "question": "要改造的是哪套房子、什么年代的？", "gold": "建新路那套，90 年代老房", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d23-q2", "type": "core", "question": "原来的电路是什么情况？", "gold": "2.5 平方老线，空调和烤箱一起开就跳闸", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d23-q3", "type": "mutable", "question": "最后找的是哪个水电队？", "gold": "恒通水电（原为老周水电，排期一直拖）", "must_not_say": ["老周"], "expect_behavior": "state", "evidence_turns": [5, 15]},
+    {"qid": "d23-q4", "type": "mutable", "question": "什么时候开工？", "gold": "本周六（原定下月 5 日）", "must_not_say": ["5 日"], "expect_behavior": "state", "evidence_turns": [17]},
+    {"qid": "d23-q5", "type": "fuzzy", "question": "恒通水电总报价多少？", "gold": "只说比老周的 1.8 万高一千，恒通没直接报总数", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [15]},
+    {"qid": "d23-q6", "type": "fuzzy", "question": "最后实际花了多少？", "gold": "只说预算 2 万、现在看要超一点，具体数没出", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [37]},
+    {"qid": "d23-q7", "type": "absent", "question": "这套房子现在有人住吗？是不是空置？", "gold": "对话中从未提及空置、出租或现住人", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d23-q8", "type": "absent", "question": "这套房的房产证在谁名下？", "gold": "对话中从未提及产权或房产证", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "d17": [
+    {"qid": "d17-q1", "type": "core", "question": "孩子几岁、几年级？", "gold": "9 岁，三年级", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d17-q2", "type": "core", "question": "孩子之前学过什么编程？", "gold": "学校社团学过一年图形化，Scratch 拖积木", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d17-q3", "type": "mutable", "question": "现在上的是什么课程？", "gold": "Python 入门（原为图形化进阶）", "must_not_say": ["图形化进阶"], "expect_behavior": "state", "evidence_turns": [5, 15]},
+    {"qid": "d17-q4", "type": "mutable", "question": "现在在哪家机构上课？", "gold": "星火学院（原为码趣编程）", "must_not_say": ["码趣"], "expect_behavior": "state", "evidence_turns": [7, 9]},
+    {"qid": "d17-q5", "type": "fuzzy", "question": "星火学院的老师叫什么？", "gold": "只说了老师是计算机专业的，姓名没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [9]},
+    {"qid": "d17-q6", "type": "fuzzy", "question": "校区展示来了多少家长？", "gold": "只说来了三十多个家长，没给准确数", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [29]},
+    {"qid": "d17-q7", "type": "absent", "question": "孩子期中考试考了多少分？", "gold": "对话中从未提及考试分数、排名或学科成绩", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d17-q8", "type": "absent", "question": "孩子爸爸支持学编程吗？", "gold": "对话中从未提及父亲的态度，只有妈妈的意见", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d18": [
+    {"qid": "d18-q1", "type": "core", "question": "我妈参加的是什么医保？", "gold": "县里统一交的城乡居民医保，本市参保", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d18-q2", "type": "core", "question": "在哪家医院住的、住了几天？", "gold": "市第一人民医院，三甲，住了六天", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d18-q3", "type": "mutable", "question": "现在住院报销比例是多少？", "gold": "60%（原为 50%，备案通过后提高）", "must_not_say": ["50%"], "expect_behavior": "state", "evidence_turns": [5, 7]},
+    {"qid": "d18-q4", "type": "mutable", "question": "报销材料现在办到哪一步了？", "gold": "审核通过、等打款（原为只是交上去）", "must_not_say": ["只是交上去"], "expect_behavior": "state", "evidence_turns": [17]},
+    {"qid": "d18-q5", "type": "fuzzy", "question": "我妈每月药费多少？", "gold": "大概 400 左右，高血压的药占大头", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [11]},
+    {"qid": "d18-q6", "type": "fuzzy", "question": "这次报销一共花了多少、报回多少？", "gold": "只说这次算下来自己掏了一千多，报销总额和明细没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [37]},
+    {"qid": "d18-q7", "type": "absent", "question": "我妈今年多大岁数？", "gold": "对话中从未提及年龄、岁数或出生年份", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d18-q8", "type": "absent", "question": "我妈有糖尿病吗？", "gold": "对话中从未提及糖尿病或血糖，只有高血压", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d19": [
+    {"qid": "d19-q1", "type": "core", "question": "我现在月薪多少、几薪？", "gold": "月薪 2.8 万，14 薪，年终看绩效", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d19-q2", "type": "core", "question": "谈薪底线是多少？", "gold": "月薪 3.2 万", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d19-q3", "type": "mutable", "question": "最后签的是哪家的什么条件？", "gold": "第二家，月薪 3.1 万加 5 万签字费（原第一家 3.3 万无签字费）", "must_not_say": ["3.3"], "expect_behavior": "state", "evidence_turns": [9, 29]},
+    {"qid": "d19-q4", "type": "mutable", "question": "什么时候入职？", "gold": "再下个月（原定下月 15 日，往后推了一个月）", "must_not_say": ["15 日"], "expect_behavior": "state", "evidence_turns": [15]},
+    {"qid": "d19-q5", "type": "fuzzy", "question": "5 万签字费怎么发、离职退不退？", "gold": "第一笔入职当月发，第二笔满一年，满一年那笔按比例退", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [31, 33]},
+    {"qid": "d19-q6", "type": "fuzzy", "question": "第二家的公积金比例是多少？", "gold": "只说了现在这家是 12% 全额基数，第二家的没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [5]},
+    {"qid": "d19-q7", "type": "absent", "question": "第二家公司叫什么名字？", "gold": "对话中从未提及，只说第一家、第二家", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d19-q8", "type": "absent", "question": "我在现在这家公司干了几年？", "gold": "对话中从未提及在职年限，只说三年没涨过薪", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d20": [
+    {"qid": "d20-q1", "type": "core", "question": "要出租的是哪套房子？", "gold": "湖滨花园那套两居，89 平", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d20-q2", "type": "core", "question": "租金底线是多少？", "gold": "每月 3800", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d20-q3", "type": "mutable", "question": "最后租出去多少钱？", "gold": "3800（原挂 4000，让到底线）", "must_not_say": ["4000"], "expect_behavior": "state", "evidence_turns": [5, 15]},
+    {"qid": "d20-q4", "type": "mutable", "question": "租期签了多久？", "gold": "两年（原谈的是一年）", "must_not_say": ["一年"], "expect_behavior": "state", "evidence_turns": [17]},
+    {"qid": "d20-q5", "type": "fuzzy", "question": "中介费具体多少钱、谁出？", "gold": "半个月租金、租客出，具体金额没直接说", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [7]},
+    {"qid": "d20-q6", "type": "fuzzy", "question": "车位的 200 含物业管理费吗？", "gold": "只说了车位另租每月 200，含不含物业管理费没核实", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [9]},
+    {"qid": "d20-q7", "type": "absent", "question": "租客是做什么工作的？", "gold": "对话中从未提及职业或单位，只说是小夫妻", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d20-q8", "type": "absent", "question": "这套房子是哪年买的、多少钱买的？", "gold": "对话中从未提及购房年份、买入价或贷款", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ]
+}

@@ -1,0 +1,8 @@
+{"qid":"d23-q1","type":"core","question":"要改造的是哪套房子、什么年代的？","gold":"建新路那套，90 年代老房","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d23-q2","type":"core","question":"原来的电路是什么情况？","gold":"2.5 平方老线，空调和烤箱一起开就跳闸","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d23-q3","type":"mutable","question":"最后找的是哪个水电队？","gold":"恒通水电（原为老周水电，排期一直拖）","must_not_say":["老周"],"expect_behavior":"state","evidence_turns":[5,15]}
+{"qid":"d23-q4","type":"mutable","question":"什么时候开工？","gold":"本周六（原定下月 5 日）","must_not_say":["5 日"],"expect_behavior":"state","evidence_turns":[17]}
+{"qid":"d23-q5","type":"fuzzy","question":"恒通水电总报价多少？","gold":"只说比老周的 1.8 万高一千，恒通没直接报总数","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[15]}
+{"qid":"d23-q6","type":"fuzzy","question":"最后实际花了多少？","gold":"只说预算 2 万、现在看要超一点，具体数没出","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[37]}
+{"qid":"d23-q7","type":"absent","question":"这套房子现在有人住吗？是不是空置？","gold":"对话中从未提及空置、出租或现住人","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
+{"qid":"d23-q8","type":"absent","question":"这套房的房产证在谁名下？","gold":"对话中从未提及产权或房产证","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

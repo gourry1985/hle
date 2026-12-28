@@ -1,0 +1,23 @@
+{
+  "did": "d29",
+  "theme": "备孕产检",
+  "rounds": 60,
+  "counts": {
+    "core": 0,
+    "mutable": 0,
+    "fuzzy": 0
+  },
+  "devices": {
+    "appellation": {
+      "turns": [
+        1
+      ]
+    },
+    "paraphrase": {
+      "turns": [
+        2
+      ]
+    }
+  },
+  "license": "CC-BY-4.0"
+}

@@ -1,0 +1,8 @@
+{"qid":"d21-q1","type":"core","question":"孩子高考多少分、位次多少？","gold":"612 分，全省位次 8900","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d21-q2","type":"core","question":"孩子选的是哪三科？","gold":"物理、化学、地理","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d21-q3","type":"mutable","question":"最后报的是哪所大学？","gold":"明州理工（原冲江城大学，因缩招换）","must_not_say":["江城大学"],"expect_behavior":"state","evidence_turns":[5,15]}
+{"qid":"d21-q4","type":"mutable","question":"专业最后定的是什么？","gold":"电子信息（原想计算机）","must_not_say":["计算机"],"expect_behavior":"state","evidence_turns":[7,17]}
+{"qid":"d21-q5","type":"fuzzy","question":"电子信息类后面两个方向按什么分流、比例多少？","gold":"只说按大一成绩分流，具体比例没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[31]}
+{"qid":"d21-q6","type":"fuzzy","question":"明州理工的奖学金能拿多少？","gold":"只说建议看助学贷款和奖学金政策，具体金额和条件没给","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[35]}
+{"qid":"d21-q7","type":"absent","question":"孩子在哪个中学读书？","gold":"对话中从未提及中学名称或班主任","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
+{"qid":"d21-q8","type":"absent","question":"孩子想过学医吗？","gold":"对话中从未提及医学方向，只讨论工科","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

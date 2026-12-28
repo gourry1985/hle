@@ -1,0 +1,52 @@
+{
+  "d06": [
+    {"qid": "d06-q1", "type": "core", "question": "我家在哪个小区？", "gold": "城东翡翠湾小区", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d06-q2", "type": "core", "question": "报修的是什么问题？从什么时候开始的？", "gold": "主卫外墙渗水，从今年梅雨季开始", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1, 5]},
+    {"qid": "d06-q3", "type": "mutable", "question": "现在是谁来做返工？", "gold": "家和装饰（原为宏远装饰）", "must_not_say": ["宏远"], "expect_behavior": "state", "evidence_turns": [7, 13]},
+    {"qid": "d06-q4", "type": "mutable", "question": "返工什么时候做？", "gold": "月底（原为下周三）", "must_not_say": ["下周三"], "expect_behavior": "state", "evidence_turns": [11, 29]},
+    {"qid": "d06-q5", "type": "fuzzy", "question": "防水保修还有多久？", "gold": "保修五年，现在第二年，还在保修期内", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [5]},
+    {"qid": "d06-q6", "type": "fuzzy", "question": "搭架子要多少钱？", "gold": "只说架子另找，价格没提；返工本身三千不含搭架子", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [29]},
+    {"qid": "d06-q7", "type": "absent", "question": "今年物业费交了吗？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d06-q8", "type": "absent", "question": "有没有请第三方做闭水试验？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d07": [
+    {"qid": "d07-q1", "type": "core", "question": "我以前学过乐器吗？", "gold": "零基础，没学过乐器", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d07-q2", "type": "core", "question": "我想弹会哪首歌？", "gold": "《成都》", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [5]},
+    {"qid": "d07-q3", "type": "mutable", "question": "现在什么时间练琴？", "gold": "早上七点（原为晚上九点以后）", "must_not_say": ["九点"], "expect_behavior": "state", "evidence_turns": [9, 29]},
+    {"qid": "d07-q4", "type": "mutable", "question": "现在跟谁学琴？", "gold": "音乐学院在读学生（原为琴行老师周明远）", "must_not_say": ["周明远"], "expect_behavior": "state", "evidence_turns": [7, 17]},
+    {"qid": "d07-q5", "type": "fuzzy", "question": "每天能练多久？", "gold": "每天 30 分钟", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [9]},
+    {"qid": "d07-q6", "type": "fuzzy", "question": "买的是什么型号的吉他？", "gold": "只说民谣吉他、一千二，型号没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [1]},
+    {"qid": "d07-q7", "type": "absent", "question": "学琴一共花了多少钱？", "gold": "对话中从未提及课程总价，只提过琴价一千二和在校生便宜一半", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d07-q8", "type": "absent", "question": "打算考级吗？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d08": [
+    {"qid": "d08-q1", "type": "core", "question": "我家狗是什么品种、多大？", "gold": "柯基，一岁半", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d08-q2", "type": "core", "question": "狗有咬人的问题吗？", "gold": "护食时会龇牙，上个月咬过主人手背", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d08-q3", "type": "mutable", "question": "现在用什么训练方法？", "gold": "忽略法（原为奖励法）", "must_not_say": ["奖励法"], "expect_behavior": "state", "evidence_turns": [11, 13]},
+    {"qid": "d08-q4", "type": "mutable", "question": "训犬课什么时候上？", "gold": "周日下午（原为周六上午）", "must_not_say": ["周六"], "expect_behavior": "state", "evidence_turns": [7, 9]},
+    {"qid": "d08-q5", "type": "fuzzy", "question": "狗自己在家表现怎么样？", "gold": "咬沙发、拆靠垫，教练判断是分离焦虑", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [5]},
+    {"qid": "d08-q6", "type": "fuzzy", "question": "漏食球买的什么牌子？", "gold": "只说买了个漏食球，牌子没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [23]},
+    {"qid": "d08-q7", "type": "absent", "question": "给狗买保险了吗？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d08-q8", "type": "absent", "question": "训犬课花了多少钱？", "gold": "对话中从未提及费用", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d09": [
+    {"qid": "d09-q1", "type": "core", "question": "换手机预算多少？", "gold": "5000 以内", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d09-q2", "type": "core", "question": "手机主要用来干什么？", "gold": "拍照和拍视频为主，不玩大型游戏", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d09-q3", "type": "mutable", "question": "现在定的是哪款手机？", "gold": "vivo X200（原为小米 15）", "must_not_say": ["小米 15"], "expect_behavior": "state", "evidence_turns": [9, 15]},
+    {"qid": "d09-q4", "type": "mutable", "question": "打算在哪儿买？", "gold": "门店（原为线上看）", "must_not_say": ["线上"], "expect_behavior": "state", "evidence_turns": [5, 15]},
+    {"qid": "d09-q5", "type": "fuzzy", "question": "我现在这台手机是什么型号？", "gold": "华为 P40，用了五年", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [1]},
+    {"qid": "d09-q6", "type": "fuzzy", "question": "vivo X200 的长焦是几倍变焦？", "gold": "只说长焦好用，倍数没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [9]},
+    {"qid": "d09-q7", "type": "absent", "question": "旧手机打算卖掉还是留着？", "gold": "对话中从未提及处理方式", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d09-q8", "type": "absent", "question": "打算买什么手机壳？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ],
+  "d10": [
+    {"qid": "d10-q1", "type": "core", "question": "阳台是什么朝向？", "gold": "朝南，整年晒得到", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d10-q2", "type": "core", "question": "阳台一天能晒多久？", "gold": "三月到十月 6 到 7 小时，冬天短一半", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [5]},
+    {"qid": "d10-q3", "type": "mutable", "question": "现在种的是什么？", "gold": "辣椒和香葱（原为小番茄和生菜）", "must_not_say": ["小番茄"], "expect_behavior": "state", "evidence_turns": [7, 15]},
+    {"qid": "d10-q4", "type": "mutable", "question": "现在怎么施肥？", "gold": "水溶肥半月一次（原为有机肥颗粒每月一次）", "must_not_say": ["有机肥"], "expect_behavior": "state", "evidence_turns": [11, 13]},
+    {"qid": "d10-q5", "type": "fuzzy", "question": "阳台是开放式的吗？", "gold": "封闭阳台，带纱窗", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [5]},
+    {"qid": "d10-q6", "type": "fuzzy", "question": "小白菜什么时候播？", "gold": "只说秋天再添两个箱子种小白菜，具体时间没定", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [29]},
+    {"qid": "d10-q7", "type": "absent", "question": "种菜一年能省多少钱？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
+    {"qid": "d10-q8", "type": "absent", "question": "阳台上装了自动浇水吗？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+  ]
+}

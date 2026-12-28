@@ -1,0 +1,8 @@
+{"qid":"d16-q1","type":"core","question":"副业做的什么类目、卖什么？","gold":"家居收纳，卖收纳盒和置物架","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d16-q2","type":"core","question":"启动资金准备了多少？","gold":"3 万，含货款和推广费","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d16-q3","type":"mutable","question":"现在是自己囤货还是一件代发？","gold":"一件代发（原打算自己囤货，仓库退了）","must_not_say":["囤货"],"expect_behavior":"state","evidence_turns":[5,7]}
+{"qid":"d16-q4","type":"mutable","question":"什么时候上架的？","gold":"4 月（原计划 6 月，提前赶换季）","must_not_say":["6 月"],"expect_behavior":"state","evidence_turns":[21]}
+{"qid":"d16-q5","type":"fuzzy","question":"推广一周花了多少钱？","gold":"只说烧了两百多，没有精确数字","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[29]}
+{"qid":"d16-q6","type":"fuzzy","question":"第二个月毛利多少？","gold":"只说两千出头，没给精确数","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[35]}
+{"qid":"d16-q7","type":"absent","question":"店铺叫什么名字？","gold":"对话中从未提及店铺名称","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
+{"qid":"d16-q8","type":"absent","question":"家人支持你做这个副业吗？","gold":"对话中从未提及配偶或父母的态度","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

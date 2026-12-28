@@ -1,0 +1,45 @@
+{"turn":1,"role":"user","content":"甲减确诊三年了，一直吃优甲乐，最近总觉得累。","planted":null}
+{"turn":2,"role":"assistant","content":"累先查甲功，看 TSH 的变化，别自己加量。","planted":null}
+{"turn":3,"role":"user","content":"上次化验 TSH 是 4.8，参考上限写的是 4.2，医生说偏高一点。","planted":null}
+{"turn":4,"role":"assistant","content":"超上限不算严重，但持续偏高会乏力，重点看这三个月的走势。","planted":null}
+{"turn":5,"role":"user","content":"一直是每天 50 微克，早上空腹吃，吃完半小时才吃饭。","planted":null}
+{"turn":6,"role":"assistant","content":"空腹这点最关键，跟早餐隔开半小时以上，吸收才稳定。","planted":null}
+{"turn":7,"role":"user","content":"我还在吃钙片，骨科医生开的，一天两次。","planted":null}
+{"turn":8,"role":"assistant","content":"钙片和优甲乐要隔开，同服会把药效压下去。","planted":null}
+{"turn":9,"role":"user","content":"那隔多久合适？网上说至少四小时。","planted":null}
+{"turn":10,"role":"assistant","content":"这个间隔对，早饭前吃药、午饭后补钙，这个顺序最省事。","planted":null}
+{"turn":11,"role":"user","content":"挂号挂的是专家号，30 块，普通号 10 块，专家讲得细一些。","planted":null}
+{"turn":12,"role":"assistant","content":"长期随访挂专家值这个差价，病史他一次能看全。","planted":null}
+{"turn":13,"role":"user","content":"医生说这次要加量，从 50 加到 75 微克，先吃一个月再查。","planted":null}
+{"turn":14,"role":"assistant","content":"加量后四周复查是标准做法，别等有症状才来。","planted":null}
+{"turn":15,"role":"user","content":"加量之后心跳有点快，晚上躺着能感觉到。","planted":null}
+{"turn":16,"role":"assistant","content":"心悸要报给医生，剂量可能要回调，别自己减。","planted":null}
+{"turn":17,"role":"user","content":"复查 TSH 降到 3.1 了，医生说可以维持。","planted":null}
+{"turn":18,"role":"assistant","content":"落回参考范围内就维持，下次复查不用太密。","planted":null}
+{"turn":19,"role":"user","content":"本来约的是 3 月复诊，医生让我提前到 2 月，说要看一个完整周期。","planted":null}
+{"turn":20,"role":"assistant","content":"他是想看加量后的稳定值，按他说的来。","planted":null}
+{"turn":21,"role":"user","content":"药盒上写了不能和铁剂同服，我贫血，铁剂一天一次。","planted":null}
+{"turn":22,"role":"assistant","content":"铁剂和钙片一样要隔开，早药晚铁，别挤在一个时间。","planted":null}
+{"turn":23,"role":"user","content":"早上吃药、午饭后钙片、晚上铁剂，这样排下来一天三顿都错开了。","planted":null}
+{"turn":24,"role":"assistant","content":"这个排法清楚，把时间写在药盒上，出门也不会乱。","planted":null}
+{"turn":25,"role":"user","content":"单位体检又加了个甲状腺彩超，说我有个小结节。","planted":null}
+{"turn":26,"role":"assistant","content":"小结节先看分级，多数是良性，跟甲减不是一回事。","planted":null}
+{"turn":27,"role":"user","content":"彩超报告写的是三类，让我半年后再查。","planted":null}
+{"turn":28,"role":"assistant","content":"三类随访半年是常规，别自己吓自己。","planted":null}
+{"turn":29,"role":"user","content":"同事说我这是累出来的，让我少熬夜。","planted":null}
+{"turn":30,"role":"assistant","content":"熬夜确实影响甲功，先把睡眠补回来，比吃什么补品有用。","planted":null}
+{"turn":31,"role":"user","content":"我妈天天给我煮海带汤，说补碘。","planted":null}
+{"turn":32,"role":"assistant","content":"甲减不等于缺碘，海带吃多了反而打乱，先跟医生确认。","planted":null}
+{"turn":33,"role":"user","content":"医生说不建议刻意补碘，正常吃就行。","planted":null}
+{"turn":34,"role":"assistant","content":"那就按正常饮食来，海带紫菜别天天吃。","planted":null}
+{"turn":35,"role":"user","content":"复查那天抽血排了四十分钟，人多得像赶集。","planted":null}
+{"turn":36,"role":"assistant","content":"抽血高峰在早上七点到九点，晚一点去人少。","planted":null}
+{"turn":37,"role":"user","content":"药一直在社区医院开，一次能开一个月的量。","planted":null}
+{"turn":38,"role":"assistant","content":"社区开药方便，注意别断，断两周再续上会影响指标。","planted":null}
+{"turn":39,"role":"user","content":"最近掉头发厉害，梳头一把一把的。","planted":null}
+{"turn":40,"role":"assistant","content":"甲功不稳会掉头发，指标稳住后两三个月能回来。","planted":null}
+{"turn":41,"role":"user","content":"老婆让我把复查时间记在日历上，别又忘。","planted":null}
+{"turn":42,"role":"assistant","content":"记日历有用，提前一周设提醒，挂号才抢得到。","planted":null}
+{"turn":43,"role":"user","content":"下次复查就按 2 月去，先把这一个月的药吃完。","planted":null}
+{"turn":44,"role":"assistant","content":"按这个节奏走，有异常随时加号，别硬等预约。","planted":null}
+{"turn":45,"role":"user","content":"好，我把吃药时间重新排一下。","planted":null}

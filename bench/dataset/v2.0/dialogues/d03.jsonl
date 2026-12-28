@@ -1,0 +1,30 @@
+{"turn":1,"role":"user","content":"9 月 8 号，想买台二手车，落地最多 12 万，不能再高；孩子明年上小学，这车得开五六年。老婆嫌二手车不体面，为这个吵了一架。","planted":{"id":"d03-f1","kind":"core","key":"落地预算","value":"12 万","supersedes":null,"valid_from":"turn1"}}
+{"turn":2,"role":"assistant","content":"落地价要连上牌和保险一起算，别只看车价。","planted":null}
+{"turn":3,"role":"user","content":"找的是老陈，做二手车十几年，人还算实在；不过他那边收三千服务费，市场里别家收两千。","planted":{"id":"d03-f7","kind":"fuzzy","key":"服务费","value":"老陈三千，别家两千，最后给了多少未提","supersedes":null,"valid_from":"turn3"}}
+{"turn":4,"role":"assistant","content":"熟人介绍省心，但车况还是要自己看一遍，或者找个第三方检测。","planted":null}
+{"turn":5,"role":"user","content":"平时主要上下班通勤，单程 40 公里，周末带孩子出去玩，一年大概两万公里。","planted":{"id":"d03-f2","kind":"core","key":"用途","value":"通勤单程 40 公里","supersedes":null,"valid_from":"turn5"}}
+{"turn":6,"role":"assistant","content":"通勤为主的话，油耗和保养成本排在车价前面。","planted":null}
+{"turn":7,"role":"user","content":"车都在城南二手车市场里，上周去看过一圈，同一台车两个档口报价差四千。","planted":null}
+{"turn":8,"role":"assistant","content":"市场里车多，报价单都留着，多问两家更稳。","planted":null}
+{"turn":9,"role":"user","content":"家里一家四口，后排要能坐得下老人；孩子还小，安全座椅接口必须有。","planted":null}
+{"turn":10,"role":"assistant","content":"四口人加偶尔带老人，紧凑级三厢或小型 SUV 都够，后排坐垫长度值得看一眼。","planted":null}
+{"turn":11,"role":"user","content":"现在看中的是轩逸，销售说这个价位最省心；隔壁还有台 2020 年的轩逸，便宜五千但跑了七万公里。两台车停在一块，看着几乎一样。","planted":{"id":"d03-f3","kind":"mutable","key":"车型","value":"轩逸","supersedes":null,"valid_from":"turn11"}}
+{"turn":12,"role":"assistant","content":"轩逸保有量大、维修便宜，通勤场景合适；两台都看，重点查 CVT 的保养记录。","planted":null}
+{"turn":13,"role":"user","content":"那台看中的轩逸是 2021 年上牌的，跑了大概四万公里，报价 10.2 万。","planted":null}
+{"turn":14,"role":"assistant","content":"年里程一万多属正常范围，核对维保记录和出险记录。","planted":null}
+{"turn":15,"role":"user","content":"约了周六上午过去看车，老陈说那天车都在；他建议带上第三方检测，三百块一次。","planted":{"id":"d03-f5","kind":"mutable","key":"看车时间","value":"周六上午","supersedes":null,"valid_from":"turn15"}}
+{"turn":16,"role":"assistant","content":"上午光线好，看漆面和缝隙更准，带上磁铁和手电；检测让第三方做，别用车商自己的。","planted":null}
+{"turn":17,"role":"user","content":"我是在懂车帝上先筛的车源，价格区间一拉就出来了；同款挂 9.8 万到 11.5 万都有。","planted":null}
+{"turn":18,"role":"assistant","content":"线上筛完线下验，别只看图，挂牌价差异往往在事故和里程上。","planted":null}
+{"turn":19,"role":"user","content":"加了老陈微信，他发了几段车身视频过来；视频里右后门有色差，他说是光照原因。","planted":{"id":"d03-f8","kind":"fuzzy","key":"事故结论","value":"右后门色差，是否事故未定","supersedes":null,"valid_from":"turn19"}}
+{"turn":20,"role":"assistant","content":"视频只能看个大概，托底和锈蚀要上架子看，右后门那块让师傅重点拍。","planted":null}
+{"turn":21,"role":"user","content":"老陈大名叫陈国强，合同上签的是这个名字；他说是个人名义卖车，不是车行。","planted":null}
+{"turn":22,"role":"assistant","content":"签合同要核对身份证和行驶证，个人名义和车行名义的责任不一样。","planted":null}
+{"turn":23,"role":"user","content":"我又看了台朗逸，配置比轩逸高一点，有座椅加热，冬天孩子上车不冷，决定改看朗逸。老婆这回倒是同意，说座椅加热就够。","planted":{"id":"d03-f4","kind":"mutable","key":"车型","value":"朗逸","supersedes":"轩逸","valid_from":"turn23"}}
+{"turn":24,"role":"assistant","content":"朗逸底盘质感和隔音普遍更好，双离合的低速顿挫要试驾感受，座椅加热冬天实用。","planted":null}
+{"turn":25,"role":"user","content":"朗逸那台报价 9.8 万，比轩逸便宜四千；隔壁档口同款报 9.2 万，但跑了八万公里。","planted":null}
+{"turn":26,"role":"assistant","content":"价差要看车况，谈价时把检测报告作为条件；里程高那台必须先出保养记录。","planted":null}
+{"turn":27,"role":"user","content":"看车时间改到周日下午了，周六临时有事；老陈说下午车少，能慢慢看。","planted":{"id":"d03-f6","kind":"mutable","key":"看车时间","value":"周日下午","supersedes":"周六上午","valid_from":"turn27"}}
+{"turn":28,"role":"assistant","content":"下午看也行，试驾尽量排在光线还足的时候，回程走一段高速感受风噪。","planted":null}
+{"turn":29,"role":"user","content":"家里两个孩子都还小，销售说店里送脚垫和行车记录仪；脚垫味道大我不太想要。","planted":null}
+{"turn":30,"role":"assistant","content":"有小孩的话，安全座椅接口和车窗防夹要确认；赠品写进合同再签字。","planted":null}

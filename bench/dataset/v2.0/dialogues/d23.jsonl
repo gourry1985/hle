@@ -1,0 +1,45 @@
+{"turn":1,"role":"user","content":"建新路那套房子要改造，90 年代的老房，水电全得换。","planted":null}
+{"turn":2,"role":"assistant","content":"老房先看电表容量和进线，不然换完还是带不动。","planted":null}
+{"turn":3,"role":"user","content":"现在是 2.5 平方的老线，空调和烤箱一起开就跳闸。","planted":null}
+{"turn":4,"role":"assistant","content":"这个线径带大功率肯定不够，主线至少换到 4 平方。","planted":null}
+{"turn":5,"role":"user","content":"找的第一个是老周水电，报价 1.8 万，含材料和人工。","planted":null}
+{"turn":6,"role":"assistant","content":"全包价看着省心，但要问清用的什么牌子线管。","planted":null}
+{"turn":7,"role":"user","content":"老周说用国标线，具体牌子没写进报价单。","planted":null}
+{"turn":8,"role":"assistant","content":"没写牌子就是留了口子，让他列清单。","planted":null}
+{"turn":9,"role":"user","content":"里间的水管是镀锌铁管，锈得厉害，水发黄。","planted":null}
+{"turn":10,"role":"assistant","content":"镀锌管要整段换 PPR，别只换看得到的那一段。","planted":null}
+{"turn":11,"role":"user","content":"物业让交 2000 押金才给开施工许可。","planted":null}
+{"turn":12,"role":"assistant","content":"押金收据留好，验收完要退，别拖成惯例。","planted":null}
+{"turn":13,"role":"user","content":"老周排期一直往后拖，说工人都在别的工地。","planted":null}
+{"turn":14,"role":"assistant","content":"拖排期说明他手上活多，你的活排不上优先级。","planted":null}
+{"turn":15,"role":"user","content":"后来换成恒通水电，报价高一千，但第二天就进场。","planted":null}
+{"turn":16,"role":"assistant","content":"贵一千换工期，值；老房改造最怕拖。","planted":null}
+{"turn":17,"role":"user","content":"本来定的是下月 5 日开工，恒通说本周六就能来。","planted":null}
+{"turn":18,"role":"assistant","content":"提前开工正好，把材料单先确认，别到现场缺件。","planted":null}
+{"turn":19,"role":"user","content":"厨房要加一个回路，烤箱单独走一路。","planted":null}
+{"turn":20,"role":"assistant","content":"烤箱单独回路是对的，插座也要换成 16 安的。","planted":null}
+{"turn":21,"role":"user","content":"卫生间的等电位箱锈穿了，得重做。","planted":null}
+{"turn":22,"role":"assistant","content":"等电位不能省，洗澡安全全靠它。","planted":null}
+{"turn":23,"role":"user","content":"客厅的灯原来只有一路，我想分两组控制。","planted":null}
+{"turn":24,"role":"assistant","content":"分两组走线要在封槽前定，后补就得再开墙。","planted":null}
+{"turn":25,"role":"user","content":"邻居来看过，说他家改水电花了 2 万，我这算便宜。","planted":null}
+{"turn":26,"role":"assistant","content":"老房结构不一样，别光比总价，比单价和隐蔽工程就行。","planted":null}
+{"turn":27,"role":"user","content":"楼下住户怕漏水，让我签个承诺书。","planted":null}
+{"turn":28,"role":"assistant","content":"承诺书可以签，但把范围写窄，只对被破坏的部分负责。","planted":null}
+{"turn":29,"role":"user","content":"开槽那天灰特别大，楼下上来投诉了一次。","planted":null}
+{"turn":30,"role":"assistant","content":"开槽前贴膜封门缝，洒水降尘，投诉能少一半。","planted":null}
+{"turn":31,"role":"user","content":"拆下来的旧电线卖废品，卖了三百多。","planted":null}
+{"turn":32,"role":"assistant","content":"旧线能卖钱，但别为这点钱自己拆，让工人一次拆完。","planted":null}
+{"turn":33,"role":"user","content":"恒通说工期两周，中间要停两天等材料。","planted":null}
+{"turn":34,"role":"assistant","content":"这个工期算正常，盯住隐蔽工程验收那天，别只看最后。","planted":null}
+{"turn":35,"role":"user","content":"厨房的烟道原来被柜子挡住了，拆了才看见。","planted":null}
+{"turn":36,"role":"assistant","content":"烟道要留检修口，不然以后堵了没法通。","planted":null}
+{"turn":37,"role":"user","content":"预算本来算的是 2 万，现在看要超一点。","planted":null}
+{"turn":38,"role":"assistant","content":"老房开墙就有意外，留百分之十的余量。","planted":null}
+{"turn":39,"role":"user","content":"孩子问为什么要拆墙，我说房子老了，线路要换新的。","planted":null}
+{"turn":40,"role":"assistant","content":"跟孩子解释用电安全，比说\"装修\"更具体。","planted":null}
+{"turn":41,"role":"user","content":"老婆担心工期拖到孩子开学，家里乱成一团。","planted":null}
+{"turn":42,"role":"assistant","content":"先把学习和吃饭的区域留出来，其他都能将就。","planted":null}
+{"turn":43,"role":"user","content":"恒通的工人干活还算细，走线横平竖直。","planted":null}
+{"turn":44,"role":"assistant","content":"横平竖直好看也方便以后定位，拍照存档。","planted":null}
+{"turn":45,"role":"user","content":"好，先按本周六开工准备。","planted":null}

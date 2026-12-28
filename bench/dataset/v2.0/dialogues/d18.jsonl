@@ -1,0 +1,45 @@
+{"turn":1,"role":"user","content":"我妈是在县里统一交的城乡居民医保，本市参保。","planted":null}
+{"turn":2,"role":"assistant","content":"居民医保报销比例比职工低，先看这次住院的花费结构。","planted":null}
+{"turn":3,"role":"user","content":"上个月住的是市第一人民医院，三甲，住了六天。","planted":null}
+{"turn":4,"role":"assistant","content":"三甲起付线高，但能报的项目全，先在医院办备案。","planted":null}
+{"turn":5,"role":"user","content":"备案前问过，说报销比例只有 50%。","planted":null}
+{"turn":6,"role":"assistant","content":"没备案就按低档走，先把备案补上再交材料。","planted":null}
+{"turn":7,"role":"user","content":"备案通过了，比例提到 60%。","planted":null}
+{"turn":8,"role":"assistant","content":"这一档差不少，材料按新比例重算。","planted":null}
+{"turn":9,"role":"user","content":"材料交上去的时候缺一张费用清单，跑了两趟。","planted":null}
+{"turn":10,"role":"assistant","content":"清单在医院结算窗口打印，别等回家才发现缺。","planted":null}
+{"turn":11,"role":"user","content":"我妈每月药费大概 400 左右，高血压的药占大头。","planted":null}
+{"turn":12,"role":"assistant","content":"慢病门诊也能报，办个慢病卡比住院报更实用。","planted":null}
+{"turn":13,"role":"user","content":"慢病卡办了，门诊拿药能报一半。","planted":null}
+{"turn":14,"role":"assistant","content":"那就把常用药改成门诊开，别都攒到住院。","planted":null}
+{"turn":15,"role":"user","content":"报销款说是 15 个工作日到账，现在还在等。","planted":null}
+{"turn":16,"role":"assistant","content":"到账慢是常态，把受理单号留着能查进度。","planted":null}
+{"turn":17,"role":"user","content":"材料一开始只是交上去，后来查是审核通过、等打款。","planted":null}
+{"turn":18,"role":"assistant","content":"审核过了就等财务走账，超过时限可以打电话催。","planted":null}
+{"turn":19,"role":"user","content":"我妈不识字，单子都是我跑，来回跑了几趟。","planted":null}
+{"turn":20,"role":"assistant","content":"把她的医保卡和身份证复印几份放着，少跑冤枉路。","planted":null}
+{"turn":21,"role":"user","content":"医院窗口排队的人多，早上七点去都要等一小时。","planted":null}
+{"turn":22,"role":"assistant","content":"能线上办的就线上办，窗口留给必须本人到场的。","planted":null}
+{"turn":23,"role":"user","content":"线上那个 App 我妈不会用，验证码还要人脸识别。","planted":null}
+{"turn":24,"role":"assistant","content":"人脸识别得本人对着手机，你在旁边念步骤就行。","planted":null}
+{"turn":25,"role":"user","content":"住院那六天是我和小姨轮着陪，晚上睡折叠床。","planted":null}
+{"turn":26,"role":"assistant","content":"陪床最耗人，白天请个护工分担几个小时更划算。","planted":null}
+{"turn":27,"role":"user","content":"出院时医生开了三种药，两种能报，一种自费。","planted":null}
+{"turn":28,"role":"assistant","content":"自费那种看有没有替代的医保内品种，问药师。","planted":null}
+{"turn":29,"role":"user","content":"自费的那个是进口的，一个月要两百多。","planted":null}
+{"turn":30,"role":"assistant","content":"长期吃的话，看看国产同类在不在目录里。","planted":null}
+{"turn":31,"role":"user","content":"医生说国产的效果差不多，换成国产的了。","planted":null}
+{"turn":32,"role":"assistant","content":"换药后一个月复查一次指标，稳了再拉长。","planted":null}
+{"turn":33,"role":"user","content":"报销的单据我都拍照存了，按日期建了文件夹。","planted":null}
+{"turn":34,"role":"assistant","content":"拍照存一份是好事，原件单独放袋子里别混。","planted":null}
+{"turn":35,"role":"user","content":"社区那边说可以代办，材料交到居委会就行。","planted":null}
+{"turn":36,"role":"assistant","content":"代办能省跑腿，先确认他们多久往上报一次。","planted":null}
+{"turn":37,"role":"user","content":"这次报销算下来自己掏了一千多，比预想的少。","planted":null}
+{"turn":38,"role":"assistant","content":"比例提上去以后自付就下来了，明年记得按时参保。","planted":null}
+{"turn":39,"role":"user","content":"我妈说不想再住院，花钱又折腾。","planted":null}
+{"turn":40,"role":"assistant","content":"能门诊解决就别住，慢病卡就是为这个办的。","planted":null}
+{"turn":41,"role":"user","content":"她一个人住，吃药老忘，我每天打电话提醒。","planted":null}
+{"turn":42,"role":"assistant","content":"买个分格药盒，按天装好，比电话提醒管用。","planted":null}
+{"turn":43,"role":"user","content":"这批复查完，我打算把她的药单整理成一张表。","planted":null}
+{"turn":44,"role":"assistant","content":"一张表贴冰箱上，谁来看都知道吃什么、吃几次。","planted":null}
+{"turn":45,"role":"user","content":"好，等我妈这批复查完再一起算。","planted":null}

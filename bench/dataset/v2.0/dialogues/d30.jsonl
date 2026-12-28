@@ -1,0 +1,60 @@
+{"turn":1,"role":"user","content":"店要开了，做咖啡加烘焙，铺面 25 平。","planted":null}
+{"turn":2,"role":"assistant","content":"这个面积做咖啡加烘焙，动线要挤得很紧，先把设备尺寸量好。","planted":null}
+{"turn":3,"role":"user","content":"启动资金 40 万，自有 25 万，剩下的跟亲戚借。","planted":null}
+{"turn":4,"role":"assistant","content":"借款要写清利息和还款期，别含糊。","planted":null}
+{"turn":5,"role":"user","content":"设备预算 12 万，咖啡机和烤箱占大头。","planted":null}
+{"turn":6,"role":"assistant","content":"设备占三成，剩下的留给装修和流动资金。","planted":null}
+{"turn":7,"role":"user","content":"原定 6 月 1 日开业，装修拖了，改到 7 月 15 日。","planted":null}
+{"turn":8,"role":"assistant","content":"晚一个半月能把证照办齐，别赶。","planted":null}
+{"turn":9,"role":"user","content":"本来只做外带，房东说面积够，就加了 8 个座位。","planted":null}
+{"turn":10,"role":"assistant","content":"堂食要加桌椅和洗手池，成本要重算。","planted":null}
+{"turn":11,"role":"user","content":"装修队是熟人介绍的，报价比别家低两万。","planted":null}
+{"turn":12,"role":"assistant","content":"熟人报价低，验收要更严，别不好意思说。","planted":null}
+{"turn":13,"role":"user","content":"烘焙间要单独隔出来，明厨亮灶那种。","planted":null}
+{"turn":14,"role":"assistant","content":"隔间要看排烟和上下水，先跟物业确认。","planted":null}
+{"turn":15,"role":"user","content":"办证跑了三趟，食品经营许可证最慢。","planted":null}
+{"turn":16,"role":"assistant","content":"许可证下来前别进货，证没到开店就是违规。","planted":null}
+{"turn":17,"role":"user","content":"首月流水目标定的是 6 万，按每天两千算。","planted":null}
+{"turn":18,"role":"assistant","content":"两千一天对这个面积是偏高的，先按一千五试。","planted":null}
+{"turn":19,"role":"user","content":"请了两个店员，一个做咖啡一个做烘焙。","planted":null}
+{"turn":20,"role":"assistant","content":"排班要错开，早晚高峰都得有人。","planted":null}
+{"turn":21,"role":"user","content":"咖啡豆找了个本地烘焙商，一周送两次。","planted":null}
+{"turn":22,"role":"assistant","content":"按这个频次送保鲜够，先小批量试口味。","planted":null}
+{"turn":23,"role":"user","content":"开业前做了三天试营业，只请朋友来。","planted":null}
+{"turn":24,"role":"assistant","content":"试营业重点记出餐时间，别只看反馈好不好。","planted":null}
+{"turn":25,"role":"user","content":"试营业第一天出餐慢，客人等了二十分钟。","planted":null}
+{"turn":26,"role":"assistant","content":"慢在哪个环节就单独练那一段，别整体加人。","planted":null}
+{"turn":27,"role":"user","content":"后来把烘焙提前到前一天晚上做，早上只烤。","planted":null}
+{"turn":28,"role":"assistant","content":"预制冷藏再回烤，口感会差一点，先试一周。","planted":null}
+{"turn":29,"role":"user","content":"店门口的招牌还没做，等审批。","planted":null}
+{"turn":30,"role":"assistant","content":"审批期间先用临时喷绘，别空着门面。","planted":null}
+{"turn":31,"role":"user","content":"亲戚那边借的钱说好年底还一半。","planted":null}
+{"turn":32,"role":"assistant","content":"年底是现金流最紧的时候，提前两个月备。","planted":null}
+{"turn":33,"role":"user","content":"附近的写字楼中午人多，早上反而冷清。","planted":null}
+{"turn":34,"role":"assistant","content":"早上做套餐引流，中午保出餐速度。","planted":null}
+{"turn":35,"role":"user","content":"有个顾客说咖啡太苦，我调了豆子。","planted":null}
+{"turn":36,"role":"assistant","content":"调豆子先小批量，别一次换掉全部库存。","planted":null}
+{"turn":37,"role":"user","content":"房东说物业费另算，一个月一千八。","planted":null}
+{"turn":38,"role":"assistant","content":"这笔物业费要算进固定成本，摊到每天六十。","planted":null}
+{"turn":39,"role":"user","content":"两个店员的工资加起来一个月一万。","planted":null}
+{"turn":40,"role":"assistant","content":"人工是最大头，排班按客流走，别平均分。","planted":null}
+{"turn":41,"role":"user","content":"烤箱是二手的，省了三万，但温控不太准。","planted":null}
+{"turn":42,"role":"assistant","content":"温控不准就配个炉温计，出品才稳定。","planted":null}
+{"turn":43,"role":"user","content":"开业那天做了买一送一，排了长队。","planted":null}
+{"turn":44,"role":"assistant","content":"开业活动拉人气可以，别连着做一周。","planted":null}
+{"turn":45,"role":"user","content":"第三天开始客流掉了一半，心里有点慌。","planted":null}
+{"turn":46,"role":"assistant","content":"开业流量本来会回落，看第二周能不能稳在一天一千五。","planted":null}
+{"turn":47,"role":"user","content":"外卖平台抽成两成，我算了下不太划算。","planted":null}
+{"turn":48,"role":"assistant","content":"外卖做引流品，别把主推品挂上去。","planted":null}
+{"turn":49,"role":"user","content":"孩子放学来店里写作业，坐在角落那张桌。","planted":null}
+{"turn":50,"role":"assistant","content":"给他留固定的位置，别让客人占了。","planted":null}
+{"turn":51,"role":"user","content":"老婆管账，每天晚上对一次流水。","planted":null}
+{"turn":52,"role":"assistant","content":"每天对账能早发现问题，周末再做一次汇总。","planted":null}
+{"turn":53,"role":"user","content":"隔壁也是咖啡店，价格比我们低三块。","planted":null}
+{"turn":54,"role":"assistant","content":"低价打不过就做差异，把烘焙做成招牌。","planted":null}
+{"turn":55,"role":"user","content":"第一个月流水四万八，没到目标。","planted":null}
+{"turn":56,"role":"assistant","content":"差得不多，第二个月把早上套餐加上去。","planted":null}
+{"turn":57,"role":"user","content":"证照都挂墙上了，卫生检查来过一次。","planted":null}
+{"turn":58,"role":"assistant","content":"检查记录留着，下次复查能省事。","planted":null}
+{"turn":59,"role":"user","content":"等流水稳了，再考虑加一台磨豆机。","planted":null}
+{"turn":60,"role":"assistant","content":"先看磨豆机是不是瓶颈，别为添设备而添。","planted":null}
