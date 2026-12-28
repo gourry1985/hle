@@ -118,30 +118,59 @@ if (existsSync(cfgPath)) {
   }
 }
 
-const themeOf = (did: string): string => {
-  const p = join(datasetDir, 'dialogues', `${did}.meta.json`);
-  if (!existsSync(p)) return did;
-  try {
-    return (JSON.parse(readFileSync(p, 'utf8')) as { theme?: string }).theme ?? did;
-  } catch {
-    return did;
+/**
+ * 每个批次可以自带数据集：批次目录下的 dataset.txt 写数据集路径，没写就退回全局 --dataset。
+ * 为什么必须按批次取：v1.0 与 v2.0 的 qid 完全同名（d01-q1…），只按一个全局 dataset 取题干，
+ * 会把 A 数据集的 gold 贴到 B 数据集的批次上，明细里就出现「问人数、答案写昆山」这种串题。
+ */
+const datasetOf = (batchDir: string): string => {
+  const p = join(batchDir, 'dataset.txt');
+  if (existsSync(p)) {
+    const t = readFileSync(p, 'utf8').trim();
+    if (t) return resolve(t);
   }
+  return datasetDir;
+};
+
+const themeCache = new Map<string, string>();
+const themeOf = (ds: string, did: string): string => {
+  const key = `${ds}\u0000${did}`;
+  const hit = themeCache.get(key);
+  if (hit) return hit;
+  let v = did;
+  const p = join(ds, 'dialogues', `${did}.meta.json`);
+  if (existsSync(p)) {
+    try {
+      v = (JSON.parse(readFileSync(p, 'utf8')) as { theme?: string }).theme ?? did;
+    } catch {
+      v = did;
+    }
+  }
+  themeCache.set(key, v);
+  return v;
+};
+
+// 题干里的 gold 只用来在明细里说明「应该说哪几样」，不参与任何打分
+const goldCache = new Map<string, Map<string, string>>();
+const goldMapOf = (ds: string): Map<string, string> => {
+  const hit = goldCache.get(ds);
+  if (hit) return hit;
+  const m = new Map<string, string>();
+  const qd = join(ds, 'questions');
+  if (existsSync(qd)) {
+    for (const f of readdirSync(qd)) {
+      if (!f.endsWith('.questions.jsonl')) continue;
+      for (const q of readJsonl<{ qid: string; gold?: string }>(join(qd, f))) {
+        if (q.gold) m.set(q.qid, q.gold);
+      }
+    }
+  }
+  goldCache.set(ds, m);
+  return m;
 };
 
 const relDir = (abs: string, root: string): string =>
   abs.replace(root, '').replace(/\\/g, '/').replace(/^\//, '');
-
-// 题干里的 gold 只用来在明细里说明「应该说哪几样」，不参与任何打分
-const goldMap = new Map<string, string>();
-const questionDir = join(datasetDir, 'questions');
-if (existsSync(questionDir)) {
-  for (const f of readdirSync(questionDir)) {
-    if (!f.endsWith('.questions.jsonl')) continue;
-    for (const q of readJsonl<{ qid: string; gold?: string }>(join(questionDir, f))) {
-      if (q.gold) goldMap.set(q.qid, q.gold);
-    }
-  }
-}
 
 /**
  * 明细里「答案」那一栏：说清这题该答出什么、回答缺了哪几样。
@@ -166,6 +195,8 @@ const answerNoteOf = (qtype: string, goldRaw: string, answer: string, label: str
   if (qtype === 'fuzzy') {
     // 说到记忆里那一项即算达标（含数字命中的写法差异），此时不再列「没说到」
     if (label === 'correct' || miss.length === 0) return '记得的是：' + g;
+    // 记忆里有这条、系统却回了「没有相关信息」，不是缺项，是没检索到
+    if (label === 'refuse') return '记得的是：' + g + '　回答直接拒答了';
     return '记得的是：' + g + '　回答里没说到：' + miss.join('、');
   }
   if (miss.length === 0) {
@@ -201,6 +232,9 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
   }
   if (rows.length === 0) continue;
 
+  const ds = datasetOf(join(resultsRoot, dir.name));
+  const gm = goldMapOf(ds);
+
   // 人工分：批次目录下的 human-deltas.json（页面上写的那个地址）优先，其次是 judged 里已合并的值。
   // 之前只读 judged，用户把导出的 JSON 放进目录后重生成页面也不生效，等于白填。
   const humanMap = new Map<string, { d: number; reason: string }>();
@@ -226,7 +260,7 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
   for (const r of rows) {
     let s = sessions.find((x) => x.did === r.did);
     if (!s) {
-      s = { did: r.did, theme: themeOf(r.did), items: [] };
+      s = { did: r.did, theme: themeOf(ds, r.did), items: [] };
       sessions.push(s);
     }
     s.items.push({
@@ -234,8 +268,8 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
       qtype: r.qtype ?? '',
       label: r.label ?? '',
       rule: r.judge_rule ?? '',
-      gold: goldMap.get(r.qid) ?? '',
-      note: answerNoteOf(r.qtype ?? '', goldMap.get(r.qid) ?? '', r.answer ?? '', r.label ?? ''),
+      gold: gm.get(r.qid) ?? '',
+      note: answerNoteOf(r.qtype ?? '', gm.get(r.qid) ?? '', r.answer ?? '', r.label ?? ''),
       question: r.question,
       answer: r.answer,
       score: r.taste_raw,

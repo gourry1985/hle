@@ -51,11 +51,13 @@ export const softNorm = (s: string): string => norm(s).replace(/[的了是]/g, '
 
 /** 金标拆成若干关键事实片段，全部出现才算命中。 */
 export const goldTokens = (gold: string): string[] =>
-
   stripParen(gold)
     // v1.2：顿号缺失、用「和」串联并列项的金标（「牛奶和洋葱」）也要拆开，否则一条都判不到
     .split(/[，,、；;。\/]|和/)
     .map((t) => norm(t))
+    // v1.7：fuzzy 的金标常写成「只说尿酸偏高」「只定了体重目标 70 公斤」——「只说 / 只定」
+    // 是叙述动作的词，不要求回答里出现。去掉后剩下的才是要答的值，否则回答写对了也判不到。
+    .map((t) => t.replace(/(还|也)?(只|仅)(说|提|聊|定)(了|过)?/g, ''))
     .filter((t) => t.length > 0);
 
 /**

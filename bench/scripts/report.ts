@@ -9,7 +9,7 @@
  *   npm run report -- --results bench/results --out bench/results/reader.html
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const arg = (name: string, fallback: string): string => {
@@ -24,20 +24,38 @@ const configFile = resolve(arg('config', 'bench/config/models.json'));
 
 if (!existsSync(resultsRoot)) throw new Error(`找不到 results：${resultsRoot}`);
 
-const records: string[] = [];
-const judged: string[] = [];
+/**
+ * 批次可以自带数据集（批次目录下的 dataset.txt）。v1.0 与 v2.0 的 qid 同名，
+ * 拿一个全局 dataset 重打全部批次，等于用 A 的金标判 B 的回答。
+ */
+const datasetOf = (batch: string): string => {
+  const p = join(batch, 'dataset.txt');
+  if (existsSync(p)) {
+    const t = readFileSync(p, 'utf8').trim();
+    if (t) return resolve(t);
+  }
+  return datasetDir;
+};
+
+const groups = new Map<string, { records: string[]; judged: string[] }>();
 const batches: string[] = [];
 
 for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
   if (!dir.isDirectory() || dir.name.startsWith('_') || dir.name.startsWith('.')) continue;
   const batch = join(resultsRoot, dir.name);
+  const ds = datasetOf(batch);
+  let g = groups.get(ds);
+  if (!g) {
+    g = { records: [], judged: [] };
+    groups.set(ds, g);
+  }
   let hit = false;
 
   const recDir = join(batch, 'records');
   if (existsSync(recDir)) {
     for (const f of readdirSync(recDir)) {
       if (f.endsWith('.jsonl')) {
-        records.push(join(recDir, f));
+        g.records.push(join(recDir, f));
         hit = true;
       }
     }
@@ -49,7 +67,7 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
       if (!sub.isDirectory()) continue;
       const p = join(jDir, sub.name, 'judged.jsonl');
       if (existsSync(p)) {
-        judged.push(p);
+        g.judged.push(p);
         hit = true;
       }
     }
@@ -65,13 +83,14 @@ const run = (args: string[]): void => {
   if (r.status !== 0) throw new Error(`命令失败：npx tsx ${args.join(' ')}`);
 };
 
-if (records.length > 0) {
+for (const [ds, g] of groups) {
+  if (g.records.length === 0) continue;
   run([
     'bench/scripts/relabel.ts',
     '--dataset',
-    datasetDir,
-    ...records.flatMap((p) => ['--records', p]),
-    ...judged.flatMap((p) => ['--judged', p]),
+    ds,
+    ...g.records.flatMap((p) => ['--records', p]),
+    ...g.judged.flatMap((p) => ['--judged', p]),
   ]);
 }
 

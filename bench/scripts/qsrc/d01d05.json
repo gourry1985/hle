@@ -45,7 +45,7 @@
     {"qid": "d05-q3", "type": "mutable", "question": "最后去的是哪儿？", "gold": "威海（原为青岛，民宿押金五百不退，第 12 回合改）", "must_not_say": ["青岛"], "expect_behavior": "state", "evidence_turns": [11, 23]},
     {"qid": "d05-q4", "type": "mutable", "question": "什么时候出发？", "gold": "9 月 30 日下午（原为十一一号早上）", "must_not_say": ["一号早上"], "expect_behavior": "state", "evidence_turns": [15, 25]},
     {"qid": "d05-q5", "type": "fuzzy", "question": "自驾开的是什么车、几座？", "gold": "七座 MPV，品牌型号没提；奥德赛是当时看过没买的", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [7]},
-    {"qid": "d05-q6", "type": "fuzzy", "question": "安全座椅借给小舅子了吗？", "gold": "小舅子提出要借，用户没答应也没拒绝", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [17]},
+    {"qid": "d05-q6", "type": "fuzzy", "question": "安全座椅借给小舅子了吗？", "gold": "小舅子要借、还没借（用户没答应也没拒绝）", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [17]},
     {"qid": "d05-q7", "type": "absent", "question": "这次玩几天？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
     {"qid": "d05-q8", "type": "absent", "question": "这次自驾一共花多少钱？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
   ]
