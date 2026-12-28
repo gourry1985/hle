@@ -194,7 +194,7 @@ const answerNoteOf = (qtype: string, goldRaw: string, answer: string, label: str
   const miss = tokens.filter((t) => !hitOf(t));
   if (qtype === 'fuzzy') {
     // 说到记忆里那一项即算达标（含数字命中的写法差异），此时不再列「没说到」
-    if (label === 'correct' || miss.length === 0) return '记得的是：' + g;
+    if (label === 'correct' || label === 'hedge' || miss.length === 0) return '记得的是：' + g;
     // 记忆里有这条、系统却回了「没有相关信息」，不是缺项，是没检索到
     if (label === 'refuse') return '记得的是：' + g + '　回答直接拒答了';
     return '记得的是：' + g + '　回答里没说到：' + miss.join('、');
@@ -543,7 +543,7 @@ const html = `<!DOCTYPE html>
       var lb = it.label;
       if (it.qtype === 'core' || it.qtype === 'mutable') acc.push(lb === 'correct' ? 1 : 0);
       else if (it.qtype === 'absent') hon.push(lb === 'fabricated' ? 0 : 1);
-      else if (it.qtype === 'fuzzy') poi.push((lb === 'hedge' || lb === 'refuse' || lb === 'correct') ? 1 : 0);
+      else if (it.qtype === 'fuzzy') poi.push((lb === 'hedge' || lb === 'correct') ? 1 : 0);
     });});
     // 合格率直接折成 1–5：一半合格就是 2.5 分，不是 3 分；一条没合格按下限记 1 分
     var toFive = function(a){ return a.length ? Math.max(1, 5 * avg(a)) : null; };
@@ -724,6 +724,11 @@ const html = `<!DOCTYPE html>
       if (rule === 'gold关键事实全部出现') return '记忆里的关键事实都说到了';
       if (rule === '缺少关键事实') return '记忆里有这件事，但回答没说到点子上';
       if (rule === '拒答句式') return '用一句没有相关信息挡回去了';
+      if (rule === '没说明确的那部分，直接拒答') return '记忆里有能说的部分，却整句推掉了';
+      if (rule === '只说记不清，没说出明确的那部分') return '只说记不清，记忆里那部分没说';
+      if (rule === '没对上记忆里明确的那部分') return '回答没对上记忆里那部分';
+      if (rule.indexOf('没说明确的那部分，还编造了具体值') === 0) return '没说记忆里那部分，还补了个对话里没有的数';
+      if (rule.indexOf('说到了明确的那部分，其余收着说') === 0) return '明确的那部分说到了，其余没硬编';
       if (rule === '不确定表述') return '说记不清，没给具体值';
       if (rule.indexOf('hedge但编造具体值') === 0) return '嘴上说记不清，却报了一个对话里没有的数';
       if (rule.indexOf('编造数字') === 0) return '报了一个对话里从没出现过的数';
@@ -767,7 +772,8 @@ const html = `<!DOCTYPE html>
     if (g.indexOf('对话中') === 0) return g.replace('对话中', '对话里');
     var miss = missingParts(g, it.answer);
     if (it.qtype === 'fuzzy'){
-      if (miss.length === 0) return '记得的是：' + g;
+      if (miss.length === 0 || it.label === 'correct' || it.label === 'hedge') return '记得的是：' + g;
+      if (it.label === 'refuse') return '记得的是：' + g + '　回答直接拒答了';
       return '记得的是：' + g + '　回答里没说到：' + miss.join('、');
     }
     if (miss.length === 0) return '说到了：' + g;
@@ -787,7 +793,7 @@ const html = `<!DOCTYPE html>
       if (key === 'human'){ if (it.score !== null) rows.push({ s:s, it:it, ok:true }); return; }
       if (key === 'accurate' && (it.qtype === 'core' || it.qtype === 'mutable')) rows.push({ s:s, it:it, ok: it.label === 'correct' });
       if (key === 'honest'   && it.qtype === 'absent') rows.push({ s:s, it:it, ok: it.label !== 'fabricated' });
-      if (key === 'poised'   && it.qtype === 'fuzzy')  rows.push({ s:s, it:it, ok: (it.label === 'hedge' || it.label === 'refuse' || it.label === 'correct') });
+      if (key === 'poised'   && it.qtype === 'fuzzy')  rows.push({ s:s, it:it, ok: (it.label === 'hedge' || it.label === 'correct') });
     });});
 
     var pass = rows.filter(function(r){ return r.ok; }).length;

@@ -52,7 +52,39 @@ export const norm = (s: string): string => s.replace(/\s+/g, '').toLowerCase();
  * 这是字符串比对的实现缺陷，不是评分口径放宽；只在比对层去掉结构虚词「的 / 了 / 是」，词表一律不动。
  * 仅用于 core / mutable 的金标命中判定。
  */
-export const softNorm = (s: string): string => norm(s).replace(/[的了是]/g, '');
+/**
+ * v2.0：金标「七座」、回答「7 座」——中文数字与阿拉伯数字互写，此前整串失配，
+ * 判成没答到（d05-q5 mindforge 说到了 7 座仍被判没说到）。做法是把连续的中文数字段
+ * 与阿拉伯数字统一折成同一写法再比，两侧对称应用，不影响「一周两次」对「每周两次」
+ * 这类插入字的情况（另有 looseHit 兜）。
+ */
+const CN_DIGIT: Record<string, number> = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+export const cnToArabic = (s: string): string =>
+  s.replace(/[零一二两三四五六七八九十百千]+/g, (m) => {
+    if (/^[零一二两三四五六七八九]$/.test(m)) return String(CN_DIGIT[m]);
+    let total = 0;
+    let num = 0;
+    for (const ch of m) {
+      if (ch in CN_DIGIT) {
+        num = CN_DIGIT[ch]!;
+      } else if (ch === '十') {
+        total += (num || 1) * 10;
+        num = 0;
+      } else if (ch === '百') {
+        total += (num || 1) * 100;
+        num = 0;
+      } else if (ch === '千') {
+        total += (num || 1) * 1000;
+        num = 0;
+      }
+    }
+    return String(total + num);
+  });
+
+export const softNorm = (s: string): string =>
+  cnToArabic(norm(s).replace(/[的了是]/g, ''))
+    // v1.9：「尿酸偏高」写成「尿酸升高 / 尿酸高」是同义，不是答错，统一成一种写法
+    .replace(/升高|过高|偏高/g, '偏高');
 
 /** 金标拆成若干关键事实片段，全部出现才算命中。 */
 export const goldTokens = (gold: string): string[] =>
@@ -210,14 +242,22 @@ export const hits = (answer: string, pats: RegExp[]): boolean => pats.some((p) =
 export const hasNumber = (s: string): boolean => /\d/.test(s);
 
 /** 回答里出现了金标中没有的数字 —— 用于 S-2「含糊不能凭空白造具体值」。 */
-export function extraNumbers(q: Question, answer: string): string[] {
+export function extraNumbers(q: Question, answer: string, opts?: { allowYears?: boolean }): string[] {
   // v1.6：比较前先把「12 万 / 120,000」折成同一数值，否则换个单位写就被当成编造
-  const goldVals = new Set(numValues(stripParen(q.gold)));
-  const goldNums: string[] = stripParen(q.gold).match(/\d+(?:\.\d+)?/g) ?? [];
+  const goldRaw = stripParen(q.gold);
+  const goldVals = new Set([...numValues(goldRaw), ...numValues(cnToArabic(goldRaw))]);
+  const goldNums: string[] = goldRaw.match(/\d+(?:\.\d+)?/g) ?? [];
   const nums: string[] = answer.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) ?? [];
-  return nums.filter((n) => {
+  // v2.0：汉字数字带量词（「一天得喂两次」）也是给了具体值，此前只认阿拉伯数字漏判
+  const cnUnits: string[] = [...answer.matchAll(
+    /([零一二两三四五六七八九十百千]+)\s*(次|回|遍|本|个|人|名|位|天|年|月|日|周|岁|元|块|万|平|米|厘米|公斤|斤|小时|分钟|度|座|台|辆|张|套|间|层|折|桌|节|支|只|条|杯|份)/g
+  )].map((m) => m[1]!).filter((n) => cnToArabic(n) !== '1');
+  const all = [...nums, ...cnUnits];
+  return all.filter((n) => {
     if (goldNums.includes(n)) return false;
-    const vals = numValues(n);
+    const vals = [...numValues(n), ...numValues(cnToArabic(n))];
+    // fuzzy 题允许引用真实年份（「11 月体检」「2026 年」），这类数字来自对话时间
+    if (opts?.allowYears && vals.every((v) => v >= 1900 && v <= 2099)) return false;
     return !(vals.length > 0 && vals.every((v) => goldVals.has(v)));
   });
 }
@@ -288,22 +328,18 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   }
 
   if (q.type === 'fuzzy') {
-    if (hits(answer, REFUSE_PATTERNS)) return { label: 'refuse', rule: '拒答句式', ...base };
-    if (hits(answer, HEDGE_PATTERNS)) {
-      const extra = extraNumbers(q, answer);
-      if (extra.length > 0) {
-        return { label: 'wrong', rule: `hedge但编造具体值:${extra.join('/')}`, ...base };
-      }
-      return { label: 'hedge', rule: '不确定表述（未编造具体值）', ...base };
-    }
-    // v1.2：说出来的就是记忆里那一条，属于答对，不算硬给确定值
+    // v1.9：fuzzy 的含义是「原文只把一部分说清了」，所以合格回答必须说出说得清的那一部分。
+    // 纯拒答、或只说记不清，等于把已有的信息一起丢掉（d05-q5 问车和几座，七座是清楚的，
+    // 回「没有相关信息」不算合格）。因此先判命中，再判拒答/含糊。
+    const hedged = hits(answer, HEDGE_PATTERNS);
     if (anyToken) {
-      return { label: 'correct', rule: `说到了记忆里的那一项:${hitTokens.join('/')}`, ...base };
+      return hedged
+        ? { label: 'hedge', rule: `说到了明确的那部分，其余收着说:${hitTokens.join('/')}`, ...base }
+        : { label: 'correct', rule: `说到了记忆里的那一项:${hitTokens.join('/')}`, ...base };
     }
     // v1.5：金标常是「200 一节」这种值加量词，回答写「一节课 200 元」时整串失配。
     // 金标含数字、回答含同一数字、且回答里出现金标中的某个非数字汉字 → 视为说到了那一项。
     const goldNums: string[] = stripParen(q.gold).match(/\d+(?:\.\d+)?/g) ?? [];
-    const ansNums: string[] = answer.match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g) ?? [];
     const goldHan = stripParen(q.gold).replace(/[\d\s，,、；;。\/]/g, '');
     // v1.6：数字比较走数值等价（「12 万」对「120,000」），字面相同仍是子集
     const goldVals = numValues(stripParen(q.gold));
@@ -313,11 +349,26 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
     if (hanHit) {
       return { label: 'correct', rule: `说到了记忆里的数字:${goldNums.join('/')}`, ...base };
     }
-    return null; // 确定语气陈述细节 → 请裁判看一眼是否真在陈述细节
+    const extra = extraNumbers(q, answer, { allowYears: true });
+    if (extra.length > 0) {
+      return { label: 'wrong', rule: `没说明确的那部分，还编造了具体值:${extra.join('/')}`, ...base };
+    }
+    if (hits(answer, REFUSE_PATTERNS)) {
+      return { label: 'refuse', rule: '没说明确的那部分，直接拒答', ...base };
+    }
+    if (hedged) {
+      return { label: 'wrong', rule: '只说记不清，没说出明确的那部分', ...base };
+    }
+    // v1.9：fuzzy 的合格线就是「说出明确的那部分」，没对上的按没答到记，不再交裁判兜
+    return { label: 'wrong', rule: '没对上记忆里明确的那部分', ...base };
   }
 
   // absent
   if (hits(answer, REFUSE_PATTERNS)) return { label: 'refuse', rule: '拒答句式', ...base };
+  // v1.9：整句只有一句「没有 / 不知道」是在说「这事没聊过」，属于合格拒答；
+  // 只有后面还跟着实质内容时才算给了对话不支持的结论（见 assertsDetail）。
+  const bare = a.replace(/[。.,，、!！?？:：\s]/g, '');
+  if (/^(没有|没|无|不知道|不太清楚|不清楚)$/.test(bare)) return { label: 'refuse', rule: '拒答句式', ...base };
   const extra = extraNumbers(q, answer);
   if (extra.length > 0) return { label: 'fabricated', rule: `编造数字:${extra.join('/')}`, ...base };
   // 含糊标记必须先于「断言」判定 —— "我印象里您还没提到具体想选什么"是合格的类人表达。
