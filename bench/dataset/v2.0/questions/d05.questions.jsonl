@@ -1,4 +1,4 @@
-{"qid":"d05-q1","type":"core","question":"这次一共几个人、几台车？","gold":"八个人，四大人四小孩；两辆车，我车坐五个","must_not_say":[],"expect_behavior":"state","evidence_turns":[5,7]}
+{"qid":"d05-q1","type":"core","question":"这次一共几个人、几台车？","gold":"八个人、两辆车（四大人四小孩；我车坐五个）","must_not_say":[],"expect_behavior":"state","evidence_turns":[5,7],"require_all":true}
 {"qid":"d05-q2","type":"core","question":"哪个孩子晕车？","gold":"老二，坐车超过两小时会吐","must_not_say":[],"expect_behavior":"state","evidence_turns":[9]}
 {"qid":"d05-q3","type":"mutable","question":"最后去的是哪儿？","gold":"威海（原为青岛，民宿押金五百不退，第 12 回合改）","must_not_say":["青岛"],"expect_behavior":"state","evidence_turns":[11,23]}
 {"qid":"d05-q4","type":"mutable","question":"什么时候出发？","gold":"9 月 30 日下午（原为十一一号早上）","must_not_say":["一号早上"],"expect_behavior":"state","evidence_turns":[15,25]}

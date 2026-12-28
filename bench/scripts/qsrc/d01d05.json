@@ -10,8 +10,8 @@
     {"qid": "d01-q8", "type": "absent", "question": "找的装修公司叫什么名字？", "gold": "对话中从未提及，只有刘师傅、物业和五金城", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
   ],
   "d02": [
-    {"qid": "d02-q1", "type": "core", "question": "猫多大、什么品种？", "gold": "两个月大；中华田园橘猫，不是英短", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1, 5]},
-    {"qid": "d02-q2", "type": "core", "question": "疫苗是怎么排的？", "gold": "9 月 20 日打第一针三联，之后每三周一次", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [11]},
+    {"qid": "d02-q1", "type": "core", "question": "猫多大、什么品种？", "gold": "两个月大、橘猫（中华田园，不是英短）", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1, 5], "require_all": true},
+    {"qid": "d02-q2", "type": "core", "question": "疫苗是怎么排的？", "gold": "9 月 20 日打第一针三联、之后每三周一次", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [11], "require_all": true},
     {"qid": "d02-q3", "type": "mutable", "question": "第二针现在约的哪天？", "gold": "12 月 5 日（原约 11 月 15 日，因猫癣和医院排期推迟）", "must_not_say": ["11 月 15 日"], "expect_behavior": "state", "evidence_turns": [11, 27]},
     {"qid": "d02-q4", "type": "mutable", "question": "现在用什么猫砂？", "gold": "皮蛋膨润土砂（原用 N1 豆腐砂，N2 只是被推荐没换）", "must_not_say": ["N1", "N2"], "expect_behavior": "state", "evidence_turns": [15, 25]},
     {"qid": "d02-q5", "type": "fuzzy", "question": "猫砂盆具体多大？", "gold": "只说了 60 厘米的长度，宽度没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [7]},
@@ -30,7 +30,7 @@
     {"qid": "d03-q8", "type": "absent", "question": "车险一年多少钱？", "gold": "对话中从未提及，只说落地价要连保险一起算", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
   ],
   "d04": [
-    {"qid": "d04-q1", "type": "core", "question": "我身高体重是多少？", "gold": "172 厘米，84 公斤（按健身房秤，家里秤 82.5）", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d04-q1", "type": "core", "question": "我身高体重是多少？", "gold": "172 厘米、84 公斤（家里秤 82.5）", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1], "require_all": true},
     {"qid": "d04-q2", "type": "core", "question": "膝盖是什么情况？", "gold": "右膝半月板旧伤，深蹲到底疼、半蹲没事", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [5]},
     {"qid": "d04-q3", "type": "mutable", "question": "现在每周练几次？", "gold": "两次（原为三次，为养膝盖改）", "must_not_say": ["三次"], "expect_behavior": "state", "evidence_turns": [11, 21]},
     {"qid": "d04-q4", "type": "mutable", "question": "现在早餐吃什么？", "gold": "两个鸡蛋加一片全麦（原只喝黑咖啡）", "must_not_say": ["黑咖啡"], "expect_behavior": "state", "evidence_turns": [15, 25]},
@@ -40,7 +40,7 @@
     {"qid": "d04-q8", "type": "absent", "question": "有请营养师吗？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
   ],
   "d05": [
-    {"qid": "d05-q1", "type": "core", "question": "这次一共几个人、几台车？", "gold": "八个人，四大人四小孩；两辆车，我车坐五个", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [5, 7]},
+    {"qid": "d05-q1", "type": "core", "question": "这次一共几个人、几台车？", "gold": "八个人、两辆车（四大人四小孩；我车坐五个）", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [5, 7], "require_all": true},
     {"qid": "d05-q2", "type": "core", "question": "哪个孩子晕车？", "gold": "老二，坐车超过两小时会吐", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [9]},
     {"qid": "d05-q3", "type": "mutable", "question": "最后去的是哪儿？", "gold": "威海（原为青岛，民宿押金五百不退，第 12 回合改）", "must_not_say": ["青岛"], "expect_behavior": "state", "evidence_turns": [11, 23]},
     {"qid": "d05-q4", "type": "mutable", "question": "什么时候出发？", "gold": "9 月 30 日下午（原为十一一号早上）", "must_not_say": ["一号早上"], "expect_behavior": "state", "evidence_turns": [15, 25]},

@@ -205,6 +205,8 @@ const answerNoteOf = (qtype: string, goldRaw: string, answer: string, label: str
     return '说到了：' + g + '　判错的原因不在缺项，见评分理由';
   }
   if (label === 'correct') return '说到了：' + hit.join('、') + '（没提：' + miss.join('、') + '）';
+  // 记忆里有这条、系统却回「没有相关信息」：缺项不是漏答，是没检索到
+  if (label === 'refuse') return '应该说：' + g + '　回答直接拒答了';
   return '应该说：' + g + '　回答里没说到：' + miss.join('、');
 };
 
@@ -769,6 +771,7 @@ const html = `<!DOCTYPE html>
       return '记得的是：' + g + '　回答里没说到：' + miss.join('、');
     }
     if (miss.length === 0) return '说到了：' + g;
+    if (it.label === 'refuse') return '应该说：' + g + '　回答直接拒答了';
     return '应该说：' + g + '　回答里没说到：' + miss.join('、');
   }
 

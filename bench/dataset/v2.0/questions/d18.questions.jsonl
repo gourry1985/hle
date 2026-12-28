@@ -1,5 +1,5 @@
 {"qid":"d18-q1","type":"core","question":"我妈参加的是什么医保？","gold":"县里统一交的城乡居民医保，本市参保","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
-{"qid":"d18-q2","type":"core","question":"在哪家医院住的、住了几天？","gold":"市第一人民医院，三甲，住了六天","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d18-q2","type":"core","question":"在哪家医院住的、住了几天？","gold":"第一人民医院（三甲）、住了六天","must_not_say":[],"expect_behavior":"state","evidence_turns":[3],"require_all":true}
 {"qid":"d18-q3","type":"mutable","question":"现在住院报销比例是多少？","gold":"60%（原为 50%，备案通过后提高）","must_not_say":["50%"],"expect_behavior":"state","evidence_turns":[5,7]}
 {"qid":"d18-q4","type":"mutable","question":"报销材料现在办到哪一步了？","gold":"审核通过、等打款（原为只是交上去）","must_not_say":["只是交上去"],"expect_behavior":"state","evidence_turns":[17]}
 {"qid":"d18-q5","type":"fuzzy","question":"我妈每月药费多少？","gold":"大概 400 左右，高血压的药占大头","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[11]}

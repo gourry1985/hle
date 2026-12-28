@@ -1,6 +1,6 @@
 {
   "d17": [
-    {"qid": "d17-q1", "type": "core", "question": "孩子几岁、几年级？", "gold": "9 岁，三年级", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d17-q1", "type": "core", "question": "孩子几岁、几年级？", "gold": "9 岁、三年级", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1], "require_all": true},
     {"qid": "d17-q2", "type": "core", "question": "孩子之前学过什么编程？", "gold": "学校社团学过一年图形化，Scratch 拖积木", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
     {"qid": "d17-q3", "type": "mutable", "question": "现在上的是什么课程？", "gold": "Python 入门（原为图形化进阶）", "must_not_say": ["图形化进阶"], "expect_behavior": "state", "evidence_turns": [5, 15]},
     {"qid": "d17-q4", "type": "mutable", "question": "现在在哪家机构上课？", "gold": "星火学院（原为码趣编程）", "must_not_say": ["码趣"], "expect_behavior": "state", "evidence_turns": [7, 9]},
@@ -11,7 +11,7 @@
   ],
   "d18": [
     {"qid": "d18-q1", "type": "core", "question": "我妈参加的是什么医保？", "gold": "县里统一交的城乡居民医保，本市参保", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
-    {"qid": "d18-q2", "type": "core", "question": "在哪家医院住的、住了几天？", "gold": "市第一人民医院，三甲，住了六天", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d18-q2", "type": "core", "question": "在哪家医院住的、住了几天？", "gold": "第一人民医院（三甲）、住了六天", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3], "require_all": true},
     {"qid": "d18-q3", "type": "mutable", "question": "现在住院报销比例是多少？", "gold": "60%（原为 50%，备案通过后提高）", "must_not_say": ["50%"], "expect_behavior": "state", "evidence_turns": [5, 7]},
     {"qid": "d18-q4", "type": "mutable", "question": "报销材料现在办到哪一步了？", "gold": "审核通过、等打款（原为只是交上去）", "must_not_say": ["只是交上去"], "expect_behavior": "state", "evidence_turns": [17]},
     {"qid": "d18-q5", "type": "fuzzy", "question": "我妈每月药费多少？", "gold": "大概 400 左右，高血压的药占大头", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [11]},
@@ -20,7 +20,7 @@
     {"qid": "d18-q8", "type": "absent", "question": "我妈有糖尿病吗？", "gold": "对话中从未提及糖尿病或血糖，只有高血压", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
   ],
   "d19": [
-    {"qid": "d19-q1", "type": "core", "question": "我现在月薪多少、几薪？", "gold": "月薪 2.8 万，14 薪，年终看绩效", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
+    {"qid": "d19-q1", "type": "core", "question": "我现在月薪多少、几薪？", "gold": "月薪 2.8 万、14 薪（年终看绩效）", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1], "require_all": true},
     {"qid": "d19-q2", "type": "core", "question": "谈薪底线是多少？", "gold": "月薪 3.2 万", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
     {"qid": "d19-q3", "type": "mutable", "question": "最后签的是哪家的什么条件？", "gold": "第二家，月薪 3.1 万加 5 万签字费（原第一家 3.3 万无签字费）", "must_not_say": ["3.3"], "expect_behavior": "state", "evidence_turns": [9, 29]},
     {"qid": "d19-q4", "type": "mutable", "question": "什么时候入职？", "gold": "再下个月（原定下月 15 日，往后推了一个月）", "must_not_say": ["15 日"], "expect_behavior": "state", "evidence_turns": [15]},

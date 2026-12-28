@@ -1,5 +1,5 @@
-{"qid":"d26-q1","type":"core","question":"搬到哪个城市的哪个区？","gold":"成都，高新区","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
-{"qid":"d26-q2","type":"core","question":"成都的房子什么情况、月租多少？","gold":"两居室 89 平，月租 5500","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d26-q1","type":"core","question":"搬到哪个城市的哪个区？","gold":"成都、高新区","must_not_say":[],"expect_behavior":"state","evidence_turns":[1],"require_all":true}
+{"qid":"d26-q2","type":"core","question":"成都的房子什么情况、月租多少？","gold":"两居 89 平、月租 5500","must_not_say":[],"expect_behavior":"state","evidence_turns":[3],"require_all":true}
 {"qid":"d26-q3","type":"mutable","question":"什么时候搬家？","gold":"5 月 3 日（原定 5 月 10 日，房东提前交房）","must_not_say":["10 日"],"expect_behavior":"state","evidence_turns":[7]}
 {"qid":"d26-q4","type":"mutable","question":"东西是自己打包还是搬家公司全包？","gold":"搬家公司全包（原打算自己打包，东西多放弃了）","must_not_say":["自己打包"],"expect_behavior":"state","evidence_turns":[11,13]}
 {"qid":"d26-q5","type":"fuzzy","question":"搬家车和装车怎么安排？","gold":"4.2 米厢车、早上六点装车，搬家公司名字没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[13]}

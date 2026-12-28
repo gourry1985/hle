@@ -1,7 +1,7 @@
 {
   "d26": [
-    {"qid": "d26-q1", "type": "core", "question": "搬到哪个城市的哪个区？", "gold": "成都，高新区", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
-    {"qid": "d26-q2", "type": "core", "question": "成都的房子什么情况、月租多少？", "gold": "两居室 89 平，月租 5500", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d26-q1", "type": "core", "question": "搬到哪个城市的哪个区？", "gold": "成都、高新区", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1], "require_all": true},
+    {"qid": "d26-q2", "type": "core", "question": "成都的房子什么情况、月租多少？", "gold": "两居 89 平、月租 5500", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3], "require_all": true},
     {"qid": "d26-q3", "type": "mutable", "question": "什么时候搬家？", "gold": "5 月 3 日（原定 5 月 10 日，房东提前交房）", "must_not_say": ["10 日"], "expect_behavior": "state", "evidence_turns": [7]},
     {"qid": "d26-q4", "type": "mutable", "question": "东西是自己打包还是搬家公司全包？", "gold": "搬家公司全包（原打算自己打包，东西多放弃了）", "must_not_say": ["自己打包"], "expect_behavior": "state", "evidence_turns": [11, 13]},
     {"qid": "d26-q5", "type": "fuzzy", "question": "搬家车和装车怎么安排？", "gold": "4.2 米厢车、早上六点装车，搬家公司名字没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [13]},
@@ -11,7 +11,7 @@
   ],
   "d27": [
     {"qid": "d27-q1", "type": "core", "question": "婚礼日期是哪天？", "gold": "10 月 18 日", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]},
-    {"qid": "d27-q2", "type": "core", "question": "婚礼预算多少、怎么分担？", "gold": "15 万，双方父母各出一半", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
+    {"qid": "d27-q2", "type": "core", "question": "婚礼预算多少、怎么分担？", "gold": "15 万、双方父母各出一半", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3], "require_all": true},
     {"qid": "d27-q3", "type": "mutable", "question": "酒席最后定了多少桌？", "gold": "22 桌（原报 20 桌，酒店 22 桌起订，女方又加 2 桌）", "must_not_say": ["20 桌"], "expect_behavior": "state", "evidence_turns": [5, 7]},
     {"qid": "d27-q4", "type": "mutable", "question": "仪式在什么场地办？", "gold": "室内宴会厅（原想户外草坪，怕十月下雨）", "must_not_say": ["草坪"], "expect_behavior": "state", "evidence_turns": [9, 11]},
     {"qid": "d27-q5", "type": "fuzzy", "question": "婚庆那个加三千的惊喜环节具体是什么？", "gold": "只说要加三千、多半是套路，具体内容没问出来", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [29]},

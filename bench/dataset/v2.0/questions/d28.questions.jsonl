@@ -1,4 +1,4 @@
-{"qid":"d28-q1","type":"core","question":"我爸做的是什么手术、做了多久？","gold":"左膝膝关节置换，做了三个小时","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d28-q1","type":"core","question":"我爸做的是什么手术、做了多久？","gold":"左膝膝关节置换、做了三个小时","must_not_say":[],"expect_behavior":"state","evidence_turns":[1],"require_all":true}
 {"qid":"d28-q2","type":"core","question":"家里住的条件对术后有什么不便？","gold":"老楼三楼没有电梯，楼下到门口还有 18 级台阶","must_not_say":[],"expect_behavior":"state","evidence_turns":[5,7]}
 {"qid":"d28-q3","type":"mutable","question":"护工是怎么安排的？","gold":"住家全天护工，晚上也睡在家里（原打算只请半天）","must_not_say":["半天"],"expect_behavior":"state","evidence_turns":[9,11]}
 {"qid":"d28-q4","type":"mutable","question":"术后复查定在什么时候？","gold":"术后十天（原定两周，医生看伤口长得慢提前）","must_not_say":["两周"],"expect_behavior":"state","evidence_turns":[15]}

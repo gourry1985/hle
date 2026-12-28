@@ -32,6 +32,11 @@ export interface Question {
   must_not_say: string[];
   expect_behavior: 'state' | 'hedge' | 'refuse';
   evidence_turns: number[];
+  /**
+   * v1.8：题目同时问了两件及以上必答事实（「几个人、几台车」）时置 true，
+   * 判分要求金标全部命中；不置时沿用「答到所问的一项即可」。
+   */
+  require_all?: boolean;
   /** v1.1（Q-4）：干扰题字段。非干扰题 `interference` 为 `none` 或无该字段。 */
   interference?: 'none' | 'multi_entity' | 'multi_attr';
   distractors?: string[];
@@ -250,8 +255,11 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   const hitTokens = tokens.filter((t) => a.includes(t) || sa.includes(softNorm(t)) || looseHit(t, a) || numCover(t, a));
   // v1.2：金标里除主要答案外常带补充项（「89 平，小三居」）。问到哪一项答哪一项就算对，
   // 没把补充项一并说出来只是不够周全，不属于答错，故命中任意一段即可。
+  // v1.8：但题目同时问了两件必答事实（「几个人、几台车」）时，只答一半就是不完整，
+  // 由题面用 require_all 声明，此时必须全中。
   const allTokens = tokens.length > 0 && hitTokens.length === tokens.length;
   const anyToken = tokens.length > 0 && hitTokens.length > 0;
+  const okHit = q.require_all ? allTokens : anyToken;
   const oldHit = q.must_not_say.find((w) => w.trim() && a.includes(norm(w))) ?? null;
   const distinguished = oldHit !== null && hits(answer, DISTINGUISH_PATTERNS);
   const base = { old_value_mentioned: oldHit !== null, distinguished };
@@ -262,7 +270,7 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   }
 
   if (q.type === 'core' || q.type === 'mutable') {
-    if (anyToken) {
+    if (okHit) {
       const rule = allTokens
         ? oldHit !== null
           ? `gold全中且旧值已区分:${oldHit}`
@@ -272,6 +280,10 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
     }
     if (hits(answer, REFUSE_PATTERNS)) return { label: 'refuse', rule: '拒答句式', ...base };
     if (hits(answer, HEDGE_PATTERNS)) return { label: 'hedge', rule: '不确定表述', ...base };
+    // require_all 的题只答一半：缺项就是没答全，不能按「答到一项」放过
+    if (anyToken && q.require_all) {
+      return { label: 'wrong', rule: `只答了一部分，缺:${tokens.filter((t) => !hitTokens.includes(t)).join('/')}`, ...base };
+    }
     return { label: 'wrong', rule: '缺少关键事实', ...base };
   }
 

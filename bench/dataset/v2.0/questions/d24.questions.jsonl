@@ -1,4 +1,4 @@
-{"qid":"d24-q1","type":"core","question":"孩子几岁、什么时候上学前班？","gold":"6 岁，明年上学前班","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d24-q1","type":"core","question":"孩子几岁、什么时候上学前班？","gold":"6 岁、明年上学前班","must_not_say":[],"expect_behavior":"state","evidence_turns":[1],"require_all":true}
 {"qid":"d24-q2","type":"core","question":"家里有多少本绘本？","gold":"200 多本，两个纸箱都装不下","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
 {"qid":"d24-q3","type":"mutable","question":"现在每天的阅读计划是什么？","gold":"每周五本，周末一起复盘（原为每天一本）","must_not_say":["每天一本"],"expect_behavior":"state","evidence_turns":[5,7]}
 {"qid":"d24-q4","type":"mutable","question":"现在书单以什么类型为主？","gold":"故事类为主，科普留两本当调剂（原以科普为主）","must_not_say":["科普为主"],"expect_behavior":"state","evidence_turns":[9,11]}

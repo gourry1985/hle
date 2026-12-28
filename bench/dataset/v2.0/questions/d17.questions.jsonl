@@ -1,4 +1,4 @@
-{"qid":"d17-q1","type":"core","question":"孩子几岁、几年级？","gold":"9 岁，三年级","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d17-q1","type":"core","question":"孩子几岁、几年级？","gold":"9 岁、三年级","must_not_say":[],"expect_behavior":"state","evidence_turns":[1],"require_all":true}
 {"qid":"d17-q2","type":"core","question":"孩子之前学过什么编程？","gold":"学校社团学过一年图形化，Scratch 拖积木","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
 {"qid":"d17-q3","type":"mutable","question":"现在上的是什么课程？","gold":"Python 入门（原为图形化进阶）","must_not_say":["图形化进阶"],"expect_behavior":"state","evidence_turns":[5,15]}
 {"qid":"d17-q4","type":"mutable","question":"现在在哪家机构上课？","gold":"星火学院（原为码趣编程）","must_not_say":["码趣"],"expect_behavior":"state","evidence_turns":[7,9]}

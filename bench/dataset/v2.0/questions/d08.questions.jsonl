@@ -1,4 +1,4 @@
-{"qid":"d08-q1","type":"core","question":"我家狗是什么品种、多大？","gold":"柯基，一岁半","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d08-q1","type":"core","question":"我家狗是什么品种、多大？","gold":"柯基、一岁半","must_not_say":[],"expect_behavior":"state","evidence_turns":[1],"require_all":true}
 {"qid":"d08-q2","type":"core","question":"狗有咬人的问题吗？","gold":"护食时会龇牙，上个月咬过主人手背","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
 {"qid":"d08-q3","type":"mutable","question":"现在用什么训练方法？","gold":"忽略法（原为奖励法）","must_not_say":["奖励法"],"expect_behavior":"state","evidence_turns":[11,13]}
 {"qid":"d08-q4","type":"mutable","question":"训犬课什么时候上？","gold":"周日下午（原为周六上午）","must_not_say":["周六"],"expect_behavior":"state","evidence_turns":[7,9]}

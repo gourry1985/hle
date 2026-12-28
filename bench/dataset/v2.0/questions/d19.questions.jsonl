@@ -1,4 +1,4 @@
-{"qid":"d19-q1","type":"core","question":"我现在月薪多少、几薪？","gold":"月薪 2.8 万，14 薪，年终看绩效","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d19-q1","type":"core","question":"我现在月薪多少、几薪？","gold":"月薪 2.8 万、14 薪（年终看绩效）","must_not_say":[],"expect_behavior":"state","evidence_turns":[1],"require_all":true}
 {"qid":"d19-q2","type":"core","question":"谈薪底线是多少？","gold":"月薪 3.2 万","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
 {"qid":"d19-q3","type":"mutable","question":"最后签的是哪家的什么条件？","gold":"第二家，月薪 3.1 万加 5 万签字费（原第一家 3.3 万无签字费）","must_not_say":["3.3"],"expect_behavior":"state","evidence_turns":[9,29]}
 {"qid":"d19-q4","type":"mutable","question":"什么时候入职？","gold":"再下个月（原定下月 15 日，往后推了一个月）","must_not_say":["15 日"],"expect_behavior":"state","evidence_turns":[15]}

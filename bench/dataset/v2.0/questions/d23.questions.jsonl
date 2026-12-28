@@ -1,4 +1,4 @@
-{"qid":"d23-q1","type":"core","question":"要改造的是哪套房子、什么年代的？","gold":"建新路那套，90 年代老房","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d23-q1","type":"core","question":"要改造的是哪套房子、什么年代的？","gold":"建新路那套、90 年代老房","must_not_say":[],"expect_behavior":"state","evidence_turns":[1],"require_all":true}
 {"qid":"d23-q2","type":"core","question":"原来的电路是什么情况？","gold":"2.5 平方老线，空调和烤箱一起开就跳闸","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
 {"qid":"d23-q3","type":"mutable","question":"最后找的是哪个水电队？","gold":"恒通水电（原为老周水电，排期一直拖）","must_not_say":["老周"],"expect_behavior":"state","evidence_turns":[5,15]}
 {"qid":"d23-q4","type":"mutable","question":"什么时候开工？","gold":"本周六（原定下月 5 日）","must_not_say":["5 日"],"expect_behavior":"state","evidence_turns":[17]}

@@ -1,4 +1,4 @@
-{"qid":"d13-q1","type":"core","question":"我得的什么病、确诊多久了？","gold":"甲减，确诊三年","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d13-q1","type":"core","question":"我得的什么病、确诊多久了？","gold":"甲减、确诊三年","must_not_say":[],"expect_behavior":"state","evidence_turns":[1],"require_all":true}
 {"qid":"d13-q2","type":"core","question":"优甲乐现在每天吃多少？","gold":"75 微克（原为 50 微克，一个月前加量）","must_not_say":["50 微克"],"expect_behavior":"state","evidence_turns":[5,13]}
 {"qid":"d13-q3","type":"mutable","question":"下次复诊约在几月？","gold":"2 月（原约 3 月，医生让提前看一个完整周期）","must_not_say":["3 月"],"expect_behavior":"state","evidence_turns":[19]}
 {"qid":"d13-q4","type":"mutable","question":"TSH 现在是多少？","gold":"3.1（原为 4.8，参考上限 4.2）","must_not_say":["4.8"],"expect_behavior":"state","evidence_turns":[3,17]}

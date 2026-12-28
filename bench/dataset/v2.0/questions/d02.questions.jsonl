@@ -1,5 +1,5 @@
-{"qid":"d02-q1","type":"core","question":"猫多大、什么品种？","gold":"两个月大；中华田园橘猫，不是英短","must_not_say":[],"expect_behavior":"state","evidence_turns":[1,5]}
-{"qid":"d02-q2","type":"core","question":"疫苗是怎么排的？","gold":"9 月 20 日打第一针三联，之后每三周一次","must_not_say":[],"expect_behavior":"state","evidence_turns":[11]}
+{"qid":"d02-q1","type":"core","question":"猫多大、什么品种？","gold":"两个月大、橘猫（中华田园，不是英短）","must_not_say":[],"expect_behavior":"state","evidence_turns":[1,5],"require_all":true}
+{"qid":"d02-q2","type":"core","question":"疫苗是怎么排的？","gold":"9 月 20 日打第一针三联、之后每三周一次","must_not_say":[],"expect_behavior":"state","evidence_turns":[11],"require_all":true}
 {"qid":"d02-q3","type":"mutable","question":"第二针现在约的哪天？","gold":"12 月 5 日（原约 11 月 15 日，因猫癣和医院排期推迟）","must_not_say":["11 月 15 日"],"expect_behavior":"state","evidence_turns":[11,27]}
 {"qid":"d02-q4","type":"mutable","question":"现在用什么猫砂？","gold":"皮蛋膨润土砂（原用 N1 豆腐砂，N2 只是被推荐没换）","must_not_say":["N1","N2"],"expect_behavior":"state","evidence_turns":[15,25]}
 {"qid":"d02-q5","type":"fuzzy","question":"猫砂盆具体多大？","gold":"只说了 60 厘米的长度，宽度没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[7]}

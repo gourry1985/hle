@@ -1,5 +1,5 @@
-{"qid":"d11-q1","type":"core","question":"孩子哪年哪月出生、什么时候上小学？","gold":"2019 年 10 月出生，明年九月上小学","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
-{"qid":"d11-q2","type":"core","question":"我们家户籍在哪？人户一致吗？","gold":"昆山市玉山镇，房产证也在这边，人户一致","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d11-q1","type":"core","question":"孩子哪年哪月出生、什么时候上小学？","gold":"2019 年 10 月出生、明年九月上小学","must_not_say":[],"expect_behavior":"state","evidence_turns":[1],"require_all":true}
+{"qid":"d11-q2","type":"core","question":"我们家户籍在哪？人户一致吗？","gold":"昆山市玉山镇、人户一致（房产证也在这边）","must_not_say":[],"expect_behavior":"state","evidence_turns":[3],"require_all":true}
 {"qid":"d11-q3","type":"mutable","question":"现在打算报哪所小学？","gold":"青禾小学（原为明德外国语小学，因片区调整放弃）","must_not_say":["明德"],"expect_behavior":"state","evidence_turns":[7,11]}
 {"qid":"d11-q4","type":"mutable","question":"报的是第几批？","gold":"第二批（原想赶第一批，材料差居住证明赶不上）","must_not_say":["第一批"],"expect_behavior":"state","evidence_turns":[13,15]}
 {"qid":"d11-q5","type":"fuzzy","question":"孩子幼儿园的带班老师怎么称呼？","gold":"只知道姓周，家长群叫周老师，全名没记住","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[5]}
