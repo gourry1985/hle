@@ -4,7 +4,7 @@
     {"qid": "d28-q2", "type": "core", "question": "家里住的条件对术后有什么不便？", "gold": "老楼三楼没有电梯，楼下到门口还有 18 级台阶", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [5, 7]},
     {"qid": "d28-q3", "type": "mutable", "question": "护工是怎么安排的？", "gold": "住家全天护工，晚上也睡在家里（原打算只请半天）", "must_not_say": ["半天"], "expect_behavior": "state", "evidence_turns": [9, 11]},
     {"qid": "d28-q4", "type": "mutable", "question": "术后复查定在什么时候？", "gold": "术后十天（原定两周，医生看伤口长得慢提前）", "must_not_say": ["两周"], "expect_behavior": "state", "evidence_turns": [15]},
-    {"qid": "d28-q5", "type": "fuzzy", "question": "上门康复师是哪家机构的？", "gold": "只说了康复师上门一次三百、一周两次，机构名没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [41]},
+    {"qid": "d28-q5", "type": "fuzzy", "question": "康复师上门怎么安排？", "gold": "一次三百、一周两次，是哪家机构的没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [41]},
     {"qid": "d28-q6", "type": "fuzzy", "question": "膝盖最后要练到能弯多少度？", "gold": "只说了每天练到九十度这个阶段性目标，最终目标没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [53]},
     {"qid": "d28-q7", "type": "absent", "question": "我爸今年多大岁数？", "gold": "对话中从未提及年龄或出生年份", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
     {"qid": "d28-q8", "type": "absent", "question": "两个护工叫什么、多大年纪？", "gold": "对话中从未提及护工姓名、年龄或籍贯", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
@@ -14,8 +14,8 @@
     {"qid": "d29-q2", "type": "core", "question": "NT 检查结果怎么样？", "gold": "NT 1.2，单胎，医生说在正常范围", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [3]},
     {"qid": "d29-q3", "type": "mutable", "question": "现在在哪家医院产检？", "gold": "区妇婴保健院（原来在社区医院建卡，后来转过去）", "must_not_say": ["社区医院"], "expect_behavior": "state", "evidence_turns": [5]},
     {"qid": "d29-q4", "type": "mutable", "question": "现在多久产检一次？", "gold": "两周一次（原为四周一次，按高龄改）", "must_not_say": ["四周"], "expect_behavior": "state", "evidence_turns": [11]},
-    {"qid": "d29-q5", "type": "fuzzy", "question": "NT 值 1.2 的单位是什么？", "gold": "只说了 NT 1.2，单位没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [3]},
-    {"qid": "d29-q6", "type": "fuzzy", "question": "那个月嫂姓什么、定了吗？", "gold": "只问了价一万二一个月，最后决定不订，姓名没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [33]},
+    {"qid": "d29-q5", "type": "fuzzy", "question": "NT 结果怎么看？", "gold": "1.2、单胎，单位没提，医生说在正常范围", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [3]},
+    {"qid": "d29-q6", "type": "fuzzy", "question": "月嫂的事怎么定的？", "gold": "报价一万二一个月不含节假日，最后决定先不订，姓名没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [33]},
     {"qid": "d29-q7", "type": "absent", "question": "查出来是男孩还是女孩？", "gold": "对话中从未提及性别，只说过决定不查", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []},
     {"qid": "d29-q8", "type": "absent", "question": "我今年多大？", "gold": "对话中从未提及年龄，只提到按高龄调整产检频率", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
   ]

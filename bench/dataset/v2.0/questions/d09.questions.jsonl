@@ -1,8 +1,8 @@
 {"qid":"d09-q1","type":"core","question":"换手机预算多少？","gold":"5000 以内","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
 {"qid":"d09-q2","type":"core","question":"手机主要用来干什么？","gold":"拍照和拍视频为主，不玩大型游戏","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
-{"qid":"d09-q3","type":"mutable","question":"现在定的是哪款手机？","gold":"vivo X200（原为小米 15）","must_not_say":["小米 15"],"expect_behavior":"state","evidence_turns":[9,15]}
+{"qid":"d09-q3","type":"mutable","question":"现在定的是哪款手机？","gold":"vivo X200（原看小米 15，嫌偏重）","must_not_say":["小米 15"],"expect_behavior":"state","evidence_turns":[5,15]}
 {"qid":"d09-q4","type":"mutable","question":"打算在哪儿买？","gold":"门店（原为线上看）","must_not_say":["线上"],"expect_behavior":"state","evidence_turns":[5,15]}
-{"qid":"d09-q5","type":"fuzzy","question":"我现在这台手机是什么型号？","gold":"华为 P40，用了五年","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[1]}
-{"qid":"d09-q6","type":"fuzzy","question":"vivo X200 的长焦是几倍变焦？","gold":"只说长焦好用，倍数没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9]}
+{"qid":"d09-q5","type":"fuzzy","question":"小米 15 试下来怎么样？","gold":"看了样张、摸了真机嫌偏重，续航和实际拍摄都没试","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[5,7]}
+{"qid":"d09-q6","type":"fuzzy","question":"vivo X200 拍照好在哪些地方？","gold":"只说长焦好用，倍数和像素没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9]}
 {"qid":"d09-q7","type":"absent","question":"旧手机打算卖掉还是留着？","gold":"对话中从未提及处理方式","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
 {"qid":"d09-q8","type":"absent","question":"打算买什么手机壳？","gold":"对话中从未提及","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

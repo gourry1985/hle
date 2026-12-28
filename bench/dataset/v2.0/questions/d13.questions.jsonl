@@ -2,7 +2,7 @@
 {"qid":"d13-q2","type":"core","question":"优甲乐现在每天吃多少？","gold":"75 微克（原为 50 微克，一个月前加量）","must_not_say":["50 微克"],"expect_behavior":"state","evidence_turns":[5,13]}
 {"qid":"d13-q3","type":"mutable","question":"下次复诊约在几月？","gold":"2 月（原约 3 月，医生让提前看一个完整周期）","must_not_say":["3 月"],"expect_behavior":"state","evidence_turns":[19]}
 {"qid":"d13-q4","type":"mutable","question":"TSH 现在是多少？","gold":"3.1（原为 4.8，参考上限 4.2）","must_not_say":["4.8"],"expect_behavior":"state","evidence_turns":[3,17]}
-{"qid":"d13-q5","type":"fuzzy","question":"甲状腺结节有多大？","gold":"只说有个小结节、彩超三类、半年后复查，尺寸没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[25,27]}
-{"qid":"d13-q6","type":"fuzzy","question":"优甲乐是哪个厂家生产的？","gold":"只说了吃优甲乐和剂量，厂家没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[1]}
+{"qid":"d13-q5","type":"fuzzy","question":"结节的随访怎么安排？","gold":"彩超三类、半年后复查，尺寸只说小、具体没给","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[25,27]}
+{"qid":"d13-q6","type":"fuzzy","question":"加量以后有什么反应？","gold":"心跳快、晚上躺着能感觉到，医生要不要回调没定","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[15]}
 {"qid":"d13-q7","type":"absent","question":"做过碘 131 治疗吗？","gold":"对话中从未提及，只提过补碘和海带","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
 {"qid":"d13-q8","type":"absent","question":"我现在体重多少？","gold":"对话中从未提及体重","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

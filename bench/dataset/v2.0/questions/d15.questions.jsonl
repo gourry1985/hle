@@ -3,6 +3,6 @@
 {"qid":"d15-q3","type":"mutable","question":"最后租的是哪个小区？","gold":"文昌里（原看阳光家园，朝北放弃）","must_not_say":["阳光家园"],"expect_behavior":"state","evidence_turns":[5,11]}
 {"qid":"d15-q4","type":"mutable","question":"什么时候起租？","gold":"7 月起租（原房东说 8 月）","must_not_say":["8 月"],"expect_behavior":"state","evidence_turns":[19]}
 {"qid":"d15-q5","type":"fuzzy","question":"每月 180 的物业费含电梯费吗？","gold":"中介只说 180 在城西算正常，含不含电梯费和垃圾清运没核实","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9]}
-{"qid":"d15-q6","type":"fuzzy","question":"文昌里那套房子有电梯吗？","gold":"只说了两居、60 平、家具旧，有没有电梯没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[13]}
+{"qid":"d15-q6","type":"fuzzy","question":"文昌里那套房子条件怎么样？","gold":"两居 60 平、家具旧但能用，有没有电梯没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[13]}
 {"qid":"d15-q7","type":"absent","question":"孩子中考考了多少分？","gold":"对话中从未提及分数，只说适应得不错、成绩没掉","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
 {"qid":"d15-q8","type":"absent","question":"这套房打算租几年？","gold":"对话中从未提及租几年，只说过合同要签一年","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

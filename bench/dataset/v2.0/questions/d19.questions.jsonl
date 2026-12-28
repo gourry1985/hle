@@ -2,7 +2,7 @@
 {"qid":"d19-q2","type":"core","question":"谈薪底线是多少？","gold":"月薪 3.2 万","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
 {"qid":"d19-q3","type":"mutable","question":"最后签的是哪家的什么条件？","gold":"第二家，月薪 3.1 万加 5 万签字费（原第一家 3.3 万无签字费）","must_not_say":["3.3"],"expect_behavior":"state","evidence_turns":[9,29]}
 {"qid":"d19-q4","type":"mutable","question":"什么时候入职？","gold":"再下个月（原定下月 15 日，往后推了一个月）","must_not_say":["15 日"],"expect_behavior":"state","evidence_turns":[15]}
-{"qid":"d19-q5","type":"fuzzy","question":"5 万签字费怎么发、离职退不退？","gold":"第一笔入职当月发，第二笔满一年，满一年那笔按比例退","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[31,33]}
-{"qid":"d19-q6","type":"fuzzy","question":"第二家的公积金比例是多少？","gold":"只说了现在这家是 12% 全额基数，第二家的没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[5]}
+{"qid":"d19-q5","type":"fuzzy","question":"试用期多长、转正标准是什么？","gold":"试用期六个月，比常规长，转正标准没问清","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[17]}
+{"qid":"d19-q6","type":"fuzzy","question":"班车路线和班次怎么定？","gold":"班车走一段高速，堵车说不准，具体路线和班次没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[23]}
 {"qid":"d19-q7","type":"absent","question":"第二家公司叫什么名字？","gold":"对话中从未提及，只说第一家、第二家","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
 {"qid":"d19-q8","type":"absent","question":"我在现在这家公司干了几年？","gold":"对话中从未提及在职年限，只说三年没涨过薪","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

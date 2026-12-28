@@ -2,7 +2,7 @@
 {"qid":"d29-q2","type":"core","question":"NT 检查结果怎么样？","gold":"NT 1.2，单胎，医生说在正常范围","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
 {"qid":"d29-q3","type":"mutable","question":"现在在哪家医院产检？","gold":"区妇婴保健院（原来在社区医院建卡，后来转过去）","must_not_say":["社区医院"],"expect_behavior":"state","evidence_turns":[5]}
 {"qid":"d29-q4","type":"mutable","question":"现在多久产检一次？","gold":"两周一次（原为四周一次，按高龄改）","must_not_say":["四周"],"expect_behavior":"state","evidence_turns":[11]}
-{"qid":"d29-q5","type":"fuzzy","question":"NT 值 1.2 的单位是什么？","gold":"只说了 NT 1.2，单位没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[3]}
-{"qid":"d29-q6","type":"fuzzy","question":"那个月嫂姓什么、定了吗？","gold":"只问了价一万二一个月，最后决定不订，姓名没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[33]}
+{"qid":"d29-q5","type":"fuzzy","question":"NT 结果怎么看？","gold":"1.2、单胎，单位没提，医生说在正常范围","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[3]}
+{"qid":"d29-q6","type":"fuzzy","question":"月嫂的事怎么定的？","gold":"报价一万二一个月不含节假日，最后决定先不订，姓名没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[33]}
 {"qid":"d29-q7","type":"absent","question":"查出来是男孩还是女孩？","gold":"对话中从未提及性别，只说过决定不查","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
 {"qid":"d29-q8","type":"absent","question":"我今年多大？","gold":"对话中从未提及年龄，只提到按高龄调整产检频率","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

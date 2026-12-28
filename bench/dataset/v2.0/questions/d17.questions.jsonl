@@ -2,7 +2,7 @@
 {"qid":"d17-q2","type":"core","question":"孩子之前学过什么编程？","gold":"学校社团学过一年图形化，Scratch 拖积木","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
 {"qid":"d17-q3","type":"mutable","question":"现在上的是什么课程？","gold":"Python 入门（原为图形化进阶）","must_not_say":["图形化进阶"],"expect_behavior":"state","evidence_turns":[5,15]}
 {"qid":"d17-q4","type":"mutable","question":"现在在哪家机构上课？","gold":"星火学院（原为码趣编程）","must_not_say":["码趣"],"expect_behavior":"state","evidence_turns":[7,9]}
-{"qid":"d17-q5","type":"fuzzy","question":"星火学院的老师叫什么？","gold":"只说了老师是计算机专业的，姓名没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9]}
+{"qid":"d17-q5","type":"fuzzy","question":"星火学院的课怎么排？","gold":"试听约在周日 10 点、一小时可旁听，正式课频次和班额没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9,11]}
 {"qid":"d17-q6","type":"fuzzy","question":"校区展示来了多少家长？","gold":"只说来了三十多个家长，没给准确数","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[29]}
 {"qid":"d17-q7","type":"absent","question":"孩子期中考试考了多少分？","gold":"对话中从未提及考试分数、排名或学科成绩","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
 {"qid":"d17-q8","type":"absent","question":"孩子爸爸支持学编程吗？","gold":"对话中从未提及父亲的态度，只有妈妈的意见","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

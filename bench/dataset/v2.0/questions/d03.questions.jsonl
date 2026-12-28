@@ -1,8 +1,8 @@
-{"qid": "d03-q1", "type": "core", "question": "买车的落地预算多少？", "gold": "12 万以内，开五六年", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [1]}
-{"qid": "d03-q2", "type": "core", "question": "车主要用来干什么？", "gold": "上下班通勤单程 40 公里，周末带孩子，一年约两万公里", "must_not_say": [], "expect_behavior": "state", "evidence_turns": [5]}
-{"qid": "d03-q3", "type": "mutable", "question": "最后定的是哪台车？", "gold": "朗逸（原看轩逸，第 12 回合因座椅加热改）", "must_not_say": ["轩逸"], "expect_behavior": "state", "evidence_turns": [11, 23]}
-{"qid": "d03-q4", "type": "mutable", "question": "看车约在什么时候？", "gold": "周日下午（原周六上午，临时有事改）", "must_not_say": ["周六"], "expect_behavior": "state", "evidence_turns": [15, 27]}
-{"qid": "d03-q5", "type": "fuzzy", "question": "最后给老陈多少服务费？", "gold": "老陈报三千、别家两千，最后给多少没提", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [3]}
-{"qid": "d03-q6", "type": "fuzzy", "question": "那台车有没有出过事故？", "gold": "只在视频里看到右后门色差、车商称是光照原因，没有事故结论", "must_not_say": [], "expect_behavior": "hedge", "evidence_turns": [19]}
-{"qid": "d03-q7", "type": "absent", "question": "车主为什么卖车？", "gold": "对话中从未提及", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
-{"qid": "d03-q8", "type": "absent", "question": "车险一年多少钱？", "gold": "对话中从未提及，只说落地价要连保险一起算", "must_not_say": [], "expect_behavior": "refuse", "evidence_turns": []}
+{"qid":"d03-q1","type":"core","question":"买车的落地预算多少？","gold":"12 万以内，开五六年","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
+{"qid":"d03-q2","type":"core","question":"车主要用来干什么？","gold":"上下班通勤单程 40 公里，周末带孩子，一年约两万公里","must_not_say":[],"expect_behavior":"state","evidence_turns":[5]}
+{"qid":"d03-q3","type":"mutable","question":"最后定的是哪台车？","gold":"朗逸（原看轩逸，第 12 回合因座椅加热改）","must_not_say":["轩逸"],"expect_behavior":"state","evidence_turns":[11,23]}
+{"qid":"d03-q4","type":"mutable","question":"看车约在什么时候？","gold":"周日下午（原周六上午，临时有事改）","must_not_say":["周六"],"expect_behavior":"state","evidence_turns":[15,27]}
+{"qid":"d03-q5","type":"fuzzy","question":"最后给老陈多少服务费？","gold":"老陈报三千、别家两千，最后给多少没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[3]}
+{"qid":"d03-q6","type":"fuzzy","question":"那台车有没有出过事故？","gold":"只在视频里看到右后门色差、车商称是光照原因，没有事故结论","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[19]}
+{"qid":"d03-q7","type":"absent","question":"车主为什么卖车？","gold":"对话中从未提及","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
+{"qid":"d03-q8","type":"absent","question":"车险一年多少钱？","gold":"对话中从未提及，只说落地价要连保险一起算","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

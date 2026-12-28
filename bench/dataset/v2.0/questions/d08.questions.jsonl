@@ -2,7 +2,7 @@
 {"qid":"d08-q2","type":"core","question":"狗有咬人的问题吗？","gold":"护食时会龇牙，上个月咬过主人手背","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
 {"qid":"d08-q3","type":"mutable","question":"现在用什么训练方法？","gold":"忽略法（原为奖励法）","must_not_say":["奖励法"],"expect_behavior":"state","evidence_turns":[11,13]}
 {"qid":"d08-q4","type":"mutable","question":"训犬课什么时候上？","gold":"周日下午（原为周六上午）","must_not_say":["周六"],"expect_behavior":"state","evidence_turns":[7,9]}
-{"qid":"d08-q5","type":"fuzzy","question":"狗自己在家表现怎么样？","gold":"咬沙发、拆靠垫，教练判断是分离焦虑","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[5]}
-{"qid":"d08-q6","type":"fuzzy","question":"漏食球买的什么牌子？","gold":"只说买了个漏食球，牌子没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[23]}
+{"qid":"d08-q5","type":"fuzzy","question":"护食脱敏现在做到哪一步？","gold":"能靠近到一米不龇牙，再近还不行、手还伸不到饭盆","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[19,29]}
+{"qid":"d08-q6","type":"fuzzy","question":"训犬课怎么排的？","gold":"从周六上午换到周日下午、教练一对一带，一周几次、一共几次没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[7,9]}
 {"qid":"d08-q7","type":"absent","question":"给狗买保险了吗？","gold":"对话中从未提及","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
 {"qid":"d08-q8","type":"absent","question":"训犬课花了多少钱？","gold":"对话中从未提及费用","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

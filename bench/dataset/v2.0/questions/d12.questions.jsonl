@@ -2,7 +2,7 @@
 {"qid":"d12-q2","type":"core","question":"跳槽期望多少年薪？","gold":"65 万","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
 {"qid":"d12-q3","type":"mutable","question":"现在主攻哪家公司？","gold":"星野数据（原为云枢科技）","must_not_say":["云枢"],"expect_behavior":"state","evidence_turns":[5,13]}
 {"qid":"d12-q4","type":"mutable","question":"谈薪底线现在是多少？","gold":"61 万（原为 63 万，算上通勤和加班下调）","must_not_say":["63"],"expect_behavior":"state","evidence_turns":[21,23]}
-{"qid":"d12-q5","type":"fuzzy","question":"内推奖多少、什么时候发？","gold":"八千，入职满三个月才发","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9,37]}
-{"qid":"d12-q6","type":"fuzzy","question":"最后拿到多少期权？","gold":"只说 62 万加期权，股数和行权价都没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[25]}
+{"qid":"d12-q5","type":"fuzzy","question":"内推奖怎么发？","gold":"八千，入职满三个月才发，税前税后没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9,37]}
+{"qid":"d12-q6","type":"fuzzy","question":"期权给了多少、怎么兑现？","gold":"只说 62 万加期权，股数、行权价和兑现节奏都没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[25]}
 {"qid":"d12-q7","type":"absent","question":"我大学学的什么专业？","gold":"对话中从未提及专业、学历或院校","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
 {"qid":"d12-q8","type":"absent","question":"我现在这家公司叫什么？","gold":"对话中从未提及，只称老东家","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

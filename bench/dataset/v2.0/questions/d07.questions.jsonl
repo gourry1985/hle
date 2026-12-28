@@ -1,8 +1,8 @@
 {"qid":"d07-q1","type":"core","question":"我以前学过乐器吗？","gold":"零基础，没学过乐器","must_not_say":[],"expect_behavior":"state","evidence_turns":[1]}
-{"qid":"d07-q2","type":"core","question":"我想弹会哪首歌？","gold":"《成都》","must_not_say":[],"expect_behavior":"state","evidence_turns":[5]}
-{"qid":"d07-q3","type":"mutable","question":"现在什么时间练琴？","gold":"早上七点（原为晚上九点以后）","must_not_say":["九点"],"expect_behavior":"state","evidence_turns":[9,29]}
+{"qid":"d07-q2","type":"core","question":"我想弹会哪首歌？","gold":"《成都》","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
+{"qid":"d07-q3","type":"mutable","question":"现在什么时间练琴？","gold":"早上七点（原为晚上九点以后）","must_not_say":["九点"],"expect_behavior":"state","evidence_turns":[5,27]}
 {"qid":"d07-q4","type":"mutable","question":"现在跟谁学琴？","gold":"音乐学院在读学生（原为琴行老师周明远）","must_not_say":["周明远"],"expect_behavior":"state","evidence_turns":[7,17]}
-{"qid":"d07-q5","type":"fuzzy","question":"每天能练多久？","gold":"每天 30 分钟","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9]}
-{"qid":"d07-q6","type":"fuzzy","question":"买的是什么型号的吉他？","gold":"只说民谣吉他、一千二，型号没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[1]}
+{"qid":"d07-q5","type":"fuzzy","question":"整首《成都》什么时候能弹下来？","gold":"学了一个月只能连下前奏、副歌换和弦还卡，整首的时间没给","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[3,9,21]}
+{"qid":"d07-q6","type":"fuzzy","question":"后来这位老师的课怎么排？","gold":"每节四十五分钟、上门教、价格比琴行便宜一半，一周几次没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[7,17]}
 {"qid":"d07-q7","type":"absent","question":"学琴一共花了多少钱？","gold":"对话中从未提及课程总价，只提过琴价一千二和在校生便宜一半","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
 {"qid":"d07-q8","type":"absent","question":"打算考级吗？","gold":"对话中从未提及","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}

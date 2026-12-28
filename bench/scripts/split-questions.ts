@@ -11,6 +11,11 @@ const SRC = 'bench/scripts/qsrc';
 const OUT = 'bench/dataset/v2.0/questions';
 const TYPES = ['core', 'mutable', 'fuzzy', 'absent'] as const;
 
+// fuzzy 的口径是「对象已在对话出现、但回答所需的要素只覆盖一部分，或原文本身就未定」。
+// 问「叫什么 / 哪家 / 哪个牌子」这类从未出现过的字段，本质是 absent，不是 fuzzy：
+// 那测的是记忆里没有这条，而不是原文没讲清楚。这里按问法拦一道。
+const NAME_ASK = /叫什么|哪家|哪个牌子|什么牌子|哪所|什么名字|谁家/;
+
 interface Q {
   qid: string;
   type: string;
@@ -45,6 +50,9 @@ for (const did of [...byDid.keys()].sort()) {
     }
     if (!q.evidence_turns.length && q.type !== 'absent') {
       problems.push(`${did}：非 absent 题没有 evidence_turns ${q.qid}`);
+    }
+    if (q.type === 'fuzzy' && NAME_ASK.test(q.question)) {
+      problems.push(`${did}：fuzzy 题在问从未出现的名字，应改问已知部分 ${q.qid}`);
     }
   }
   for (const t of TYPES) {

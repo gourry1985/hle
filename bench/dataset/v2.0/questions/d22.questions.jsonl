@@ -2,7 +2,7 @@
 {"qid":"d22-q2","type":"core","question":"学英语的目标是什么？","gold":"这个季度内能应付英文会议，不用多流利","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
 {"qid":"d22-q3","type":"mutable","question":"现在用什么方式练口语？","gold":"一对一外教（原用背单词 App）","must_not_say":["App"],"expect_behavior":"state","evidence_turns":[5,7]}
 {"qid":"d22-q4","type":"mutable","question":"外教课什么时候开始的？","gold":"本周（原定下个月开始）","must_not_say":["下个月"],"expect_behavior":"state","evidence_turns":[9]}
-{"qid":"d22-q5","type":"fuzzy","question":"通勤路上听的是哪个播客？","gold":"只说每天听播客二十分钟，播客名字没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[33]}
+{"qid":"d22-q5","type":"fuzzy","question":"通勤路上怎么练听力？","gold":"听播客一次二十分钟，播客名字和内容没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[33]}
 {"qid":"d22-q6","type":"fuzzy","question":"季度末会议能听懂多少？","gold":"大概七八成，开口还是慢","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[39]}
 {"qid":"d22-q7","type":"absent","question":"我在哪家公司上班？","gold":"对话中从未提及公司名称，只说老板、同事、海外团队","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
 {"qid":"d22-q8","type":"absent","question":"打算考雅思吗？","gold":"对话中从未提及雅思或托福","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
