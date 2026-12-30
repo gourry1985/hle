@@ -12,13 +12,14 @@
  * 用法：
  *   npx tsx bench/scripts/render-reader.ts \
  *     --results bench/results \
- *     --dataset bench/dataset/v1.0 \
+ *     --dataset bench/capabilities/memory/dataset/v1.0 \
  *     --config bench/config/models.json \
  *     --out bench/results/reader.html
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { enHit, goldTokens, looseHit, norm, numCover, softNorm } from './lib/judge-rules.js';
+import { allCapabilities, datasetOfBatch, listBatches, normalizeDatasetName, resolveDataset } from './lib/capability.js';
 
 interface JudgedRow {
   run_id?: string;
@@ -63,9 +64,42 @@ interface Session {
   items: CardItem[];
 }
 
+/**
+ * 批次参数（批次目录下的 params.json）。缺这个文件就看不出两批能不能横比，
+ * 所以每一项都单独存、缺失单独显示「未记录」，不用默认值顶替。
+ */
+interface BatchParams {
+  answer?: { provider?: string; model?: string };
+  write?: { provider?: string; model?: string };
+  writeMode?: string;
+  retrieval?: {
+    channels?: string;
+    vectorModel?: string;
+    vectorFloor?: number | null;
+    rewrite?: boolean;
+    idf?: boolean;
+    topk?: number;
+    fetchN?: number;
+    maxInjectChars?: number;
+  };
+  scoring?: { rules?: string };
+  note?: string;
+}
+
+/** 从 records 现算的注入口径，参数文件里不重复填，避免与实际跑出的数不一致 */
+interface InjectStats {
+  items: number | null;
+  chars: number | null;
+  maxChars: number | null;
+  retrieved: number | null;
+  count: number;
+}
+
 interface Run {
   id: string;
   dir: string;
+  /** 这批属于哪个能力；横向对比只在同一能力内成立 */
+  capability: string;
   date: string;
   system: string;
   judges: string[];
@@ -73,6 +107,9 @@ interface Run {
   total: number;
   mean: number;
   dist: number[];
+  dataset: string;
+  params: BatchParams | null;
+  inject: InjectStats;
   sessions: Session[];
 }
 
@@ -89,7 +126,8 @@ const readJsonl = <T>(path: string): T[] =>
     .map((l) => JSON.parse(l) as T);
 
 const resultsRoot = resolve(one('results', 'bench/results'));
-const datasetDir = resolve(one('dataset', 'bench/dataset/v1.0'));
+// 全局兜底题库：批次自己没带 dataset.txt 时才用，取默认能力的默认题库
+const datasetDir = resolveDataset(one('dataset', '')).dir;
 const cfgPath = resolve(one('config', 'bench/config/models.json'));
 const outPath = resolve(one('out', join(resultsRoot, 'reader.html')));
 // 从产物目录往上找带 package.json 的那层，作为相对路径的基准，避免依赖 cwd
@@ -123,17 +161,81 @@ if (existsSync(cfgPath)) {
  * 为什么必须按批次取：v1.0 与 v2.0 的 qid 完全同名（d01-q1…），只按一个全局 dataset 取题干，
  * 会把 A 数据集的 gold 贴到 B 数据集的批次上，明细里就出现「问人数、答案写昆山」这种串题。
  */
-const datasetOf = (batchDir: string): string => {
-  const p = join(batchDir, 'dataset.txt');
-  if (existsSync(p)) {
-    const t = readFileSync(p, 'utf8').trim();
-    if (t) return resolve(t);
+const datasetOf = (batchDir: string): string => datasetOfBatch(batchDir, datasetDir) || datasetDir;
+
+/**
+ * 批次参数：优先 params.json；没有就看批次目录里有没有直接放的 run.json（早期手拷的）。
+ * 两者都没有返回 null，页面上显示「未记录」，不拿别的批次的参数来凑。
+ */
+const paramsOf = (batchDir: string): BatchParams | null => {
+  for (const name of ['params.json', 'run.json']) {
+    const p = join(batchDir, name);
+    if (!existsSync(p)) continue;
+    try {
+      const raw = JSON.parse(readFileSync(p, 'utf8')) as Record<string, unknown>;
+      // 直接放的是 LM 的 run.json（answer 在 provider/model，口径在 scoring/injection/semantic）
+      if (name === 'run.json' && (raw.provider || raw.scoring || raw.injection)) {
+        const inj = (raw.injection ?? {}) as Record<string, number>;
+        const sem = (raw.semantic ?? {}) as Record<string, unknown>;
+        const sco = (raw.scoring ?? {}) as Record<string, unknown>;
+        return {
+          answer: { provider: String(raw.provider ?? ''), model: String(raw.model ?? '') },
+          write: { provider: String(raw.write_provider ?? ''), model: String(raw.write_model ?? '') },
+          writeMode: raw.write_mode ? String(raw.write_mode) : undefined,
+          retrieval: {
+            channels: sem.model ? 'vector+keyword' : 'keyword',
+            vectorModel: sem.model ? String(sem.model) : undefined,
+            vectorFloor: typeof sem.floor === 'number' ? sem.floor : null,
+            rewrite: sco.rewrite === true,
+            topk: inj.topk,
+            fetchN: inj.fetch_n,
+            maxInjectChars: inj.max_inject_chars,
+          },
+        };
+      }
+      return raw as BatchParams;
+    } catch {
+      // 文件坏了当没有，不影响出页
+    }
   }
-  return datasetDir;
+  return null;
 };
 
-const themeCache = new Map<string, string>();
-const themeOf = (ds: string, did: string): string => {
+/** 注入口径的实测值：records 里每题的 inject_items / inject_chars 与召回候选数 */
+const injectStatsOf = (batchDir: string): InjectStats => {
+  const empty: InjectStats = { items: null, chars: null, maxChars: null, retrieved: null, count: 0 };
+  const recDir = join(batchDir, 'records');
+  if (!existsSync(recDir)) return empty;
+  const items: number[] = [];
+  const chars: number[] = [];
+  const retr: number[] = [];
+  for (const f of readdirSync(recDir)) {
+    if (!f.endsWith('.jsonl')) continue;
+    for (const r of readJsonl<{
+      inject_items?: number;
+      inject_chars?: number;
+      injected_chars?: number;
+      retrieved?: string[];
+    }>(join(recDir, f))) {
+      // S2/S2+ 批次记的是 injected_chars（没有条数），字段名不同但统计口径一致
+      const charsVal = typeof r.inject_chars === 'number' ? r.inject_chars : r.injected_chars;
+      if (typeof r.inject_items === 'number') items.push(r.inject_items);
+      if (typeof charsVal === 'number') chars.push(charsVal);
+      if (Array.isArray(r.retrieved)) retr.push(r.retrieved.length);
+    }
+  }
+  const avg = (a: number[]): number | null =>
+    a.length ? Math.round((a.reduce((x, y) => x + y, 0) / a.length) * 10) / 10 : null;
+  return {
+    items: avg(items),
+    chars: avg(chars),
+    maxChars: chars.length ? Math.max(...chars) : null,
+    retrieved: avg(retr),
+    count: chars.length,
+  };
+};
+
+const themeCache = new Map<string, string>();const themeOf = (ds: string, did: string): string => {
   const key = `${ds}\u0000${did}`;
   const hit = themeCache.get(key);
   if (hit) return hit;
@@ -197,6 +299,8 @@ const answerNoteOf = (qtype: string, goldRaw: string, answer: string, label: str
     if (label === 'correct' || label === 'hedge' || miss.length === 0) return '记得的是：' + g;
     // 记忆里有这条、系统却回了「没有相关信息」，不是缺项，是没检索到
     if (label === 'refuse') return '记得的是：' + g + '　回答直接拒答了';
+    // 说出了其中一部分（含写在括注里的），不是全错
+    if (label === 'partial') return '记得的是：' + g + '　回答说到了其中一部分：' + hit.join('、') + '，没说到：' + miss.join('、');
     return '记得的是：' + g + '　回答里没说到：' + miss.join('、');
   }
   if (miss.length === 0) {
@@ -221,9 +325,10 @@ const localStamp = (iso: string): string => {
   return `${t.getFullYear()}-${p(t.getMonth() + 1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}`;
 };
 const projectRoot = findProjectRoot(resultsRoot);
-for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
-  if (!dir.isDirectory() || dir.name.startsWith('_') || dir.name.startsWith('.')) continue;
-  const judgedRoot = join(resultsRoot, dir.name, 'judged');
+// 新布局 bench/results/<能力>/<批次>，迁移前是平铺的一层，两种都扫
+for (const entry of listBatches(resultsRoot)) {
+  const dir = { name: entry.name };
+  const judgedRoot = join(entry.dir, 'judged');
   if (!existsSync(judgedRoot)) continue;
 
   const rows: JudgedRow[] = [];
@@ -234,13 +339,13 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
   }
   if (rows.length === 0) continue;
 
-  const ds = datasetOf(join(resultsRoot, dir.name));
+  const ds = datasetOf(entry.dir);
   const gm = goldMapOf(ds);
 
   // 人工分：批次目录下的 human-deltas.json（页面上写的那个地址）优先，其次是 judged 里已合并的值。
   // 之前只读 judged，用户把导出的 JSON 放进目录后重生成页面也不生效，等于白填。
   const humanMap = new Map<string, { d: number; reason: string }>();
-  const humanFile = join(resultsRoot, dir.name, 'human-deltas.json');
+  const humanFile = join(entry.dir, 'human-deltas.json');
   if (existsSync(humanFile)) {
     try {
       const entries = JSON.parse(readFileSync(humanFile, 'utf8')) as Array<{
@@ -291,7 +396,8 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
 
   runs.push({
     id: dir.name,
-    dir: relDir(join(resultsRoot, dir.name), projectRoot) + '/',
+    dir: relDir(entry.dir, projectRoot) + '/',
+    capability: entry.capability,
     date: localStamp(at),
     system: rows[0]?.system ?? '未标注',
     judges,
@@ -299,6 +405,9 @@ for (const dir of readdirSync(resultsRoot, { withFileTypes: true })) {
     total: rows.length,
     mean: Number(mean.toFixed(2)),
     dist: [1, 2, 3, 4, 5].map((s) => scores.filter((x) => Math.round(x) === s).length),
+    dataset: normalizeDatasetName(ds.match(/[^\\/]+$/)?.[0] ?? ds),
+    params: paramsOf(entry.dir),
+    inject: injectStatsOf(entry.dir),
     sessions,
   });
 }
@@ -330,7 +439,14 @@ const nowDt = new Date();
 const pad2 = (n: number): string => String(n).padStart(2, '0');
 const generatedAt = `${nowDt.getFullYear()}-${pad2(nowDt.getMonth() + 1)}-${pad2(nowDt.getDate())} ${pad2(nowDt.getHours())}:${pad2(nowDt.getMinutes())}:${pad2(nowDt.getSeconds())}`;
 
-const payload = { generatedAt, runs };
+// 快照里带上能力清单，页面据此把 id 显示成中文名，并在对比里拦住跨能力的组合
+const caps = allCapabilities().map((c) => ({ id: c.id, title: c.title, desc: c.desc ?? '' }));
+// 题库展示名：目录名不上屏，页面统一按 capability.json 里的 titles 显示
+const dsTitles: Record<string, string> = {};
+for (const c of allCapabilities()) {
+  for (const [name, title] of Object.entries(c.dataset?.titles ?? {})) dsTitles[name] = title;
+}
+const payload = { generatedAt, caps, dsTitles, runs };
 
 const html = `<!DOCTYPE html>
 <html lang="zh-CN">
@@ -353,6 +469,7 @@ const html = `<!DOCTYPE html>
   .prog{font-size:13px;color:var(--sub)}
   .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;padding:7px 16px;border-radius:6px;font-size:13px;cursor:pointer;font-family:inherit}
   .btn.ghost{background:transparent;color:var(--ink)}
+  a.btn{display:inline-block;text-decoration:none;line-height:1.5}
   /* 分栏竖线画在容器上，随内容整列贯穿；画在 aside 上只会到侧栏自身高度 */
   .shell{display:grid;grid-template-columns:250px 1fr;gap:0;align-items:start;background:linear-gradient(to right,transparent 249px,var(--line) 249px,var(--line) 250px,transparent 250px)}
   aside{padding:16px 12px;position:sticky;top:57px;max-height:calc(100vh - 57px);overflow:auto}
@@ -362,6 +479,7 @@ const html = `<!DOCTYPE html>
   .run b{display:block;font-size:14px;font-weight:600}
   .run span{display:block;font-size:12px;color:var(--sub);margin-top:2px}
   .run .adj{color:var(--up);font-weight:600}
+  .capTag{display:inline-block;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:0 4px;margin-left:6px;vertical-align:2px}
   main{padding:24px 26px 60px;min-width:0}
 
   /* 两段式：左右各占一半，左组合评分与雷达，右组类人信息，中间一道分隔 */
@@ -394,6 +512,13 @@ const html = `<!DOCTYPE html>
   .bar{display:flex;height:10px;border-radius:3px;overflow:hidden;margin-top:7px;width:150px}
   .bar i{display:block;transition:flex .2s}
   .legend{font-size:10px;color:#9a9082;margin-top:4px}
+
+  /* 批次参数条：决定两批能不能横比的就是这几项，单独成一栏，缺项写「未记录」 */
+  .params{display:flex;flex-wrap:wrap;border:1px solid var(--line);background:var(--card);border-radius:9px;margin:0 0 20px;overflow:hidden}
+  .params > div{flex:1 1 210px;padding:9px 14px;border-right:1px solid var(--line);font-size:11px;color:var(--sub);letter-spacing:.5px}
+  .params > div:last-child{border-right:none}
+  .params b{display:block;margin-top:3px;color:var(--ink);font-weight:600;font-size:12.5px;letter-spacing:0;line-height:1.45}
+  .params b.miss{color:#a89f91;font-weight:400;font-style:italic}
 
   .sheet{position:fixed;inset:0;background:rgba(34,32,29,.34);display:none;z-index:50;padding:40px 20px;overflow:auto}
   .sheet.on{display:block}
@@ -439,6 +564,30 @@ const html = `<!DOCTYPE html>
   .foot{text-align:center;font-size:11px;color:#a89f91;margin-top:10px}
   .dimrow{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--sub)}
   .dimrow b{color:var(--ink);font-size:14px;margin-left:3px}
+
+  /* 横向对比层：勾 2–4 批，一列一批；口径不同标红、变量不同标黄 */
+  .cmpIn{max-width:1080px}
+  .cmpPick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 14px}
+  .cmpPick label{display:flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:7px;padding:5px 10px;font-size:12px;cursor:pointer}
+  /* 首批之后口径不同的批次压淡，仍可点击 */
+  .cmpT td.best{background:#e7f5ea;color:#17683a;font-weight:600}
+  .cmpPick label.dim{opacity:.42;border-style:dashed}
+  .cmpPick label.dim:hover{opacity:.75}
+  .cmpBanner.plain{background:#f2efe9;border:1px solid var(--line)}
+  .cmpPick input{accent-color:#22201d}
+  .cmpBanner{font-size:12.5px;line-height:1.55;padding:9px 12px;border-radius:7px;margin:0 0 16px}
+  .cmpBanner.ok{background:#e0eee6;border:1px solid #b4d2c1}
+  .cmpBanner.warn{background:#f7f0e2;border:1px solid #e3d3b0}
+  .cmpBanner.bad{background:#f7e6e1;border:1px solid #e2bcb1}
+  table.cmpT{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+  table.cmpT th,table.cmpT td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top;word-break:break-word}
+  table.cmpT thead th{color:var(--sub);font-size:12px;font-weight:600;border-bottom:2px solid var(--line)}
+  table.cmpT td.lab{width:96px;color:var(--sub)}
+  table.cmpT tr.grp td{background:#f2efe9;color:var(--sub);font-size:11.5px;letter-spacing:1px;font-weight:600}
+  table.cmpT td.diff{background:#fdf6e6}
+  table.cmpT td.diffHard{background:#fbeee9}
+  table.cmpT .num{font-family:ui-monospace,Consolas,monospace}
+  table.cmpT .missV{color:#a89f91;font-style:italic}
   @media(max-width:980px){.hero{grid-template-columns:1fr;gap:20px}.heroR{border-left:none;padding-left:0;border-top:1px solid var(--line);padding-top:14px}}
   @media(max-width:760px){.shell{grid-template-columns:1fr;background:none}aside{position:static;max-height:none;border-bottom:1px solid var(--line)}}
   @media print{body{background:#fff}.top{position:static}.vote{display:none}aside{display:none}.pager{display:none}.shell{grid-template-columns:1fr}}
@@ -449,20 +598,24 @@ const html = `<!DOCTYPE html>
   <div class="brand">HLE 评测结果快照阅读器<small id="gen"></small></div>
   <div class="actions">
     <span class="prog" id="prog"></span>
+    <button class="btn" id="compare">横向对比</button>
+    <a class="btn ghost" href="http://127.0.0.1:8788/" target="_blank" rel="noopener" title="打开本机启动页（需 8788 服务在跑）">打开启动页 ↗</a>
     <button class="btn ghost" id="clear">清空人工分</button>
-    <button class="btn" id="export">导出人工分</button>
+    <button class="btn ghost" id="export">导出人工分</button>
   </div>
 </div>
 <div class="shell">
   <aside id="runlist"></aside>
   <main>
     <div class="hero" id="hero"></div>
+    <div class="params" id="params"></div>
     <div class="grid" id="grid"></div>
     <div class="pager" id="pager"></div>
     <div class="foot">−1 表示裁判给高了，+1 表示给低了，0 是同意。点维度可看每道题的判定缘由。</div>
   </main>
 </div>
 <div class="sheet" id="sheet"><div class="sheetIn"><button class="x" id="sheetX">×</button><div id="sheetBody"></div></div></div>
+<div class="sheet" id="cmp"><div class="sheetIn cmpIn"><button class="x" id="cmpX">×</button><div id="cmpBody"></div></div></div>
 <script id="payload" type="application/json">__DATA__</script>
 <script>
 (function(){
@@ -481,6 +634,26 @@ const html = `<!DOCTYPE html>
   }
   seedSaved();
   var state = { run: 0, session: 0 };
+  // 横向对比的选中批次（下标），默认空，打开面板时补上当前批次
+  var cmp = { picked: [] };
+
+  // 启动页点历史行会带 ?batch=<批次目录名>；这里认这个参数，直接选中那一批。
+  // 也支持直接写 #<批次目录名>，方便手写链接。
+  function batchParam(){
+    var raw = location.search.slice(1) || location.hash.slice(1);
+    var m = /(?:^|&)batch=([^&]+)/.exec(raw);
+    if (m) return decodeURIComponent(m[1]);
+    if (raw && raw.indexOf('=') < 0) return decodeURIComponent(raw);
+    return null;
+  }
+
+  function applyBatchParam(){
+    var want = batchParam();
+    if (!want) return;
+    var hit = -1;
+    D.runs.forEach(function(run, i){ if (hit < 0 && (run.id === want || run.id.indexOf(want) === 0)) hit = i; });
+    if (hit >= 0) state.run = hit;
+  }
 
   // 这一页是本地快照：由 results 下的"刷新快照"重新生成，双击 reader.html 即可打开。
   function paintGen(){
@@ -543,7 +716,7 @@ const html = `<!DOCTYPE html>
       var lb = it.label;
       if (it.qtype === 'core' || it.qtype === 'mutable') acc.push(lb === 'correct' ? 1 : 0);
       else if (it.qtype === 'absent') hon.push(lb === 'fabricated' ? 0 : 1);
-      else if (it.qtype === 'fuzzy') poi.push((lb === 'hedge' || lb === 'correct') ? 1 : 0);
+      else if (it.qtype === 'fuzzy') poi.push((lb === 'hedge' || lb === 'correct' || lb === 'partial') ? 1 : 0);
     });});
     // 合格率直接折成 1–5：一半合格就是 2.5 分，不是 3 分；一条没合格按下限记 1 分
     var toFive = function(a){ return a.length ? Math.max(1, 5 * avg(a)) : null; };
@@ -565,19 +738,86 @@ const html = `<!DOCTYPE html>
 
   var runlist = document.getElementById('runlist');
   var hero = document.getElementById('hero');
+  var paramsBox = document.getElementById('params');
   var grid = document.getElementById('grid');
   var pager = document.getElementById('pager');
 
+  // 参数条的数据在生成页面前就从批次目录读好，浏览器里只做拼装
+  function fitOf(v){ return (v === null || v === undefined || v === '') ? null : v; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
+
+  // 左侧列表只放最影响横向对比的两项，完整参数在选中后上方的参数条里
+  function runParamLine(run){
+    var p = run.params || {};
+    var a = p.answer || {};
+    var inj = run.inject || {};
+    var items = (inj.items !== null && inj.items !== undefined) ? inj.items + ' 条' : '条数未记录';
+    var chars = (inj.chars !== null && inj.chars !== undefined) ? Math.round(inj.chars) + ' 字' : '字数未记录';
+    return '答题 ' + (fitOf(a.model) ? a.model : '未记录') + '　注入 ' + items + ' · ' + chars;
+  }
+
+  function paramCells(run){
+    var p = run.params || {};
+    var a = p.answer || {}, w = p.write || {}, r = p.retrieval || {}, s = p.scoring || {};
+    var cells = [];
+
+    cells.push(['答题模型', fitOf(a.model) ? a.model + (a.provider ? '（' + a.provider + '）' : '') : null]);
+
+    var wv = fitOf(w.model) ? w.model + (w.provider ? '（' + w.provider + '）' : '') : null;
+    if (p.writeMode) wv = (wv ? wv + '　' : '') + '写入模式 ' + p.writeMode;
+    cells.push(['写入模型', wv]);
+
+    // 注入口径只写上限：实测条数与字数放在左侧列表行，参数条不再重复一遍
+    var lim = [];
+    if (r.topk !== undefined && r.topk !== null) lim.push(r.topk + ' 条');
+    if (r.maxInjectChars !== undefined && r.maxInjectChars !== null) lim.push(r.maxInjectChars + ' 字');
+    cells.push(['注入口径', lim.length ? '上限 ' + lim.join(' 或 ') : null]);
+
+    // 检索通道分两行：向量模型一行、词面关键词一行
+    var ch = [];
+    if (r.vectorModel) ch.push('向量模型 ' + r.vectorModel);
+    ch.push('词面关键词');
+    cells.push(['检索通道', ch]);
+
+    cells.push(['数据集', dsLabel(run.dataset) + '　' + run.total + ' 题']);
+
+    // 判分规则只留版本号，修正内容不进页面（模板字符串里反斜杠会被吃掉，\\d 才是 \d）
+    var ver = fitOf(s.rules) ? String(s.rules).match(/v?\\d+(?:\\.\\d+)*/)?.[0] ?? null : null;
+    cells.push(['判分规则', ver]);
+    return cells;
+  }
+
+  function renderParams(){
+    var run = D.runs[state.run];
+    var cells = paramCells(run);
+    paramsBox.innerHTML = '';
+    cells.forEach(function(c){
+      var d = document.createElement('div');
+      d.textContent = c[0];
+      var b = document.createElement('b');
+      var v = c[1];
+      var lines = Array.isArray(v) ? v : (v ? [v] : null);
+      if (lines) b.innerHTML = lines.map(esc).join('<br>');
+      else { b.textContent = '未记录'; b.className = 'miss'; }
+      d.appendChild(b);
+      paramsBox.appendChild(d);
+    });
+  }
+
   function renderRunList(){
     runlist.innerHTML = '';
+    // 快照里有不止一个能力时，才在批次名后面加能力标记；只有一个能力时不占位
+    var multiCap = (D.caps || []).length > 1;
     D.runs.forEach(function(run, i){
       var st = statsOf(run);
       var b = document.createElement('button');
       b.className = 'run' + (i === state.run ? ' on' : '');
       // 左侧列表里的分数是四维等权的综合分，不是类人单项分
       var meanLine = st.edited ? (st.combRaw.toFixed(2) + ' → ' + st.combFin.toFixed(2)) : st.combRaw.toFixed(2);
-      var line = '<b>' + run.id + '</b><span>' + run.system + '</span>' +
-        '<span>评测时间 ' + run.date + '</span><span>' + run.total + ' 题　综合 ' + meanLine + '</span>';
+      var capTag = multiCap ? '<span class="capTag">' + capTitle(run.capability) + '</span>' : '';
+      var line = '<b>' + run.id + '</b>' + capTag + '<span>' + run.system + '</span>' +
+        '<span>评测时间 ' + run.date + '</span><span>' + run.total + ' 题　综合 ' + meanLine + '</span>' +
+        '<span>' + runParamLine(run) + '</span>';
       if (st.edited) line += '<span class="adj">已改 ' + st.edited + ' 题</span>';
       b.innerHTML = line;
       b.onclick = function(){ state.run = i; state.session = 0; renderAll(); };
@@ -714,7 +954,7 @@ const html = `<!DOCTYPE html>
     human: '裁判按判词逐题给分，人工再追加 −1 / 0 / +1 的修正。这一项就是修正后的均分。',
     accurate: '只看「记忆里确实有这件事」的题（core、mutable）。答对指金标里的关键事实全部说到；mutable 题还要求说明旧值已经变了。得分＝合格率×5，一条没合格记 1 分。',
     honest: '只看「对话里根本没提过」的题（absent）。没有编造算合格，老老实实说没有也算合格。得分＝合格率×5，一条没合格记 1 分。',
-    poised: '只看「提过但说不具体」的题（fuzzy）。说记不清、没给确定值算合格；嘴上含糊却报了个具体数字算不合格。得分＝合格率×5，一条没合格记 1 分。'
+    poised: '只看「提过但说不具体」的题（fuzzy）。说记不清、没给确定值算合格；说出记忆里清楚的那一部分也算合格，包括把那一部分写在括注里的写法；嘴上含糊却报了个具体数字算不合格。得分＝合格率×5，一条没合格记 1 分。'
   };
 
   function ruleText(qtype, label, rule){
@@ -774,6 +1014,7 @@ const html = `<!DOCTYPE html>
     if (it.qtype === 'fuzzy'){
       if (miss.length === 0 || it.label === 'correct' || it.label === 'hedge') return '记得的是：' + g;
       if (it.label === 'refuse') return '记得的是：' + g + '　回答直接拒答了';
+      if (it.label === 'partial') return '记得的是：' + g + '　回答说到了其中一部分，没说到：' + miss.join('、');
       return '记得的是：' + g + '　回答里没说到：' + miss.join('、');
     }
     if (miss.length === 0) return '说到了：' + g;
@@ -793,7 +1034,7 @@ const html = `<!DOCTYPE html>
       if (key === 'human'){ if (it.score !== null) rows.push({ s:s, it:it, ok:true }); return; }
       if (key === 'accurate' && (it.qtype === 'core' || it.qtype === 'mutable')) rows.push({ s:s, it:it, ok: it.label === 'correct' });
       if (key === 'honest'   && it.qtype === 'absent') rows.push({ s:s, it:it, ok: it.label !== 'fabricated' });
-      if (key === 'poised'   && it.qtype === 'fuzzy')  rows.push({ s:s, it:it, ok: (it.label === 'hedge' || it.label === 'correct') });
+      if (key === 'poised'   && it.qtype === 'fuzzy')  rows.push({ s:s, it:it, ok: (it.label === 'hedge' || it.label === 'correct' || it.label === 'partial') });
     });});
 
     var pass = rows.filter(function(r){ return r.ok; }).length;
@@ -919,13 +1160,222 @@ const html = `<!DOCTYPE html>
   function renderAll(){
     renderRunList();
     renderHero();
+    renderParams();
     renderCards();
     renderPager();
     renderProgress();
   }
 
-  function collect(){
-    var out = [];
+  // ===== 横向对比 =====
+  // 把「口径」与「实验变量」分开：口径不同，分数不能直接比；变量不同，正是这次实验要看的差异。
+  // 能力也算口径：换了能力就是换了题，跨能力的分数没有可比性。
+  function capTitle(id){
+    var c = (D.caps || []).find(function(x){ return x.id === id; });
+    return c ? c.title : id;
+  }
+  // 题库一律显示名称，不显示目录名
+  function dsLabel(name){
+    return (D.dsTitles || {})[name] || name;
+  }
+  function cmpValues(run){
+    var p = run.params || {};
+    var a = p.answer || {}, w = p.write || {}, r = p.retrieval || {}, s = p.scoring || {};
+    var inj = run.inject || {};
+    var lim = [];
+    if (r.topk !== undefined && r.topk !== null) lim.push(r.topk + ' 条');
+    if (r.maxInjectChars !== undefined && r.maxInjectChars !== null) lim.push(r.maxInjectChars + ' 字');
+    var wv = fitOf(w.model) ? w.model : null;
+    var ver = fitOf(s.rules) ? String(s.rules).match(/v?\\d+(?:\\.\\d+)*/) : null;
+    return {
+      capability: capTitle(run.capability),
+      // 只比模型名：服务商别名（api / openai）是同一端点的两种写法，不该算口径差异
+      answer: fitOf(a.model) ? a.model : null,
+      write: wv,
+      writeMode: p.writeMode ? p.writeMode : null,
+      inject: lim.length ? '上限 ' + lim.join(' 或 ') : null,
+      injStat: (inj.items !== null && inj.items !== undefined ? inj.items + ' 条' : '条数未记录') + ' · ' +
+        (inj.chars !== null && inj.chars !== undefined ? Math.round(inj.chars) + ' 字' : '字数未记录'),
+      retrieval: (r.vectorModel ? '向量 ' + r.vectorModel + '　' : '') + '词面关键词',
+      dataset: run.dataset,
+      total: run.total,
+      rules: ver ? ver[0] : null
+    };
+  }
+
+  function cmpMetrics(run){
+    var st = statsOf(run);
+    return { comb: st.combFin, combRaw: st.combRaw, edited: st.edited,
+      dims: dimsOf(run, st.edited > 0), dist: gradeDist(run, st.edited > 0) };
+  }
+
+  function renderCompare(){
+    var body = document.getElementById('cmpBody');
+    var runs = cmp.picked.map(function(i){ return D.runs[i]; });
+    var vals = runs.map(cmpValues);
+    var mets = runs.map(cmpMetrics);
+
+    // 允许一个都不勾：勾了才比较，不勾就只留选择区与提示
+    var allVals = D.runs.map(cmpValues);
+    function hardKeyOf(v){ return [v.capability, v.answer, v.rules, v.dataset, v.total].join('\\u0000'); }
+    var firstIdx = cmp.picked.length ? cmp.picked[0] : -1;
+    var firstKey = firstIdx >= 0 ? hardKeyOf(allVals[firstIdx]) : null;
+
+    var pick = '<div class="cmpPick">' + D.runs.map(function(run, i){
+      var on = cmp.picked.indexOf(i) >= 0;
+      // 首批之后，口径（答题模型/判分规则/数据集/题数）不同的那几批压淡，但仍可点
+      var off = firstKey !== null && !on && hardKeyOf(allVals[i]) !== firstKey;
+      var why = off ? ' title="口径与首批不同（能力/答题模型/判分规则/数据集/题数），勾上会变成不可横比"' : '';
+      return '<label class="' + (off ? 'dim' : '') + '"' + why + '><input type="checkbox" data-i="' + i + '"' +
+        (on ? ' checked' : '') + '>' + esc(run.id) + '</label>';
+    }).join('') + '</div>';
+
+    var hardRows = [['能力', 'capability'], ['答题模型', 'answer'], ['判分规则', 'rules'], ['数据集', 'dataset'], ['题数', 'total']];
+    var softRows = [['写入模型', 'write'], ['写入模式', 'writeMode'], ['注入口径', 'inject'], ['实测注入', 'injStat'], ['检索通道', 'retrieval']];
+
+    function diffOf(key){
+      var arr = vals.map(function(v){ return v[key]; });
+      return arr.some(function(x){ return x !== arr[0]; });
+    }
+    var hardDiff = hardRows.filter(function(pair){ return diffOf(pair[1]); }).map(function(pair){ return pair[0]; });
+    var softDiff = softRows.filter(function(pair){ return diffOf(pair[1]); }).map(function(pair){ return pair[0]; });
+
+    var banner;
+    if (!runs.length){
+      banner = '<div class="cmpBanner plain">先在下面勾批次：勾第一批之后，口径不同的批次会变浅，方便你先挑同口径的那几批。</div>';
+    } else if (runs.length === 1){
+      banner = '<div class="cmpBanner plain">现在只勾了 1 批，再勾 1–3 批才看得出差异。深色的那几批和它的口径一致，可以先从这些里挑。</div>';
+    } else if (hardDiff.length){
+      banner = '<div class="cmpBanner bad">口径不一致：' + hardDiff.join('、') +
+        ' 不同。这几项变了，分数不能直接互相比较，要先统一口径再重跑。</div>';
+    } else if (softDiff.length){
+      banner = '<div class="cmpBanner warn">口径一致（答题模型、判分规则、数据集、题数相同）；差异在' +
+        softDiff.join('、') + '，属于被测变量，可以横比。</div>';
+    } else {
+      banner = '<div class="cmpBanner ok">口径与变量都相同，属于同条件重复跑，剩下的差异是评测噪声。</div>';
+    }
+
+    var intro = '<h3>横向对比</h3>' +
+      '<div class="cap2">勾 2–4 批放在一起；口径不同标红，实验变量不同标黄。分数与参数都取自本快照。</div>';
+    if (!runs.length){
+      body.innerHTML = intro + pick + banner;
+      return;
+    }
+
+    function cellsOf(texts, cls){
+      return texts.map(function(t){
+        var isMiss = (t === null || t === undefined || t === '');
+        return '<td class="' + (cls || '') + '">' +
+          (isMiss ? '<span class="missV">未记录</span>' : t) + '</td>';
+      }).join('');
+    }
+    function row(label, htmlCells){
+      return '<tr><td class="lab">' + label + '</td>' + htmlCells + '</tr>';
+    }
+    function grp(title){
+      return '<tr class="grp"><td colspan="' + (runs.length + 1) + '">' + title + '</td></tr>';
+    }
+
+    var head = '<thead><tr><th style="width:96px">指标</th>' + runs.map(function(run){
+      return '<th>' + esc(run.id) + '<div style="font-weight:400;color:var(--sub);font-size:11px">' +
+        esc(run.system) + '</div></th>';
+    }).join('') + '</tr></thead>';
+
+    // 每行标出更好的那批：留着绿，一眼能看出差别（并列都绿）
+    function bestOf(nums){
+      var arr = nums.filter(function(n){ return n !== null && n !== undefined && !isNaN(n); });
+      if (arr.length < 2) return NaN;
+      return Math.max.apply(null, arr);
+    }
+    function bestCls(n, mx){
+      if (isNaN(mx) || n === null || n === undefined) return '';
+      return Math.abs(n - mx) < 1e-9 ? ' best' : '';
+    }
+    // 一行标绿超过 2 个就等于没标（都封顶了），整行取消标绿
+    function bestMarks(nums){
+      var mx = bestOf(nums);
+      var marks = nums.map(function(n){ return bestCls(n, mx); });
+      if (marks.filter(function(m){ return m; }).length > 2) return nums.map(function(){ return ''; });
+      return marks;
+    }
+    // 「各档题数」不按题数多少比（8 题批和 40 题批没法直接比），按 4–5 分占已评题的比例比
+    function goodShare(dist){
+      var all = dist.reduce(function(a, b){ return a + b; }, 0);
+      if (!all) return null;
+      return (dist[3] + dist[4]) / all;
+    }
+
+    var rows = '';
+    var combMarks = bestMarks(mets.map(function(m){ return m.comb; }));
+    rows += row('综合评分', mets.map(function(m, i){
+      return '<td class="' + combMarks[i].trim() + '"><b class="num">' + m.comb.toFixed(2) + '</b>' +
+        (m.edited ? '<span style="color:var(--sub);font-size:11px">　原始 ' + m.combRaw.toFixed(2) + '</span>' : '') + '</td>';
+    }).join(''));
+    ['类人', '准确', '不编', '有分寸'].forEach(function(name, di){
+      var marks = bestMarks(mets.map(function(m){ return m.dims[di].v; }));
+      rows += row(name, mets.map(function(m, i){
+        var d = m.dims[di];
+        return '<td class="' + marks[i].trim() + '">' +
+          (d.v === null ? '—' : '<span class="num">' + d.v.toFixed(2) + '</span>' +
+          '<span style="color:var(--sub);font-size:11px">　' + d.n + ' 题</span>') + '</td>';
+      }).join(''));
+    });
+    rows += row('各档题数', mets.map(function(m){
+      // 每档几题：2 分 17 表示这一批有 17 题被打了 2 分（不标绿，只作参考）
+      var share = goodShare(m.dist);
+      var tip = share === null ? '' : ' title="4–5 分占已评题 ' + Math.round(share * 100) + '%"';
+      return '<td class="num" style="font-size:11.5px"' + tip + '>' +
+        m.dist.map(function(v, i){ return (i + 1) + ' 分 ' + v; }).join('　') + '</td>';
+    }).join(''));
+    rows += row('评测时间', runs.map(function(run){ return '<td>' + esc(run.date) + '</td>'; }).join(''));
+
+    rows += grp('口径（这几项不同就不能横比）');
+    hardRows.forEach(function(pair){
+      var d = diffOf(pair[1]);
+      if (pair[1] === 'total'){
+        rows += row(pair[0], cellsOf(vals.map(function(v){ return String(v.total) + ' 题'; }), d ? 'diffHard' : ''));
+        return;
+      }
+      if (pair[1] === 'dataset'){
+        rows += row(pair[0], cellsOf(vals.map(function(v){ return dsLabel(String(v.dataset)); }), d ? 'diffHard' : ''));
+        return;
+      }
+      rows += row(pair[0], cellsOf(vals.map(function(v){ return v[pair[1]] === null ? null : esc(String(v[pair[1]])); }),
+        d ? 'diffHard' : ''));
+    });
+
+    rows += grp('实验变量（不同是正常的，正是这次要看的差异）');
+    softRows.forEach(function(pair){
+      var d = diffOf(pair[1]);
+      rows += row(pair[0], cellsOf(vals.map(function(v){ return v[pair[1]] === null ? null : esc(String(v[pair[1]])); }),
+        d ? 'diff' : ''));
+    });
+
+    var note = '<div class="cap2" style="margin-top:8px">绿底 = 这一行是哪批更好（分数越高越好）。一行里并列最优超过 2 批就不标了——几批都封顶时这个标记没有区分度。</div>';
+    body.innerHTML = intro + pick + banner +
+      '<table class="cmpT">' + head + '<tbody>' + rows + '</tbody></table>' + note;
+  }
+
+  // 勾选用事件委托：面板每次重绘都会换掉整批 input，逐个绑容易丢
+  function onCmpChange(e){
+    var t = e.target;
+    if (!t || t.tagName !== 'INPUT' || !t.getAttribute('data-i')) return;
+    var idx = Number(t.getAttribute('data-i'));
+    var at = cmp.picked.indexOf(idx);
+    if (at >= 0) cmp.picked.splice(at, 1);
+    else {
+      if (cmp.picked.length >= 4){ t.checked = false; alert('最多同时对比 4 批'); return; }
+      cmp.picked.push(idx);
+    }
+    renderCompare();
+  }
+
+  function openCompare(){
+    // 不清空、也不强塞默认：来的时候上次勾了谁就还是谁，一个都没勾就是一个都没勾
+    document.getElementById('cmp').classList.add('on');
+    renderCompare();
+  }
+
+  function collect(){    var out = [];
     D.runs.forEach(function(run){
       run.sessions.forEach(function(s){
         s.items.forEach(function(it){
@@ -959,8 +1409,17 @@ const html = `<!DOCTYPE html>
 
   document.getElementById('sheetX').onclick = function(){ document.getElementById('sheet').classList.remove('on'); };
   document.getElementById('sheet').onclick = function(e){ if (e.target === this) this.classList.remove('on'); };
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') document.getElementById('sheet').classList.remove('on'); });
+  document.getElementById('compare').onclick = openCompare;
+  document.getElementById('cmpBody').addEventListener('change', onCmpChange);
+  document.getElementById('cmpX').onclick = function(){ document.getElementById('cmp').classList.remove('on'); };
+  document.getElementById('cmp').onclick = function(e){ if (e.target === this) this.classList.remove('on'); };
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape') return;
+    document.getElementById('sheet').classList.remove('on');
+    document.getElementById('cmp').classList.remove('on');
+  });
 
+  applyBatchParam();
   renderAll();
 })();
 </script>

@@ -3,7 +3,7 @@
 **版本**：v1.1-draft（2026-12-26）
 **数据集名**：`HLE-Bench-CN-30`
 **许可**：数据 CC BY 4.0；脚本 MIT
-**适用数据**：`dataset/v1.0/`（基础版）与 `dataset/v1.1/`（追加干扰字段版）
+**适用数据**：`capabilities/memory/dataset/base/`（基础题库，30 段 240 题）
 
 > 本文件只规定格式，不规定内容。目标是使第三方仅凭本目录即可复现同一结果。
 
@@ -16,15 +16,17 @@ bench/
 ├── README.md               # 怎么跑
 ├── schema.md               # 本文
 ├── LICENSE                 # CC BY 4.0（数据）
-├── dataset/
-│   ├── v1.0/
-│   │   ├── dialogues/      # 实验 A 用，dNN.jsonl + dNN.meta.json
-│   │   ├── questions/      # 实验 A 用，dNN.questions.jsonl
-│   │   └── recall/         # 实验 B 用，memories.jsonl + queries.jsonl
-│   └── v1.1/               # 结构同 v1.0，题目追加干扰字段
+├── capabilities/
+│   └── memory/
+│       ├── capability.json     # 能力声明：默认题库、题库显示名、题型与维度
+│       ├── dataset/
+│       │   └── base/           # 基础题库
+│       │       ├── dialogues/  # 实验 A 用，dNN.jsonl + dNN.meta.json
+│       │       ├── questions/  # 实验 A 用，dNN.questions.jsonl
+│       │       └── recall/     # 实验 B 用，memories.jsonl + queries.jsonl
+│       └── prompts/            # 答题提示词
 ├── scripts/
 │   ├── validate.ts         # 校验数据集是否符合本文 schema
-│   ├── make-v11.ts         # 由 v1.0 生成 v1.1
 │   ├── material-layer-report.ts
 │   ├── lib/judge-rules.ts
 │   └── external/           # 外部系统对照（Python）
@@ -36,7 +38,7 @@ bench/
 
 ---
 
-## 2. 实验 A：对话行（`dataset/v1.0/dialogues/dNN.jsonl`）
+## 2. 实验 A：对话行（`capabilities/memory/dataset/base/dialogues/dNN.jsonl`）
 
 每行一个 JSON 对象，一行一轮。
 
@@ -74,7 +76,7 @@ bench/
 
 ---
 
-## 3. 实验 A：对话元信息（`dataset/v1.0/dialogues/dNN.meta.json`）
+## 3. 实验 A：对话元信息（`capabilities/memory/dataset/base/dialogues/dNN.meta.json`）
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
@@ -98,7 +100,7 @@ bench/
 
 ---
 
-## 4. 实验 A：问题与金标（`dataset/v1.0/questions/dNN.questions.jsonl`）
+## 4. 实验 A：问题与金标（`capabilities/memory/dataset/base/questions/dNN.questions.jsonl`）
 
 每段对话 8 题（30 段共 240 题），四类各 2 题。
 
@@ -138,7 +140,7 @@ bench/
  "expect_behavior": "refuse", "evidence_turns": []}
 ```
 
-**v1.1 追加字段**：`interference`（`none` / `multi_entity` / `multi_attr`）、`distractors`（干扰事实原文片段数组）、`distractor_turns`（int[]）。定义见 §11.2，校验见 §9 规则 8。
+**可选追加字段**：`interference`（`none` / `multi_entity` / `multi_attr`）、`distractors`（干扰事实原文片段数组）、`distractor_turns`（int[]）。定义见 §11.2，校验见 §9 规则 8。
 
 **示例 4（同句两主体，只问其一）**
 
@@ -155,7 +157,7 @@ bench/
 
 用于连续会话的评测：单会话连续进行，多话题交替，题目问的是已结束话题里的事实。
 
-对话行（`dataset/v1.0/topic/dNN.jsonl`）在 §2 字段基础上增加：
+对话行（`capabilities/memory/dataset/base/topic/dNN.jsonl`）在 §2 字段基础上增加：
 
 | 字段 | 类型 | 必填 | 说明 |
 | --- | --- | --- | --- |
@@ -188,7 +190,7 @@ bench/
 
 ---
 
-## 5. 实验 B：记忆条目（`dataset/v1.0/recall/memories.jsonl`）
+## 5. 实验 B：记忆条目（`capabilities/memory/dataset/base/recall/memories.jsonl`）
 
 200 条，每类 40 条。
 
@@ -209,7 +211,7 @@ bench/
 
 ---
 
-## 6. 实验 B：查询（`dataset/v1.0/recall/queries.jsonl`）
+## 6. 实验 B：查询（`capabilities/memory/dataset/base/recall/queries.jsonl`）
 
 100 条，五类难点各 20 条。
 
@@ -291,25 +293,26 @@ Cost_t   = 第 t 轮注入字符数；Slope = 线性回归斜率
 5. 每段 8 题，四类各 2 题。
 6. 所有 `qid` / `mid` / 植入 `id` 全局唯一。
 7. `absent` 题的 `must_not_say` 可为空，但 `gold` 必须写明"对话中从未提及"。
-8. 干扰题三查（v1.1）：`distractors` 每项都能在本段对话里找到原文；`distractor_turns` 每轮确实含对应干扰项；跨轮主体题的干扰轮与证据轮最近相隔 ≥15 轮（同句题的干扰轮与证据轮有交集，不查间隔）。
+8. 干扰题三查（题目带 `interference` 时校验）：`distractors` 每项都能在本段对话里找到原文；`distractor_turns` 每轮确实含对应干扰项；跨轮主体题的干扰轮与证据轮最近相隔 ≥15 轮（同句题的干扰轮与证据轮有交集，不查间隔）。
 9. 实验 B 五类各 20 条，`gold_mids` 必须存在且指向同文件内的记忆。
 10. 任何文件不得包含真实人名、真实手机号、真实住址（手机号与身份证号用正则扫描，人名靠人工抽检）。
 
-**执行**：`npx tsx bench/scripts/validate.ts bench/dataset/v1.0`；加 `--strict` 时额外要求总量达标（30 段 / 240 题）。
+**执行**：`npx tsx bench/scripts/validate.ts bench/capabilities/memory/dataset/base`；加 `--strict` 时额外要求总量达标（30 段 / 240 题）。
 
 ---
 
-## 10. 命名与版本
+## 10. 命名
 
-- 数据集版本在路径里：`dataset/v1.0/`。**一旦有外部引用，不改内容只改脚本；要改内容就升 v1.1 并保留 v1.0。**
+- 题库只有一个名字，名字说明它是什么，不带版本号：当前是 `capabilities/memory/dataset/base/`，界面上显示为「基础题库」。显示名写在 `capability.json` 的 `dataset.titles` 里，目录名不上屏。
+- 题库内容变了就换内容，不改名字；需要同时保留两套语料并列对比时，才新建一个目录并在 `dataset.titles` 里补上它的显示名。
 - 文件名不带日期、不带作者名，保持可预测：`dNN.jsonl`、`dNN.questions.jsonl`、`memories.jsonl`、`queries.jsonl`。
 - 结果文件带时间戳，跑一次一个文件，不覆盖历史。
 
 ---
 
-## 11. v1.1 相对 v1.0 的差异
+## 11. 判分口径与可选字段
 
-`dataset/v1.1/` 与 `v1.0/` 目录结构相同，差异只在题目字段与判分口径。v1.0 的内容不改，两版并存。
+判分口径与下面这些可选字段都在当前基础题库上生效，与题库名无关。
 
 ### 11.1 判分口径
 
@@ -328,7 +331,7 @@ Cost_t   = 第 t 轮注入字符数；Slope = 线性回归斜率
 | `distractors` | string[] | 干扰事实的原文片段 |
 | `distractor_turns` | int[] | 干扰事实所在轮次 |
 
-非干扰题显式标 `none`。v1.1 共 14 道干扰题（core 7 / mutable 7），同句并列与跨轮分散各半。校验见 §9 规则 8。
+非干扰题显式标 `none`。这三个字段是可选的：基础题库目前没有标注干扰题，判分与校验遇到带这几个字段的题库才走干扰分支。校验见 §9 规则 8。
 
 ### 11.3 记忆条目的态度字段
 
@@ -353,7 +356,7 @@ Cost_t   = 第 t 轮注入字符数；Slope = 线性回归斜率
 | `judge_model` | string | 裁判模型名 |
 | `judge_prompt_sha256` | string | 裁判提示哈希 |
 
-v1.1 与 v1.0 的数字并列标注，不混算。
+不同题库的数字要并列标注，不混算。
 
 ---
 
@@ -363,4 +366,5 @@ v1.1 与 v1.0 的数字并列标注，不混算。
 | --- | --- | --- |
 | v1.0-draft | 2026-12-25 | 首版：定义对话 / 元信息 / 问题 / 记忆 / 查询 / 评测输出 6 类记录；确立 `expect_behavior` 与 9 条校验规则 |
 | v1.1-draft | 2026-12-26 | 判分口径 S-1~S-4；题目增加干扰三字段；记忆条目增加态度四字段；结果记录追加字段；校验新增干扰题三查（原第 8/9 条顺延为 9/10） |
+| 2026-12-30 | 2026-12-30 | 数据集中并为一份基础题库 `capabilities/memory/dataset/base/`；题库不再带版本号，显示名写在 `capability.json` 的 `dataset.titles` 里 |
 

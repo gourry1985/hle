@@ -2,8 +2,8 @@
  * 校验 HLE-Bench-CN-30 数据集是否符合 bench/schema.md 的规定。
  *
  * 用法：
- *   npx tsx bench/scripts/validate.ts bench/dataset/v1.0
- *   npx tsx bench/scripts/validate.ts bench/dataset/v1.0 --strict   # 额外要求总量达标（30 段 / 240 题）
+ *   npx tsx bench/scripts/validate.ts bench/capabilities/memory/dataset/v1.0
+ *   npx tsx bench/scripts/validate.ts bench/capabilities/memory/dataset/v1.0 --strict   # 额外要求总量达标（30 段 / 240 题）
  *
  * 退出码：0 = 无错误（可有警告）；1 = 存在错误。
  * 只读脚本，不修改任何数据文件。
@@ -69,7 +69,7 @@ const warn = (m: string): void => {
   warnings.push(m);
 };
 
-const root = process.argv[2] ?? 'bench/dataset/v1.0';
+const root = process.argv[2] ?? 'bench/capabilities/memory/dataset/v1.0';
 const strict = process.argv.includes('--strict');
 // 对照实验用子集数据集（如 5 段指代版），总量校验不适用
 const partial = process.argv.includes('--partial');

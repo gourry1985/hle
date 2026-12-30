@@ -4,7 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ROOT = 'bench/dataset/v2.0';
+const ROOT = 'bench/capabilities/memory/dataset/base';
 
 interface Turn { turn: number; role: string; content: string }
 

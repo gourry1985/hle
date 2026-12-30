@@ -1,6 +1,20 @@
 node_modules/
-bench/results/
-bench/config/models.json
 *.log
 .DS_Store
 Thumbs.db
+
+# 本机跑批产物与报告：只留本地，不进版本库
+bench/results/
+
+# 含密钥的模型配置
+bench/config/models.json
+
+# 题库写作过程中的场景改写稿
+bench/capabilities/*/dataset/draft-*.md
+
+# 私有适配器：接的是本机上自己的被测系统，只留本地
+bench/adapters/living-memory/
+
+# 外部系统对照脚本的临时探测产物
+bench/scripts/external/tmp*
+bench/scripts/external/mf-probe-temp/

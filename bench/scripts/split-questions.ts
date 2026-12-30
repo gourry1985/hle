@@ -8,7 +8,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const SRC = 'bench/scripts/qsrc';
-const OUT = 'bench/dataset/v2.0/questions';
+const OUT = 'bench/capabilities/memory/dataset/base/questions';
 const TYPES = ['core', 'mutable', 'fuzzy', 'absent'] as const;
 
 // fuzzy 的口径是「对象已在对话出现、但回答所需的要素只覆盖一部分，或原文本身就未定」。

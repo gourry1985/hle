@@ -6,7 +6,7 @@
  *
  * 用法：
  *   npx tsx bench/scripts/relabel.ts \
- *     --dataset bench/dataset/v1.0 \
+ *     --dataset bench/capabilities/memory/dataset/v1.0 \
  *     --records bench/results/<批次>/records/d01.jsonl [更多…]
  */
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -26,7 +26,7 @@ const many = (name: string): string[] => {
   return out;
 };
 
-const datasetDir = resolve(one('dataset', 'bench/dataset/v1.0'));
+const datasetDir = resolve(one('dataset', 'bench/capabilities/memory/dataset/v1.0'));
 const files = many('records');
 const judgedFiles = many('judged');
 if (files.length === 0) throw new Error('至少给一个 --records 文件');
@@ -68,7 +68,10 @@ for (const file of files) {
     const q = qmap.get(r.qid);
     if (!q) continue;
     const before = r.label ?? null;
-    const v = judgeByRule(q, r.answer ?? '');
+    // 注入的条目原文：判「编造」时要用它区分「复述原文里的数字」与「自己造数字」
+    const retrieved = (r as { retrieved?: unknown; inject_items?: unknown }).retrieved;
+    const context = Array.isArray(retrieved) ? retrieved.filter((x) => typeof x === 'string').join('\n') : '';
+    const v = judgeByRule(q, r.answer ?? '', context);
     // 规则判不了的题（多为中英混写导致金标对不上），用外部脚本自带的判决兜底，
     // 没有外部判决就保留原标签
     const ext = (r as { external_verdict?: string | null }).external_verdict ?? null;

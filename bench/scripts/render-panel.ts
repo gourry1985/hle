@@ -8,7 +8,7 @@
  *   npx tsx bench/scripts/render-panel.ts \
  *     --judged bench/results/20261227-d01d02/judged/d01/judged.jsonl \
  *     --judged bench/results/20261227-d01d02/judged/d02/judged.jsonl \
- *     --dataset bench/dataset/v1.0 \
+ *     --dataset bench/capabilities/memory/dataset/v1.0 \
  *     --out bench/results/20261227-d01d02/panel.html \
  *     --title "HLE 首轮试评"
  */
@@ -63,7 +63,7 @@ const judgedPaths = takeAll('judged').map((p) => resolve(p));
 if (judgedPaths.length === 0) throw new Error('至少给一个 --judged');
 for (const p of judgedPaths) if (!existsSync(p)) throw new Error(`找不到判分产物：${p}`);
 
-const datasetDir = resolve(one('dataset', 'bench/dataset/v1.0'));
+const datasetDir = resolve(one('dataset', 'bench/capabilities/memory/dataset/v1.0'));
 const outPath = resolve(one('out', 'bench/results/panel.html'));
 const title = one('title', '记忆系统类人评测');
 

@@ -11,8 +11,8 @@ import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { enHit, goldTokens, judgeByRule, norm, softNorm, type Question } from './lib/judge-rules.js';
 
-const SRC = 'bench/dataset/v2.0';
-const OUT = 'bench/dataset/v2.0-ling';
+const SRC = 'bench/capabilities/memory/dataset/base';
+const OUT = 'bench/capabilities/memory/dataset/ling';
 const DIDS = ['d01', 'd02', 'd03', 'd04', 'd05'];
 
 const REWRITE: Record<string, Record<number, string>> = {

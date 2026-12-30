@@ -31,8 +31,8 @@ interface Turn {
   };
 }
 
-const ROOT = 'bench/dataset/v2.0';
-const SRC = 'bench/dataset';
+const ROOT = 'bench/capabilities/memory/dataset/base';
+const SRC = 'bench/capabilities/memory/dataset';
 
 // 需要搬运的草稿文件（顺序即 dNN 顺序）
 const FILES = [

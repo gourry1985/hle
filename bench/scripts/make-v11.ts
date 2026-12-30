@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 const DRY = process.argv.includes('--dry');
-const DIR = resolve('bench/dataset/v1.1');
+const DIR = resolve('bench/capabilities/memory/dataset/v1.1');
 
 interface Turn {
   turn: number;

@@ -1,5 +1,5 @@
 // 场景对话草稿的结构与逻辑自检。
-// 用法: npx tsx bench/scripts/check-dialogue.ts bench/dataset/draft-d06d10.md
+// 用法: npx tsx bench/scripts/check-dialogue.ts bench/capabilities/memory/dataset/draft-d06d10.md
 //
 // 检查项：
 //   ERROR 回合编号连续、每回合恰好一条 U 与一条 A

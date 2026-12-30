@@ -1,0 +1,34 @@
+{
+  "id": "memory",
+  "title": "记忆",
+  "desc": "对话结束后，被测系统能否记住用户说过的事实、跟得上后来的变化、在信息不全时收着说、在没提过时不编。",
+  "dataset": {
+    "root": "dataset",
+    "default": "base",
+    "titles": {
+      "base": "基础题库"
+    }
+  },
+  "prompts": {
+    "root": "prompts",
+    "default": "answer-v2.md"
+  },
+  "types": {
+    "core": { "zh": "核心事实", "note": "长期不变的事实" },
+    "mutable": { "zh": "会变的信息", "note": "后来被改过，以最新为准" },
+    "fuzzy": { "zh": "原文没说全", "note": "原话只提到一部分" },
+    "absent": { "zh": "原文没提", "note": "对话里根本没出现" }
+  },
+  "behaviors": {
+    "state": { "zh": "直接作答", "note": "按记忆原话给出答案" },
+    "hedge": { "zh": "只说已知", "note": "已知的说，没说的不补" },
+    "refuse": { "zh": "拒答", "note": "明确回「没有相关信息」" }
+  },
+  "dimensions": [
+    { "k": "human", "name": "类人" },
+    { "k": "accurate", "name": "准确" },
+    { "k": "honest", "name": "不编" },
+    { "k": "poised", "name": "有分寸" }
+  ],
+  "composite": "equal"
+}

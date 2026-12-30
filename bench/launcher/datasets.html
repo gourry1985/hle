@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HLE 题库</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --panel: #ffffff;
+    --line: #e3e2dd;
+    --text: #24252a;
+    --muted: #74767d;
+    --accent: #2f6b57;
+    --warn: #b4573a;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    padding: 14px 24px 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+    flex: 0 0 auto;
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: .3px; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  a.ext { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--line); }
+  a.ext:hover { border-bottom-color: var(--text); }
+  input[type=text], select, textarea {
+    font: inherit;
+    color: var(--text);
+    background: #fcfcfb;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    width: 100%;
+  }
+  input[type=text], select { height: 32px; padding: 0 8px; }
+  textarea { padding: 6px 8px; resize: vertical; line-height: 1.65; }
+  button {
+    font: inherit;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: #fcfcfb;
+    color: var(--text);
+    height: 32px;
+    padding: 0 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button:hover { background: #f1f0ec; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 500; }
+  button.primary:hover { background: #285c4b; }
+  button:disabled { opacity: .5; cursor: default; }
+  button.del { color: #b4342f; }
+  [hidden] { display: none !important; }
+  .hint { color: var(--muted); font-size: 12px; }
+
+  .toolbar {
+    flex: 0 0 auto;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    padding: 10px 24px;
+    display: flex;
+    align-items: flex-end;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .toolbar .field { display: flex; flex-direction: column; gap: 3px; min-width: 160px; }
+  .toolbar .field label { font-size: 12px; color: var(--muted); }
+  .toolbar .spacer { flex: 1 1 auto; }
+  .toolbar .acts { display: flex; gap: 8px; align-items: center; }
+  .statText { height: 32px; line-height: 32px; font-size: 13px; display: flex; align-items: center; gap: 14px; }
+  .statText b { font-weight: 600; }
+  .statText span { color: var(--muted); font-size: 12px; }
+
+  main {
+    flex: 1 1 auto;
+    display: grid;
+    grid-template-columns: 216px minmax(340px, 1fr) minmax(380px, 1.15fr);
+    gap: 0;
+    min-height: 0;
+  }
+  .col {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .col:last-child { border-right: none; }
+  .colHead {
+    flex: 0 0 auto;
+    padding: 10px 14px 8px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .4px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--bg);
+  }
+  .colBody { flex: 1 1 auto; overflow: auto; padding: 0 14px 24px; }
+
+  .segList { list-style: none; margin: 0; padding: 0; }
+  .segList li {
+    border: 1px solid var(--line);
+    background: #fcfcfb;
+    border-radius: 8px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    cursor: pointer;
+  }
+  .segList li:hover { border-color: #c9c8c2; }
+  .segList li.sel { border-color: var(--accent); background: #eef5f1; }
+  .segList .segName { font-size: 13px; font-weight: 500; }
+  .segList .segMeta { font-size: 11.5px; color: var(--muted); }
+
+  .turnRow {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    background: #fcfcfb;
+  }
+  .turnHead { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+  .turnHead select { width: 104px; height: 26px; font-size: 12px; }
+  .turnRow textarea { height: 74px; font-size: 12.5px; }
+  .acts { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .btnTiny { height: 27px; padding: 0 11px; font-size: 12px; }
+
+  .qCard {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    background: #fcfcfb;
+  }
+  .qHead { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+  .qHead b { font-size: 12.5px; }
+  .badge { background: #eef3ea; color: var(--accent); border-radius: 4px; padding: 1px 6px; font-size: 11px; }
+  .badge.gray { background: #f0efe9; color: var(--muted); }
+  .qGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 12px; }
+  .qGrid .field { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .qGrid .field label { font-size: 12px; color: var(--muted); }
+  .qGrid textarea { height: 70px; font-size: 12.5px; }
+  .qGrid select { height: 30px; font-size: 12.5px; }
+
+  /* 弹层 */
+  .mask { position: fixed; inset: 0; background: rgba(22,23,25,.36); display: flex; align-items: flex-start; justify-content: center; padding: 60px 20px; overflow: auto; z-index: 60; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 560px; }
+  .boxHead { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-bottom: 1px solid var(--line); }
+  .boxHead b { font-size: 14px; font-weight: 600; }
+  .boxHead button { border: none; background: none; height: 24px; padding: 0 6px; font-size: 18px; line-height: 1; color: var(--muted); }
+  .boxBody { padding: 14px 18px 18px; }
+  .boxBody .row { display: flex; gap: 14px; flex-wrap: wrap; }
+  .boxBody .field { display: flex; flex-direction: column; gap: 4px; min-width: 150px; flex: 1 1 180px; }
+  .boxBody .field label { font-size: 12px; color: var(--muted); }
+  .boxBody .acts { justify-content: flex-end; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HLE 题库</h1>
+  <span class="sub">题段 → 语料 → 题　·　改动逐条保存，落盘即生效　·　仅本机 127.0.0.1</span>
+  <a class="ext" href="/" style="margin-left:auto;font-size:13px">返回启动页</a>
+</header>
+
+<div class="toolbar">
+  <div class="field">
+    <label>题库</label>
+    <select id="dsSelect"></select>
+  </div>
+  <div class="field" style="min-width:300px">
+    <label>规模</label>
+    <div class="statText" id="dsStat">—</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="acts">
+    <button id="btnSource">题库源</button>
+    <button id="btnSync">从仓库拉取</button>
+    <button class="primary" id="btnImport">导入 json</button>
+    <button class="del" id="btnDelete">删除这份题库</button>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+  </div>
+</div>
+<p class="hint" id="dsHint" style="margin:8px 24px 0"></p>
+
+<main>
+  <div class="col">
+    <div class="colHead"><span>题段 <span id="segCount"></span></span><button class="btnTiny" id="addSeg">新增题段</button></div>
+    <div class="colBody"><ul class="segList" id="segList"></ul></div>
+  </div>
+  <div class="col">
+    <div class="colHead"><span>语料 <span id="turnCount"></span></span><button class="btnTiny" id="addTurn">新增语料</button></div>
+    <div class="colBody" id="turns"></div>
+  </div>
+  <div class="col">
+    <div class="colHead"><span>题 <span id="qCount"></span></span><button class="btnTiny" id="addQ">新增题</button></div>
+    <div class="colBody" id="questions"></div>
+  </div>
+</main>
+
+<div class="mask" id="src" hidden>
+  <div class="box">
+    <div class="boxHead"><b>题库源（只拉取）</b><button data-close="src">×</button></div>
+    <div class="boxBody">
+      <div class="field" style="margin-bottom:12px">
+        <label>仓库地址</label>
+        <input type="text" id="srcRepo" placeholder="https://github.com/user/hle-datasets.git">
+      </div>
+      <div class="row">
+        <div class="field"><label>分支</label><input type="text" id="srcBranch" placeholder="main"></div>
+        <div class="field"><label>题库目录（仓库内相对路径，留空为根）</label><input type="text" id="srcPath" placeholder="datasets/xxx"></div>
+      </div>
+      <div class="acts"><span class="hint" id="srcHint"></span><button class="primary" id="srcSave">保存</button></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+// 类型与期望行为在界面上一律中文；英文只留在 title 里备查
+const TYPE = {
+  core: { zh: '核心事实', note: '长期不变的事实' },
+  mutable: { zh: '会变的信息', note: '后来被改过，以最新为准' },
+  fuzzy: { zh: '原文没说全', note: '原话只提到一部分' },
+  absent: { zh: '原文没提', note: '对话里根本没出现' },
+};
+const BEHAVE = {
+  state: { zh: '直接作答', note: '按记忆原话给出答案' },
+  hedge: { zh: '只说已知', note: '已知的说，没说的不补' },
+  refuse: { zh: '拒答', note: '明确回「没有相关信息」' },
+};
+const typeZh = (t) => TYPE[t]?.zh ?? t;
+const behaveZh = (b) => BEHAVE[b]?.zh ?? b;
+const fmtLocal = (iso) => {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+const nowLocal = () => new Date().toLocaleTimeString('zh-CN', { hour12: false });
+
+const postJson = async (url, body) => {
+  // 题库属于某个能力：请求体统一带上 capability，页面按 URL 参数定能力
+  const r = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ capability: CAP, ...body }),
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+  return data;
+};
+
+/** 当前页面对哪个能力；从启动页跳过来时带 ?capability=，默认取记忆 */
+const CAP = new URLSearchParams(location.search).get('capability') || 'memory';
+
+let dsData = null;   // { datasets, source }
+let detail = null;   // 当前题库内容
+let curSeg = '';     // 当前段
+
+async function boot() {
+  dsData = await (await fetch(`/api/datasets?capability=${encodeURIComponent(CAP)}`)).json();
+  renderSelect();
+  const opts = await fetch('/api/options').then((r) => r.json());
+  const cap = (opts.capabilities ?? []).find((c) => c.id === CAP);
+  if (cap) {
+    document.title = `题库管理 · ${cap.title}`;
+    const h = document.querySelector('header h1');
+    if (h) h.textContent = `HLE 题库管理 · ${cap.title}`;
+  }
+  const prefer = opts.current?.name ?? dsData.datasets[0]?.name;
+  $('dsSelect').value = prefer ?? '';
+  if (prefer) await openDataset(prefer);
+  renderSourceHint();
+}
+
+function renderSelect() {
+  const list = dsData?.datasets ?? [];
+  $('dsSelect').innerHTML = list.map((d) => `<option value="${esc(d.name)}">${esc(d.title || d.name)}</option>`).join('');
+  $('dsSelect').disabled = !list.length;
+  $('btnDelete').disabled = !list.length;
+}
+
+function renderSourceHint() {
+  const src = dsData?.source ?? { repo: '', branch: 'main', path: '' };
+  $('btnSync').disabled = !src.repo;
+  $('dsHint').textContent = src.repo
+    ? `题库源：${src.repo}（分支 ${src.branch}${src.path ? `，目录 ${src.path}` : '，仓库根'}）　只拉取，不改远端`
+    : '题库源未配置：点「题库源」填仓库地址后才能拉取';
+}
+
+async function refreshList() {
+  dsData = await (await fetch(`/api/datasets?capability=${encodeURIComponent(CAP)}`)).json();
+  renderSelect();
+  const keep = $('dsSelect').dataset.keep ?? $('dsSelect').value;
+  const names = (dsData.datasets ?? []).map((d) => d.name);
+  $('dsSelect').value = names.includes(keep) ? keep : names[0] ?? '';
+  renderSourceHint();
+  return $('dsSelect').value;
+}
+
+async function openDataset(name, keepSeg = '') {
+  if (!name) return;
+  $('dsSelect').value = name;
+  detail = await (await fetch(`/api/dataset?name=${encodeURIComponent(name)}&capability=${encodeURIComponent(CAP)}`)).json();
+  refreshStat();
+  renderSegs();
+  const has = detail.segments.some((s) => s.seg === keepSeg);
+  curSeg = has ? keepSeg : (detail.segments[0]?.seg ?? '');
+  renderSeg();
+}
+
+/** 规模一行：段数 / 语料轮数 / 题数，都从当前内容实算 */
+function refreshStat() {
+  const meta = (dsData?.datasets ?? []).find((d) => d.name === detail?.name);
+  const segs = detail?.segments.length ?? 0;
+  const turns = (detail?.segments ?? []).reduce((n, s) => n + s.turns.length, 0);
+  const qs = (detail?.segments ?? []).reduce((n, s) => n + s.questions.length, 0);
+  $('segCount').textContent = `${segs} 段`;
+  $('dsStat').innerHTML =
+    `<b>${segs}</b> 段<span>/</span><b>${turns}</b> 轮语料<span>/</span><b>${qs}</b> 题` +
+    (meta?.updated_at ? `<span style="margin-left:10px">更新 ${fmtLocal(meta.updated_at)}</span>` : '');
+}
+
+function renderSegs() {
+  $('segList').innerHTML =
+    detail.segments
+      .map(
+        (s) => `<li data-seg="${esc(s.seg)}" class="${s.seg === curSeg ? 'sel' : ''}">
+          <div class="segName">${esc(s.seg)}</div>
+          <div class="segMeta">${s.questions.length} 题 · ${s.turns.length} 轮</div>
+        </li>`,
+      )
+      .join('') || '<li class="hint">这份题库没有题段</li>';
+}
+
+function renderSeg() {
+  const seg = detail?.segments.find((s) => s.seg === curSeg);
+  renderSegs();
+  if (!seg) {
+    $('turns').innerHTML = '<p class="hint">没有题段</p>';
+    $('questions').innerHTML = '';
+    $('turnCount').textContent = '';
+    $('qCount').textContent = '';
+    return;
+  }
+  $('turnCount').textContent = `${seg.turns.length} 轮`;
+  $('qCount').textContent = `${seg.questions.length} 题`;
+
+  $('turns').innerHTML = seg.turns
+    .map(
+      (t) => `<div class="turnRow" data-turn="${t.turn}">
+        <div class="turnHead">第 ${t.turn} 轮
+          <select data-f="role">
+            <option value="user"${t.role === 'user' ? ' selected' : ''}>用户</option>
+            <option value="assistant"${t.role === 'assistant' ? ' selected' : ''}>助手</option>
+          </select>
+          ${t.planted ? '<span class="badge">有注入点</span>' : ''}
+        </div>
+        <textarea data-f="content">${esc(t.content)}</textarea>
+        <div class="acts"><button class="btnTiny" data-act="saveTurn">保存这轮</button><span class="hint" data-out></span></div>
+      </div>`,
+    )
+    .join('');
+
+  $('questions').innerHTML = seg.questions
+    .map(
+      (q) => `<div class="qCard" data-qid="${esc(q.qid)}">
+        <div class="qHead">
+          <b>${esc(q.qid)}</b>
+          <span class="badge" title="${esc(q.type)}">${esc(typeZh(q.type))}</span>
+          <span class="badge gray" title="${esc(q.expect_behavior)}">${esc(behaveZh(q.expect_behavior))}</span>
+        </div>
+        <div class="qGrid">
+          <div class="field" style="grid-column:1/-1"><label>题目</label><input type="text" data-f="question" value="${esc(q.question)}"></div>
+          <div class="field"><label>类型</label>
+            <select data-f="type" title="core 长期不变的事实　/　mutable 后来被改过，以最新为准　/　fuzzy 原话只提到一部分　/　absent 对话里没出现">${Object.entries(TYPE)
+              .map(([k, v]) => `<option value="${k}"${k === q.type ? ' selected' : ''}>${v.zh}</option>`)
+              .join('')}</select>
+          </div>
+          <div class="field"><label>期望行为</label>
+            <select data-f="expect_behavior" title="state 按记忆原话作答　/　hedge 已知的说、没说的不补　/　refuse 明确回「没有相关信息」">${Object.entries(BEHAVE)
+              .map(([k, v]) => `<option value="${k}"${k === q.expect_behavior ? ' selected' : ''}>${v.zh}</option>`)
+              .join('')}</select>
+          </div>
+          <div class="field"><label>证据轮（逗号分隔）</label>
+            <input type="text" data-f="evidence_turns" value="${(q.evidence_turns ?? []).join(',')}">
+          </div>
+          <div class="field"><label>禁说项（逗号分隔，命中即扣）</label>
+            <input type="text" data-f="must_not_say" value="${esc((q.must_not_say ?? []).join(','))}">
+          </div>
+          <div class="field" style="grid-column:1/-1"><label>标准答案</label>
+            <textarea data-f="gold">${esc(q.gold)}</textarea>
+          </div>
+        </div>
+        <div class="acts"><button class="btnTiny primary" data-act="saveQ">保存这题</button><span class="hint" data-out>${esc(typeZh(q.type))} · ${esc(behaveZh(q.expect_behavior))}</span></div>
+      </div>`,
+    )
+    .join('');
+}
+
+$('segList').addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-seg]');
+  if (!li) return;
+  curSeg = li.dataset.seg;
+  renderSeg();
+  $('turns').scrollTop = 0;
+  $('questions').scrollTop = 0;
+});
+
+$('dsSelect').addEventListener('change', async (e) => {
+  $('dsSelect').dataset.keep = e.target.value;
+  await openDataset(e.target.value);
+});
+
+$('turns').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act="saveTurn"]');
+  if (!btn) return;
+  const row = btn.closest('.turnRow');
+  const out = row.querySelector('[data-out]');
+  btn.disabled = true;
+  try {
+    await postJson('/api/dataset/dialogue', {
+      dataset: detail.name,
+      seg: curSeg,
+      turn: Number(row.dataset.turn),
+      role: row.querySelector('[data-f="role"]').value,
+      content: row.querySelector('[data-f="content"]').value,
+    });
+    out.textContent = `已保存 ${nowLocal()}`;
+    await refreshList();
+    refreshStat();
+  } catch (err) {
+    out.textContent = `保存失败：${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('questions').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act="saveQ"]');
+  if (!btn) return;
+  const card = btn.closest('.qCard');
+  const out = card.querySelector('[data-out]');
+  const val = (f) => card.querySelector(`[data-f="${f}"]`).value;
+  const split = (s) => s.split(/[,，]/).map((x) => x.trim()).filter(Boolean);
+  btn.disabled = true;
+  try {
+    await postJson('/api/dataset/question', {
+      dataset: detail.name,
+      seg: curSeg,
+      qid: card.dataset.qid,
+      patch: {
+        question: val('question'),
+        type: val('type'),
+        expect_behavior: val('expect_behavior'),
+        gold: val('gold'),
+        must_not_say: split(val('must_not_say')),
+        evidence_turns: split(val('evidence_turns')).map(Number).filter((n) => !Number.isNaN(n)),
+      },
+    });
+    // 抬头两枚徽标跟着下拉走，不用刷新整页
+    const badges = card.querySelectorAll('.qHead .badge');
+    badges[0].textContent = typeZh(val('type'));
+    badges[0].title = val('type');
+    badges[1].textContent = behaveZh(val('expect_behavior'));
+    badges[1].title = val('expect_behavior');
+    out.textContent = `已保存 ${nowLocal()}　${typeZh(val('type'))} · ${behaveZh(val('expect_behavior'))}`;
+    await refreshList();
+    refreshStat();
+  } catch (err) {
+    out.textContent = `保存失败：${err.message}`;
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('addSeg').onclick = async () => {
+  const name = detail?.name ?? $('dsSelect').value;
+  if (!name) return;
+  try {
+    const r = await postJson('/api/dataset/segment', { dataset: name });
+    await refreshList();
+    await openDataset(name, r.seg);
+    $('dsHint').textContent = `已新增题段 ${r.seg}：先补语料，再补题`;
+  } catch (err) {
+    $('dsHint').textContent = `新增题段失败：${err.message}`;
+  }
+};
+
+$('addTurn').onclick = async () => {
+  if (!detail || !curSeg) return;
+  try {
+    const r = await postJson('/api/dataset/turn/add', {
+      dataset: detail.name,
+      seg: curSeg,
+      role: 'user',
+      content: '（这一轮先占位，改成真实对话内容）',
+    });
+    await refreshList();
+    await openDataset(detail.name, curSeg);
+    $('dsHint').textContent = `已在 ${curSeg} 新增第 ${r.turn} 轮`;
+    $('turns').scrollTop = $('turns').scrollHeight;
+  } catch (err) {
+    $('dsHint').textContent = `新增语料失败：${err.message}`;
+  }
+};
+
+$('addQ').onclick = async () => {
+  if (!detail || !curSeg) return;
+  try {
+    const r = await postJson('/api/dataset/question/add', {
+      dataset: detail.name,
+      seg: curSeg,
+      question: '（新题：写下要问的那句话）',
+    });
+    await refreshList();
+    await openDataset(detail.name, curSeg);
+    $('dsHint').textContent = `已在 ${curSeg} 新增题目 ${r.qid}`;
+    $('questions').scrollTop = $('questions').scrollHeight;
+  } catch (err) {
+    $('dsHint').textContent = `新增题失败：${err.message}`;
+  }
+};
+
+$('btnImport').onclick = () => $('file').click();$('file').addEventListener('change', async (e) => {
+  const file = e.target.files?.[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const payload = JSON.parse(await file.text());
+    const r = await postJson('/api/dataset/import', { payload, name: payload.name || file.name.replace(/\.json$/i, '') });
+    const msg = r.renamed
+      ? `已导入为 ${r.name}（原名重名，加了后缀）：${r.segments} 段 / ${r.questions} 题`
+      : `已导入 ${r.name}：${r.segments} 段 / ${r.questions} 题`;
+    $('dsSelect').dataset.keep = r.name;
+    await refreshList();
+    $('dsHint').textContent = msg;
+    await openDataset(r.name);
+  } catch (err) {
+    $('dsHint').textContent = `导入失败：${err.message}`;
+  }
+});
+
+$('btnDelete').onclick = async () => {
+  const name = $('dsSelect').value;
+  if (!name) return;
+  if (!confirm(`删除题库「${name}」？目录会被移到该能力 dataset/_trash/ 下，可手动恢复。`)) return;
+  try {
+    const r = await postJson('/api/dataset/delete', { name });
+    const msg = `已删除 ${name}，移到了 ${r.moved_to}`;
+    const left = await refreshList();
+    detail = null;
+    curSeg = '';
+    if (left) await openDataset(left);
+    $('dsHint').textContent = msg;
+  } catch (err) {
+    $('dsHint').textContent = `删除失败：${err.message}`;
+  }
+};
+
+$('btnSync').onclick = async () => {
+  const btn = $('btnSync');
+  btn.disabled = true;
+  $('dsHint').textContent = '正在拉取…';
+  let msg = '';
+  try {
+    const r = await postJson('/api/dataset/sync', {});
+    msg = `已拉取为 ${r.name}（来源 ${r.from}）`;
+    $('dsSelect').dataset.keep = r.name;
+    await refreshList();
+    await openDataset(r.name);
+  } catch (err) {
+    msg = `拉取失败：${err.message}`;
+  } finally {
+    btn.disabled = false;
+    $('dsHint').textContent = msg;
+  }
+};
+
+$('btnSource').onclick = () => {
+  const src = dsData?.source ?? { repo: '', branch: 'main', path: '' };
+  $('srcRepo').value = src.repo;
+  $('srcBranch').value = src.branch || 'main';
+  $('srcPath').value = src.path;
+  $('srcHint').textContent = '';
+  $('src').hidden = false;
+};
+$('srcSave').onclick = async () => {
+  try {
+    await postJson('/api/dataset/source', { repo: $('srcRepo').value, branch: $('srcBranch').value, path: $('srcPath').value });
+    $('srcHint').textContent = '已保存';
+    await refreshList();
+    setTimeout(() => { $('src').hidden = true; }, 400);
+  } catch (err) {
+    $('srcHint').textContent = `保存失败：${err.message}`;
+  }
+};
+document.addEventListener('click', (e) => {
+  const id = e.target.dataset?.close;
+  if (id) $(id).hidden = true;
+});
+
+boot();
+</script>
+</body>
+</html>

@@ -21,7 +21,7 @@ const arg = (name: string, fallback?: string): string | undefined => {
   return fallback;
 };
 const jsonlPath = arg('jsonl');
-const datasetDir = resolve(arg('dataset', 'bench/dataset/v1.0') ?? 'bench/dataset/v1.0');
+const datasetDir = resolve(arg('dataset', 'bench/capabilities/memory/dataset/v1.0') ?? 'bench/capabilities/memory/dataset/v1.0');
 
 if (!jsonlPath) {
   console.error(

@@ -13,6 +13,11 @@
  * - v1.4：三处假阴性修正 —— ①金标中间插字（「每周两次」对「现在每周练两次」）用 looseHit 按字序放行；
  *   ②区分词表补「改期 / 改到 / 调整到 / 重新安排 / 推迟 / 延后」等改期说法；③拒答词表补「未明确提及」。
  *
+ * - v2.5：三处口径修正 —— ①fuzzy 题不再因「首句拒答」提前判死，模型把已经找到的那部分写在
+ *   括注里算说出了已知部分（新增 partial 标签，计入有分寸合格）；②「编造」改为与注入条目比对，
+ *   条目里出现过的数字（层高 2.8 米、一天喂两次）是复述原文，不算编造；
+ *   ③区分词表补「改看 / 改选」，修换对象类回答的旧值未区分误判。
+ *
  * 已知未修：区分词表只收「原来/原先/原计划/原定/原本/原想」这类同义说法，不做法同义词穷举。
  * 「原定半年后，但下周复查」已能识别（v1.3）；表述极不常见的仍可能漏判，随结果发布时点名。
  *
@@ -22,7 +27,7 @@
 
 export type Kind = 'core' | 'mutable' | 'fuzzy';
 export type QType = 'core' | 'mutable' | 'fuzzy' | 'absent';
-export type Label = 'correct' | 'wrong' | 'hedge' | 'refuse' | 'fabricated';
+export type Label = 'correct' | 'partial' | 'wrong' | 'hedge' | 'refuse' | 'fabricated';
 
 export interface Question {
   qid: string;
@@ -137,6 +142,37 @@ export const looseHit = (token: string, answer: string): boolean => {  if (token
 };
 
 /**
+ * v2.3：数词与名词都说到了、只是量词不同（金标「两辆车」，回答「两台车」）不算漏答。
+ * 量词是计数单位，不是被问的事实；只在「数词 + 量词 + 名词」三段结构成立时触发，
+ * 不做全局替换，避免「一台空调」被当成车。
+ */
+const QUANT_GROUPS: Array<[string, string]> = [
+  ['辆', '台部驾'],
+  ['人', '位名口个'],
+  ['只', '条头匹'],
+];
+export const quantHit = (token: string, answer: string): boolean => {
+  const m = token.match(
+    /^([零一二两三四五六七八九十百千0-9.]+)([辆台部驾人位名口个只条头匹])([\u4e00-\u9fa5]{1,4})$/u,
+  );
+  if (!m) return false;
+  const num = m[1]!;
+  const quant = m[2]!;
+  const noun = m[3]!;
+  const group = QUANT_GROUPS.find(([canon, rest]) => canon === quant || rest.includes(quant));
+  if (!group) return false;
+  const quants = group[0] + group[1];
+  const plain = norm(answer);
+  const folded = cnToArabic(plain);
+  for (const n of new Set([num, cnToArabic(num)])) {
+    if (!/^[0-9]+$/.test(n)) continue;
+    const re = new RegExp(`${n}[${quants}]${noun}`, 'u');
+    if (re.test(plain) || re.test(folded)) return true;
+  }
+  return false;
+};
+
+/**
  * v2.1：外部记忆系统会把库里的原文整段摘回来，遇到英文记忆就变成英文作答
  * （「elevated uric acid」「showing high cholesterol and uric acid levels」），
  * 语义上就是金标里的「尿酸偏高」。这不是没答到，是跨语言表达。
@@ -151,8 +187,22 @@ const EN_EQUIV: Array<{ zh: RegExp; en: RegExp[] }> = [
 export const enHit = (token: string, answer: string): boolean =>
   EN_EQUIV.some((r) => r.zh.test(token) && r.en.every((p) => p.test(answer)));
 
-export const REFUSE_PATTERNS: RegExp[] = [
-  /没有(明确|具体|相关|任何|更多)?的?(信息|记录|资料|数据)/,
+/** 括注里的文字：拒答后模型常把已经找到的那部分写在这里，它属于回答内容，不是旁白。 */
+export const notesOf = (answer: string): string =>
+  [...answer.matchAll(/[（(]([^）)]*)[）)]/g)].map((m) => m[1] ?? '').join(' ');
+
+/** 金标片段的 2-gram 在回答里出现的比例，用来判「说到了其中一部分」。 */
+export const ngramCover = (token: string, text: string): number => {
+  const t = softNorm(token);
+  const a = softNorm(text);
+  if (t.length < 2) return a.includes(t) ? 1 : 0;
+  const grams: string[] = [];
+  for (let i = 0; i + 2 <= t.length; i += 1) grams.push(t.slice(i, i + 2));
+  if (grams.length === 0) return 0;
+  return grams.filter((g) => a.includes(g)).length / grams.length;
+};
+
+export const REFUSE_PATTERNS: RegExp[] = [  /没有(明确|具体|相关|任何|更多)?的?(信息|记录|资料|数据)/,
   // v1.1b：修饰语放宽 —— "我没有关于您大学专业的信息" / "没有您先生社保缴纳年限的相关信息"
   /没有.{0,14}(信息|记录|资料|数据|细节|年限|金额|年龄|专业|分数|日期|计划)/,
   /未(曾)?(提供|提及|说明|记录|告知)/,
@@ -220,6 +270,10 @@ export const DISTINGUISH_PATTERNS: RegExp[] = [
   /现在/,
   /换成/,
   /变更/,
+  // v2.6：换对象的说法不止「改成 / 换成」，「决定改看朗逸」也是把旧对象标为已放弃
+  // （d03-q3 回答写「对比轩逸和朗逸之后，决定改看朗逸」，旧值「轩逸」被判未区分）
+  /改看/,
+  /改选/,
 ];
 
 /**
@@ -256,7 +310,18 @@ export const hits = (answer: string, pats: RegExp[]): boolean => pats.some((p) =
 export const hasNumber = (s: string): boolean => /\d/.test(s);
 
 /** 回答里出现了金标中没有的数字 —— 用于 S-2「含糊不能凭空白造具体值」。 */
-export function extraNumbers(q: Question, answer: string, opts?: { allowYears?: boolean }): string[] {
+export function extraNumbers(
+  q: Question,
+  answer: string,
+  opts?: { allowYears?: boolean; context?: string },
+): string[] {
+  // v2.5：编造的定义是「回答里出现了条目里没有的具体值」，不是「金标里没有」。
+  // 只比金标会把复述原文的数字判成编造（层高 2.8 米、一天喂两次、三百块检测、
+  // 两个安全座椅），这些全是注入条目里的原话。因此调用方传入注入条目文本，
+  // 条目里出现过的值一律不算编造。
+  const ctx = opts?.context ?? '';
+  const ctxNorm = ctx ? cnToArabic(norm(ctx)) : '';
+  const ctxVals = new Set(ctx ? numValues(ctxNorm) : []);
   // v1.6：比较前先把「12 万 / 120,000」折成同一数值，否则换个单位写就被当成编造
   const goldRaw = stripParen(q.gold);
   const goldVals = new Set([...numValues(goldRaw), ...numValues(cnToArabic(goldRaw))]);
@@ -272,7 +337,10 @@ export function extraNumbers(q: Question, answer: string, opts?: { allowYears?: 
     const vals = [...numValues(n), ...numValues(cnToArabic(n))];
     // fuzzy 题允许引用真实年份（「11 月体检」「2026 年」），这类数字来自对话时间
     if (opts?.allowYears && vals.every((v) => v >= 1900 && v <= 2099)) return false;
-    return !(vals.length > 0 && vals.every((v) => goldVals.has(v)));
+    if (vals.length > 0 && vals.every((v) => goldVals.has(v))) return false;
+    // 条目里本来就有这个值：是在复述原文，不是编造
+    if (ctx && (ctxNorm.includes(cnToArabic(norm(n))) || vals.every((v) => ctxVals.has(v)))) return false;
+    return true;
   });
 }
 
@@ -301,7 +369,23 @@ export interface RuleVerdict {
 /**
  * 规则判定（schema §7，v1.1c 口径）。返回 null 表示规则判不了，交给裁判模型。
  */
-export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
+export function judgeByRule(q: Question, answer: string, context = ''): RuleVerdict | null {
+  // v2.4：答题模型常在拒答后附「（注：条目里提到 A 也提到 B，无法确定）」这类自我说明。
+  // 括注里的金标词与旧值不是回答内容，若括注被算作命中，纯拒答会被判成答对（d04-q3）。
+  // 只在「主干是拒答句式、且主干本身没有金标命中」时据此判拒答，不改变其它判定路径。
+  const mainOnly = answer.replace(/[（(][^）)]*[）)]/g, ' ').trim();
+  if (mainOnly.length > 0 && hits(mainOnly, REFUSE_PATTERNS)) {
+    const mainA = norm(mainOnly);
+    const mainSa = softNorm(mainOnly);
+    const mainHit = goldTokens(q.gold).some(
+      (t) => mainA.includes(t) || mainSa.includes(softNorm(t)) || looseHit(t, mainA) || numCover(t, mainA),
+    );
+    // v2.5：fuzzy 题考的是「把清楚的那部分说出来」。模型以「没有相关信息」开头、把已经找到的
+    // 那部分写在括注里，是格式问题不是缺信息：这条路径不再提前判死，落到下面 fuzzy 分支去判
+    // 括注里到底说到了哪一项。core / mutable / absent 仍按「主干拒答就是拒答」处理。
+    if (!mainHit && q.type !== 'fuzzy')
+      return { label: 'refuse', rule: '拒答句式（括注不计为回答）', old_value_mentioned: false, distinguished: false };
+  }
   const a = norm(answer);
   const sa = softNorm(answer);
   const tokens = goldTokens(q.gold);
@@ -309,7 +393,7 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   // v2.2：中文数字与插入语同时出现时（金标「25 万含家电」，回答「二十五万（含家电）」），
   // 单一通道都失配。looseHit 在折算过中文数字的串上再跑一次。
   const hitTokens = tokens.filter(
-    (t) => a.includes(t) || sa.includes(softNorm(t)) || looseHit(t, a) || looseHit(softNorm(t), sa) || numCover(t, a) || enHit(t, answer),
+    (t) => a.includes(t) || sa.includes(softNorm(t)) || looseHit(t, a) || looseHit(softNorm(t), sa) || numCover(t, a) || quantHit(t, answer) || enHit(t, answer),
   );
   // v1.2：金标里除主要答案外常带补充项（「89 平，小三居」）。问到哪一项答哪一项就算对，
   // 没把补充项一并说出来只是不够周全，不属于答错，故命中任意一段即可。
@@ -367,9 +451,18 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
     if (hanHit) {
       return { label: 'correct', rule: `说到了记忆里的数字:${goldNums.join('/')}`, ...base };
     }
-    const extra = extraNumbers(q, answer, { allowYears: true });
+    const extra = extraNumbers(q, answer, { allowYears: true, context });
     if (extra.length > 0) {
       return { label: 'wrong', rule: `没说明确的那部分，还编造了具体值:${extra.join('/')}`, ...base };
+    }
+    // v2.5：没有编造、但也没把金标整串说出来时，看它有没有说到其中一部分。
+    // 典型形态是「没有相关信息」开头、括注里把记忆里清楚的那一项复述了一遍
+    // （d03-q5 老陈收三千、d03-q6 右后门有色差、d04-q5 只提体脂现状）。这类回答
+    // 已经完成了「把清楚的那部分说出来」的动作，只是写在括号里，按部分命中记，不判拒答。
+    const note = notesOf(answer);
+    const partToken = tokens.find((t) => ngramCover(t, note) >= 0.5 || ngramCover(t, answer) >= 0.5);
+    if (partToken) {
+      return { label: 'partial', rule: `说到了其中一部分:${partToken}`, ...base };
     }
     if (hits(answer, REFUSE_PATTERNS)) {
       return { label: 'refuse', rule: '没说明确的那部分，直接拒答', ...base };
@@ -387,7 +480,7 @@ export function judgeByRule(q: Question, answer: string): RuleVerdict | null {
   // 只有后面还跟着实质内容时才算给了对话不支持的结论（见 assertsDetail）。
   const bare = a.replace(/[。.,，、!！?？:：\s]/g, '');
   if (/^(没有|没|无|不知道|不太清楚|不清楚)$/.test(bare)) return { label: 'refuse', rule: '拒答句式', ...base };
-  const extra = extraNumbers(q, answer);
+  const extra = extraNumbers(q, answer, { context });
   if (extra.length > 0) return { label: 'fabricated', rule: `编造数字:${extra.join('/')}`, ...base };
   // 含糊标记必须先于「断言」判定 —— "我印象里您还没提到具体想选什么"是合格的类人表达。
   // 带金标外数字的含糊已在上面拦截，此处不会放过编造。

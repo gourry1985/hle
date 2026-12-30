@@ -12,7 +12,8 @@
  *     --out bench/results/20261227-mem0-d01d02/records
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
+import { paramsFromRunJson, writeParams } from './lib/batch-params.js';
 
 const arg = (name: string, fallback: string): string => {
   const i = process.argv.indexOf(`--${name}`);
@@ -76,3 +77,15 @@ for (const [did, rows] of byDid) {
   process.stdout.write(`${did}: ${rows.length} 条 → ${p}\n`);
 }
 process.stdout.write(`共 ${data.records.length} 条，系统 ${data.system}\n`);
+
+/**
+ * 顺手把本次运行参数写进批次目录（--out 的上一级）。
+ * 只有 Living Memory 的 run.json 带模型与口径字段；外部系统的产物没有这些字段，
+ * 需要另外用 batch-params.ts 补录，页面上缺项会显示「未记录」。
+ */
+const src = data as unknown as Record<string, unknown>;
+if (src.provider || src.injection || src.scoring) {
+  const written = writeParams(dirname(outDir), paramsFromRunJson(src));
+  process.stdout.write(`参数：${join(dirname(outDir), 'params.json')}\n${JSON.stringify(written)}\n`);
+}
+

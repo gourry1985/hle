@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HLE 评测启动页</title>
+<style>
+  :root {
+    --bg: #f7f7f5;
+    --panel: #ffffff;
+    --line: #e3e2dd;
+    --text: #24252a;
+    --muted: #74767d;
+    --accent: #2f6b57;
+    --warn: #b4573a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  header {
+    padding: 18px 24px 14px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    display: flex;
+    align-items: baseline;
+    gap: 16px;
+  }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; letter-spacing: .3px; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  main { max-width: 1080px; margin: 0 auto; padding: 20px 24px 60px; }
+  section {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px 18px;
+    margin-bottom: 14px;
+  }
+  section h2 {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 0 12px;
+    color: var(--muted);
+    letter-spacing: .5px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 14px 20px; }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+  .field label { font-size: 12px; color: var(--muted); }
+  input[type=text], input[type=number], select, textarea {
+    font: inherit;
+    color: var(--text);
+    background: #fcfcfb;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    width: 100%;
+  }
+  /* 单行控件统一 32px，避免同一行里下拉框与输入框、按钮高低不齐 */
+  input[type=text], input[type=number], select { height: 32px; padding: 0 8px; }
+  select { padding-right: 4px; }
+  textarea { padding: 6px 8px; }
+  textarea { resize: vertical; line-height: 1.65; }
+  .check { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+  .systems { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  .system {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .system:hover { border-color: #c9c8c2; }
+  .system .name { font-weight: 500; }
+  .system .desc { color: var(--muted); font-size: 12px; }
+  .actions { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+  button {
+    font: inherit;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: #fcfcfb;
+    color: var(--text);
+    height: 32px;
+    padding: 0 14px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  button.ghost { color: var(--muted); }
+  button.ghost:hover { color: var(--text); }
+  .secHead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+  .secHead h2 { margin: 0; }
+  .cfgPanel { border-top: 1px dashed var(--line); margin-top: 12px; padding-top: 12px; }
+  /* .row 是 flex，hidden 属性会被 display 覆盖，这里显式兜住 */
+  [hidden] { display: none !important; }
+  .subHead { margin: 18px 0 8px; font-size: 13px; color: var(--muted); }
+  #modelTable td, #providerTable td { vertical-align: middle; padding: 5px 4px; }
+  #modelTable input, #modelTable select, #providerTable input, #providerTable select { height: 30px; }
+  #modelTable input[type=number] { width: 74px; }
+  #providerTable .act, #modelTable .act { white-space: nowrap; text-align: right; }
+  #modelTable .act button, #providerTable .act button { height: 30px; padding: 0 10px; }
+  button.del { color: #b4342f; }
+  tr.click { cursor: pointer; }
+  tr.click:hover td { background: #f6f6f3; }
+  tr.click.sel td { background: #eef3ea; }
+  a.ext { color: inherit; text-decoration: none; border-bottom: 1px dashed var(--line); }
+  a.ext:hover { border-bottom-color: var(--ink); }
+  .saveRow { display: flex; gap: 8px; }
+  .saveRow input { flex: 1 1 auto; }
+  button:hover { background: #f1f0ec; }
+  button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 500;
+  }
+  button.primary:hover { background: #285c4b; }
+  button:disabled { opacity: .5; cursor: default; }
+  .hint { color: var(--muted); font-size: 12px; }
+  .prompt-preview {
+    margin-top: 10px;
+    background: #f4f3ef;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: pre-wrap;
+    max-height: 220px;
+    overflow: auto;
+  }
+  .stages { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .stage {
+    flex: 1 1 160px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #fcfcfb;
+  }
+  .stage .label { font-size: 12px; color: var(--muted); }
+  .stage .value { font-size: 15px; font-weight: 500; }
+  .stage.done { border-color: #b6d3c6; background: #eef5f1; }
+  .stage.running { border-color: var(--accent); background: #eaf1ee; }
+  .stage.failed { border-color: #dcb7a8; background: #fbf0ec; }
+  .bar { height: 6px; background: #eceae5; border-radius: 3px; overflow: hidden; margin: 10px 0 8px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .4s; }
+  .progress-line { display: flex; justify-content: space-between; font-size: 13px; }
+  .log {
+    margin-top: 10px;
+    background: #26282c;
+    color: #d6d7d2;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+    font-size: 12px;
+    max-height: 220px;
+    overflow: auto;
+    white-space: pre-wrap;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; }
+  tr.click { cursor: pointer; }
+  tr.click:hover { background: #f4f3ef; }
+  .err { color: var(--warn); font-size: 12.5px; }
+  .capTag {
+    display: inline-block; font-size: 11px; color: var(--muted);
+    border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin-left: 6px;
+  }
+
+  /* 题段多选：details 当下拉用小弹层 */
+  .multi { position: relative; }
+  .multi > summary {
+    list-style: none;
+    cursor: pointer;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #fcfcfb;
+    height: 32px;
+    line-height: 30px;
+    padding: 0 26px 0 8px;
+    font-size: 13px;
+    position: relative;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .multi > summary::-webkit-details-marker { display: none; }
+  .multi > summary::after {
+    content: "▾";
+    position: absolute;
+    right: 9px;
+    top: 0;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  .multi[open] > summary { border-color: #c9c8c2; }
+  .multiPanel {
+    position: absolute;
+    z-index: 30;
+    top: 36px;
+    left: 0;
+    width: 260px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(20, 22, 24, .12);
+    padding: 8px;
+  }
+  .multiTop { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .multiTop .hint { margin-left: auto; }
+  .multiPanel .segNow { font-size: 12px; color: var(--accent); }
+  .segChips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .segChips .chip {
+    font-size: 11.5px;
+    background: #eef3ea;
+    color: var(--accent);
+    border-radius: 10px;
+    padding: 1px 7px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .segChips .chip:hover { background: #e2ecE6; }
+  .segChips .chip.more { background: #f0efe9; color: var(--muted); cursor: default; }
+  .segChips .chip.all { background: #f0efe9; color: var(--muted); cursor: default; }
+  .multiList { max-height: 240px; overflow: auto; }
+  .multiList label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    padding: 3px 4px;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  .multiList label:hover { background: #f4f3ef; }
+  .multiList .meta { color: var(--muted); font-size: 11.5px; margin-left: auto; }
+  .btnTiny { height: 26px; padding: 0 10px; font-size: 12px; }
+
+  /* 接入说明弹层 */
+  .guideMask { position: fixed; inset: 0; background: rgba(22,23,25,.36); display: flex; align-items: flex-start; justify-content: center; padding: 36px 20px; overflow: auto; z-index: 60; }
+  .guideBox { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; width: 100%; max-width: 840px; }
+  .guideHead { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-bottom: 1px solid var(--line); }
+  .guideHead b { font-size: 14px; font-weight: 600; }
+  .guideHead button { border: none; background: none; height: 24px; padding: 0 6px; font-size: 18px; line-height: 1; color: var(--muted); cursor: pointer; }
+  .guideHead button:hover { color: var(--text); background: none; }
+  .guideBody { padding: 4px 18px 20px; }
+  .guideBody h3 { font-size: 13px; margin: 18px 0 6px; font-weight: 600; }
+  .guideBody p, .guideBody li { font-size: 13px; }
+  .guideBody p { margin: 6px 0; }
+  .guideBody ol, .guideBody ul { margin: 6px 0; padding-left: 20px; }
+  .guideBody li { margin: 4px 0; }
+  .guideBody table { margin: 8px 0; }
+  .guideBody td, .guideBody th { vertical-align: top; }
+  .inlineCode { background: #f1f0ec; border-radius: 4px; padding: 1px 5px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; }
+  .codeWrap { position: relative; margin: 8px 0; }
+  pre.code { margin: 0; background: #26282c; color: #d8d9d4; border-radius: 8px; padding: 11px 12px; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 12px; line-height: 1.6; overflow: auto; max-height: 320px; white-space: pre; tab-size: 2; }
+  .codeWrap button.copy { position: absolute; top: 7px; right: 7px; height: 24px; padding: 0 9px; font-size: 11px; background: #3a3d42; border-color: #4c4f55; color: #d8d9d4; }
+  .codeWrap button.copy:hover { background: #46494f; }
+  .emptyCard { grid-column: 1 / -1; border: 1px dashed #cfcec8; border-radius: 8px; padding: 16px 18px; color: var(--muted); font-size: 13px; }
+  .emptyCard b { display: block; color: var(--text); font-size: 13.5px; margin-bottom: 4px; }
+  .emptyCard button { margin-top: 10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HLE 评测启动页</h1>
+  <span class="sub">记忆查询 → 答题 → 裁判批阅 → 报告生成　·　仅本机 127.0.0.1</span>
+  <a class="ext" href="/reader" target="_blank" rel="noopener" style="margin-left:auto;font-size:13px">打开阅读器 ↗</a>
+</header>
+
+<main>
+  <!-- ===== 参数 ===== -->
+  <section>
+    <div class="secHead">
+      <h2>运行参数</h2>
+      <a class="ext" id="dsLink" href="/datasets" target="_blank" rel="noopener" style="font-size:13px">管理题库 ↗</a>
+    </div>
+    <div class="row">
+      <div class="field" style="min-width:200px">
+        <label>批次名</label>
+        <input type="text" id="batch">
+      </div>
+      <div class="field" style="min-width:150px">
+        <label>能力</label>
+        <select id="capSel"></select>
+      </div>
+      <div class="field" style="min-width:190px">
+        <label>当前题库</label>
+        <select id="datasetSel"></select>
+      </div>
+      <div class="field" style="min-width:110px">
+        <label>注入上限 条</label>
+        <input type="number" id="topk" min="1" max="200" value="3">
+      </div>
+      <div class="field" style="min-width:110px">
+        <label>注入上限 字</label>
+        <input type="number" id="maxChars" min="100" max="20000" value="4000">
+      </div>
+      <div class="field" style="min-width:110px">
+        <label>召回候选数</label>
+        <input type="number" id="fetchN" min="5" max="64" value="20">
+      </div>
+      <div class="field" style="min-width:110px">
+        <label>向量 floor</label>
+        <input type="number" id="vectorFloor" step="0.01" min="0" max="1" value="0.28">
+      </div>
+      <div class="field" style="min-width:150px">
+        <label>检索通道</label>
+        <div class="check"><input type="checkbox" id="useVector" checked> <span>向量 + 词面</span></div>
+        <div class="check"><input type="checkbox" id="useRewrite" checked> <span>查询改写</span></div>
+      </div>
+      <div class="field" style="min-width:220px">
+        <label>题段</label>
+        <details class="multi" id="segPick" title="不勾任何一项就是跑全部题段">
+          <summary id="segSummary">全部</summary>
+          <div class="multiPanel">
+            <div class="multiTop">
+              <button type="button" class="btnTiny" id="segAll">全选</button>
+              <button type="button" class="btnTiny" id="segNone">清空</button>
+              <span class="hint" id="segTip"></span>
+            </div>
+            <div class="multiList" id="segListBox"></div>
+          </div>
+        </details>
+        <div class="segChips" id="segChips"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 提示词 ===== -->
+  <section>
+    <h2>本次使用的提示词</h2>
+    <div class="row" style="align-items:flex-end">
+      <div class="field" style="min-width:220px">
+        <label>选择已有提示词</label>
+        <select id="promptSelect"></select>
+      </div>
+      <div class="field" style="min-width:220px">
+        <label>保存为</label>
+        <div class="saveRow">
+          <input type="text" id="promptName" placeholder="answer-v3">
+          <button id="savePrompt">保存</button>
+        </div>
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label>指令段（可编辑；材料与问题的位置固定，不由提示词决定）</label>
+      <textarea id="promptText" rows="6"></textarea>
+    </div>
+    <div class="prompt-preview" id="promptPreview"></div>
+  </section>
+
+  <!-- ===== 模型 ===== -->
+  <section>
+    <div class="secHead">
+      <h2>模型</h2>
+      <button class="ghost" id="toggleModelCfg">＋ 配置模型</button>
+    </div>
+    <div class="row">
+      <div class="field" style="min-width:200px">
+        <label>答题模型</label>
+        <select id="answerModel"></select>
+      </div>
+      <div class="field" style="min-width:200px">
+        <label>写入模型（被测系统提炼记忆用）</label>
+        <select id="writeModel"></select>
+      </div>
+      <div class="field" style="min-width:200px">
+        <label>裁判模型</label>
+        <select id="judgeModel"></select>
+      </div>
+    </div>
+    <p class="hint">答题模型与裁判模型分属两处：答题由本页统一发起，裁判走 judge.ts。两者都记进批次参数，供阅读器判断能否横比。</p>
+
+    <div class="cfgPanel" id="modelCfg" hidden>
+      <div class="row">
+        <div class="field" style="min-width:180px">
+          <label>模型键（批次参数里引用的短名）</label>
+          <input type="text" id="mKey" placeholder="deepseekv4">
+        </div>
+        <div class="field" style="min-width:220px">
+          <label>模型名（端点上的名字）</label>
+          <input type="text" id="mName" placeholder="DeepSeek-V4.1-Flash">
+        </div>
+        <div class="field" style="min-width:90px">
+          <label>温度</label>
+          <input type="number" id="mTemp" step="0.1" min="0" max="2" value="0">
+        </div>
+        <div class="field" style="min-width:200px">
+          <label>服务商</label>
+          <select id="mProvider"></select>
+        </div>
+      </div>
+      <div class="row" id="newProviderRow" hidden style="margin-top:12px">
+        <div class="field" style="min-width:150px">
+          <label>服务商名称</label>
+          <input type="text" id="mProviderName" placeholder="deepseek">
+        </div>
+        <div class="field" style="min-width:120px">
+          <label>类型</label>
+          <select id="mType">
+            <option value="openai">openai 兼容</option>
+            <option value="ollama">ollama</option>
+          </select>
+        </div>
+        <div class="field" style="min-width:280px">
+          <label>地址（openai 需带 /v1）</label>
+          <input type="text" id="mBase" placeholder="https://api.deepseek.com/v1">
+        </div>
+        <div class="field" style="min-width:200px">
+          <label>密钥环境变量名（或下面填明文）</label>
+          <input type="text" id="mKeyEnv" placeholder="LM_API_KEY">
+        </div>
+        <div class="field" style="min-width:220px">
+          <label>明文密钥（仅本地文件）</label>
+          <input type="text" id="mApiKey" placeholder="">
+        </div>
+      </div>
+      <div class="actions">
+        <button class="primary" id="saveModel">保存模型</button>
+        <span class="hint" id="modelHint">保存后自动出现在上面三个下拉里；写进 bench/config/models.json（不进版本库）。</span>
+      </div>
+
+      <div class="subHead">修改已有模型（模型键不可改，批次参数按它引用）</div>
+      <table id="modelTable"></table>
+
+      <div class="subHead">服务商信息（地址、类型、密钥）</div>
+      <table id="providerTable"></table>
+      <p class="hint" id="cfgHint"></p>
+    </div>
+  </section>
+
+  <!-- ===== 被测对象 ===== -->
+  <section>
+    <div class="secHead">
+      <h2>被测对象（可多选，按勾选顺序串行跑）</h2>
+      <button class="ghost" id="openGuide" style="height:26px;padding:0 10px;font-size:12px">怎么接入一个被测对象</button>
+    </div>
+    <div class="systems" id="systems"></div>
+    <div class="actions">
+      <button class="primary" id="start">开始评测</button>
+      <button id="reloadAdapters" class="ghost">重新加载适配器</button>
+      <span class="hint" id="startHint"></span>
+    </div>
+  </section>
+
+  <!-- ===== 进度 ===== -->
+  <section>
+    <h2>评测进度</h2>
+    <p class="hint" id="progressBatch">未选择批次</p>
+    <div class="stages" id="stages"></div>
+    <div class="progress-line">
+      <span id="progressLabel">未开始</span>
+      <span id="progressElapsed"></span>
+    </div>
+    <div class="bar"><i id="progressBar"></i></div>
+    <div class="log" id="log">等待启动…</div>
+    <p class="err" id="runError"></p>
+  </section>
+
+  <!-- ===== 历史批次 ===== -->
+  <section>
+    <h2>已跑批次（点一行查看它的进度与耗时）</h2>
+    <table>
+      <thead><tr><th>批次</th><th>被测系统</th><th>提示词</th><th>更新时间</th></tr></thead>
+      <tbody id="batches"></tbody>
+    </table>
+  </section>
+
+</main>
+
+  <div class="guideMask" id="guide" hidden>
+    <div class="guideBox">
+      <div class="guideHead">
+        <b>接入一个被测对象</b>
+        <button id="closeGuide" title="关闭">×</button>
+      </div>
+      <div class="guideBody">
+        <p>将 <span class="inlineCode">adapter.json</span>、<span class="inlineCode">index.mjs</span>、<span class="inlineCode">README.md</span> 放在 <span class="inlineCode">bench/adapters/</span> 下的一个新目录（目录名与 adapter.json 的 name 一致），然后点「重新加载适配器」，卡片出现后勾选，点「开始评测」。</p>
+
+        <h3>一、index.mjs</h3>
+        <p>把被测端的写入、检索、清空三个操作包成命令行协议：进程从 stdin 逐行读 JSON 命令，向 stdout 每行回一个 JSON，日志写 stderr。</p>
+        <table>
+          <thead><tr><th>命令</th><th>入参</th><th>出参</th></tr></thead>
+          <tbody>
+            <tr><td><span class="inlineCode">init</span></td><td>{ config }</td><td>{ ok: true }</td></tr>
+            <tr><td><span class="inlineCode">write</span></td><td>{ did, turns: [{ role, content }] }</td><td>{ ok: true, written }</td></tr>
+            <tr><td><span class="inlineCode">retrieve</span></td><td>{ did, question }</td><td>{ ok: true, material, items, meta }</td></tr>
+            <tr><td><span class="inlineCode">reset</span></td><td>{}</td><td>{ ok: true }</td></tr>
+            <tr><td><span class="inlineCode">close</span></td><td>{}</td><td>{ ok: true }，随后退出</td></tr>
+            <tr><td><span class="inlineCode">answer</span></td><td>{ did, question }</td><td>{ ok: true, answer }，仅系统自带回答时</td></tr>
+          </tbody>
+        </table>
+        <p><span class="inlineCode">retrieve</span> 必须带 <span class="inlineCode">material</span>（注入材料文本）与 <span class="inlineCode">items</span>（返回条数）；<span class="inlineCode">meta</span> 可选。不同 <span class="inlineCode">did</span> 之间不共享状态。</p>
+        <div class="codeWrap"><pre class="code" id="codeMjs">import { createInterface } from 'node:readline';
+
+let config = {};
+const store = new Map();
+
+const send = (obj) => process.stdout.write(JSON.stringify(obj) + '\n');
+
+// 逐行排队处理：并行处理时 close 会先退出，丢掉尚未发出的回答
+let queue = Promise.resolve();
+
+async function handle(line) {
+  let req;
+  try { req = JSON.parse(line); } catch { send({ ok: false, error: 'bad json' }); return; }
+
+  switch (req.cmd) {
+    case 'init':
+      config = { ...config, ...(req.config ?? {}) };
+      send({ ok: true });
+      break;
+    case 'write':
+      send({ ok: true, written: await writeTurns(req.did, req.turns ?? []) });
+      break;
+    case 'retrieve':
+      send({ ok: true, ...(await retrieve(req.did, req.question ?? '')) });
+      break;
+    case 'reset':
+      store.clear();
+      send({ ok: true });
+      break;
+    case 'close':
+      send({ ok: true });
+      process.exit(0);
+      break;
+    default:
+      send({ ok: false, error: 'unknown cmd: ' + String(req.cmd) });
+  }
+}
+
+const rl = createInterface({ input: process.stdin });
+rl.on('line', (line) => {
+  queue = queue.then(() => handle(line)).catch((err) => send({ ok: false, error: String(err) }));
+});
+
+// 以下两个函数替换成对被测端的调用
+async function writeTurns(did, turns) {
+  const arr = store.get(did) ?? [];
+  for (const t of turns) arr.push(t);
+  store.set(did, arr);
+  return turns.length;
+}
+async function retrieve(did, question) {
+  const arr = store.get(did) ?? [];
+  return { material: arr.map((t) => t.content).join('\n'), items: arr.length, meta: {} };
+}</pre><button class="copy" data-target="codeMjs">复制</button></div>
+
+        <h3>二、adapter.json</h3>
+        <p>声明启动命令与被测对象，卡片一张对应 <span class="inlineCode">systems</span> 里一个条目。</p>
+        <table>
+          <thead><tr><th>字段</th><th>必填</th><th>取值</th></tr></thead>
+          <tbody>
+            <tr><td><span class="inlineCode">name</span></td><td>是</td><td>目录名</td></tr>
+            <tr><td><span class="inlineCode">cmd</span></td><td>是</td><td>启动命令数组，以本目录为工作目录</td></tr>
+            <tr><td><span class="inlineCode">systems</span></td><td>是</td><td>数组，至少一项</td></tr>
+            <tr><td><span class="inlineCode">systems[].id</span></td><td>是</td><td>批次名用，条目内唯一</td></tr>
+            <tr><td><span class="inlineCode">systems[].name</span></td><td>是</td><td>卡片与报告上的名称</td></tr>
+            <tr><td><span class="inlineCode">systems[].desc</span></td><td>否</td><td>卡片说明文字</td></tr>
+            <tr><td><span class="inlineCode">systems[].config</span></td><td>否</td><td>该条目的参数，覆盖顶层 config</td></tr>
+            <tr><td><span class="inlineCode">config</span></td><td>否</td><td>随 init 传入的公共参数</td></tr>
+            <tr><td><span class="inlineCode">answer</span></td><td>否</td><td>布尔，默认 false；系统自带回答时设 true</td></tr>
+          </tbody>
+        </table>
+        <div class="codeWrap"><pre class="code" id="codeJson">{
+  "name": "my-system",
+  "cmd": ["node", "index.mjs"],
+  "systems": [
+    { "id": "my-default", "name": "my-system 0.1", "desc": "" }
+  ]
+}</pre><button class="copy" data-target="codeJson">复制</button></div>
+
+        <h3>三、README.md</h3>
+        <p>安装方式、配置项、已知限制。</p>
+
+        <p class="hint">参考实现：<span class="inlineCode">bench/adapters/example-echo/</span>、<span class="inlineCode">bench/adapters/living-memory/</span>。手动验证协议：<span class="inlineCode">node bench/adapters/example-echo/index.mjs</span> 后逐行输入 JSON。</p>
+      </div>
+    </div>
+  </div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let options = null;
+/** 当前选中的能力 id；题库与提示词都按它取 */
+let capId = 'memory';
+let currentBatch = null;
+let pollTimer = null;
+/** 点历史行时记下看的是哪个被测系统，进度卡优先展示它 */
+let viewedSystem = null;
+
+const fmtMs = (ms) => (ms >= 60000 ? `${(ms / 60000).toFixed(1)} 分` : `${Math.round(ms / 1000)} 秒`);
+const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+/** 后端存的是 UTC ISO，页面一律换成本机时区显示 */
+const fmtLocal = (iso) => {
+  if (!iso) return '';
+  const d = new Date(Date.parse(iso));
+  if (Number.isNaN(d.getTime())) return String(iso);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+};
+
+const STAGES = [
+  ['retrieve', '记忆查询'],
+  ['answer', '答题'],
+  ['judge', '裁判批阅'],
+  ['report', '报告生成'],
+];
+
+function defaultBatch() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `run-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}`;
+}
+
+const dsOf = (name) => (options.datasets ?? []).find((d) => d.name === name);
+const pickedSegs = () => [...document.querySelectorAll('#segListBox input:checked')].map((b) => b.value);
+
+/** 题段多选：不勾任何一项 = 跑全部 */
+function renderSegPicker(name) {
+  const ds = dsOf(name);
+  const segs = ds?.segs ?? [];
+  $('segListBox').innerHTML =
+    segs.map((s) => `<label><input type="checkbox" value="${esc(s)}"> <span>${esc(s)}</span></label>`).join('') ||
+    '<p class="hint" style="margin:4px 6px">这份题库没有题段</p>';
+  $('segTip').textContent = `${segs.length} 段`;
+  updateSegSummary();
+}
+
+function updateSegSummary() {
+  const boxes = [...document.querySelectorAll('#segListBox input')];
+  const total = boxes.length;
+  const picked = boxes.filter((b) => b.checked).map((b) => b.value);
+  const all = picked.length === 0 || picked.length === total;
+  $('segSummary').textContent = all ? `全部（${total} 段）` : `已选 ${picked.length} / ${total} 段`;
+  $('segTip').textContent = `${picked.length} / ${total} 段`;
+  const shown = picked.slice(0, 8);
+  $('segChips').innerHTML = all
+    ? ''
+    : shown.map((s) => `<span class="chip" data-seg="${esc(s)}" title="点掉取消勾选">${esc(s)} ×</span>`).join('') +
+      (picked.length > shown.length ? `<span class="chip more">+${picked.length - shown.length}</span>` : '');
+}
+
+$('segChips').addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip[data-seg]');
+  if (!chip) return;
+  const box = [...document.querySelectorAll('#segListBox input')].find((b) => b.value === chip.dataset.seg);
+  if (box) box.checked = false;
+  updateSegSummary();
+});
+
+$('segAll').onclick = () => {
+  document.querySelectorAll('#segListBox input').forEach((b) => (b.checked = true));
+  updateSegSummary();
+};
+$('segNone').onclick = () => {
+  document.querySelectorAll('#segListBox input').forEach((b) => (b.checked = false));
+  updateSegSummary();
+};
+$('segListBox').addEventListener('change', updateSegSummary);
+$('datasetSel').addEventListener('change', (e) => renderSegPicker(e.target.value));
+$('capSel').addEventListener('change', (e) => switchCapability(e.target.value));
+
+// 点面板外或按 Esc 就收起，勾选即时生效，不需要再开一次确认
+document.addEventListener('click', (e) => {
+  const pick = $('segPick');
+  if (pick.open && !pick.contains(e.target)) pick.open = false;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') $('segPick').open = false;
+});
+
+function renderDatasetSelect() {
+  const list = options.datasets ?? [];
+  const keep = $('datasetSel').value;
+  $('datasetSel').innerHTML = list
+    .map((d) => `<option value="${esc(d.name)}">${esc(d.title || d.name)}　${d.segments} 段 / ${d.questions} 题</option>`)
+    .join('') || '<option value="">（没有题库）</option>';
+  const prefer = list.some((d) => d.name === keep) ? keep : (options.current?.name ?? list[0]?.name ?? '');
+  $('datasetSel').value = prefer;
+  renderSegPicker(prefer);
+}
+
+function renderPromptSelect() {
+  $('promptSelect').innerHTML = (options.prompts ?? [])
+    .map((p) => `<option value="${esc(p.name)}">${esc(p.name)}</option>`)
+    .join('') || '<option value="">（没有提示词）</option>';
+  const list = options.prompts ?? [];
+  if (list.length) {
+    // 默认选最新那版口径（answer-v2），不是字典序第一个
+    const preferred = list.find((p) => p.name === 'answer-v2.md') ?? list[list.length - 1];
+    $('promptSelect').value = preferred.name;
+    $('promptText').value = preferred.content;
+    $('promptName').value = preferred.name.replace(/\.md$/, '');
+  }
+}
+
+/** 切能力：只换这个能力下的题库与提示词，模型与适配器不跟着变 */
+async function switchCapability(id) {
+  const lib = await fetch(`/api/capability?id=${encodeURIComponent(id)}`).then((r) => r.json());
+  if (lib.error) {
+    $('startHint').textContent = `切换失败：${lib.error}`;
+    return;
+  }
+  capId = lib.capability;
+  options.datasets = lib.datasets;
+  options.current = lib.current;
+  options.prompts = lib.prompts;
+  $('capSel').value = capId;
+  const dsLink = $('dsLink');
+  if (dsLink) dsLink.href = `/datasets?capability=${encodeURIComponent(capId)}`;
+  renderDatasetSelect();
+  renderPromptSelect();
+}
+
+function renderOptions() {
+  const caps = options.capabilities ?? [];
+  capId = caps.some((c) => c.id === capId) ? capId : (caps[0]?.id ?? 'memory');
+  $('capSel').innerHTML = caps
+    .map((c) => `<option value="${esc(c.id)}" title="${esc(c.desc)}">${esc(c.title)}</option>`)
+    .join('');
+  $('capSel').value = capId;
+  const dsLinkInit = $('dsLink');
+  if (dsLinkInit) dsLinkInit.href = `/datasets?capability=${encodeURIComponent(capId)}`;
+  renderDatasetSelect();
+  renderPromptSelect();
+
+  const modelOpts = (sel, extraFirst) => {
+    const head = extraFirst ? `<option value="">${esc(extraFirst)}</option>` : '';
+    return head + options.models.map((m) => `<option value="${esc(m.key)}">${esc(m.model)}　${esc(m.provider)}</option>`).join('');
+  };
+  $('answerModel').innerHTML = modelOpts();
+  $('answerModel').value = options.roles.answerer;
+  $('writeModel').innerHTML = modelOpts('同答题模型');
+  $('judgeModel').innerHTML = modelOpts();
+  $('judgeModel').value = options.roles.judges[0];
+
+  $('mProvider').innerHTML =
+    options.providers
+      .map((p) => `<option value="${esc(p.name)}">${esc(p.name)}　${esc(p.type)}</option>`)
+      .join('') + '<option value="__new__">＋ 新建服务商</option>';
+  toggleNewProvider();
+
+  const allSystems = options.adapters.flatMap((a) => a.systems.map((s) => ({ adapter: a.dir, ...s })));
+  if (!allSystems.length) {
+    // 第一次用是空的：给一个能看懂的入口，而不是一片空白
+    $('systems').innerHTML = `
+      <div class="emptyCard">
+        <b>还没有被测对象</b>
+        bench/adapters/ 下没有可用的适配器目录。接入方式见「怎么接入一个被测对象」。
+        <div><button class="primary" id="emptyGuide">查看接入步骤</button></div>
+      </div>`;
+    $('emptyGuide').onclick = openGuide;
+    $('start').disabled = true;
+    $('startHint').textContent = '还没有被测对象，先接一个';
+  } else {
+    $('systems').innerHTML = allSystems
+      .map(
+        (s, i) => `
+      <label class="system">
+        <input type="checkbox" class="sysBox" value="${esc(s.adapter)}|${esc(s.id)}"${
+          s.id === 'lm-vec' || (i === 0 && !allSystems.some((x) => x.id === 'lm-vec')) ? ' checked' : ''
+        }>
+        <span>
+          <span class="name">${esc(s.name)}</span><br>
+          <span class="desc">${esc(s.adapter)} / ${esc(s.id)}　${esc(s.desc)}</span>
+        </span>
+      </label>`
+      )
+      .join('');
+  }
+
+  syncVector();
+  renderPreview();
+}
+
+/* ---------- 接入说明：空状态入口、页头入口、弹层、复制 ---------- */
+function openGuide() {
+  $('guide').hidden = false;
+  $('guide').scrollTop = 0;
+}
+function closeGuide() {
+  $('guide').hidden = true;
+}
+$('openGuide').onclick = openGuide;
+$('closeGuide').onclick = closeGuide;
+$('guide').addEventListener('click', (e) => {
+  if (e.target === $('guide')) closeGuide();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !$('guide').hidden) closeGuide();
+});
+document.addEventListener('click', async (e) => {
+  const btn = e.target.closest && e.target.closest('button.copy');
+  if (!btn) return;
+  const pre = $(btn.dataset.target);
+  try {
+    await navigator.clipboard.writeText(pre.textContent);
+    btn.textContent = '已复制';
+  } catch {
+    // 浏览器不给剪贴板权限时，至少把代码全选好，Ctrl+C 即可
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    btn.textContent = '已全选，Ctrl+C';
+  }
+  setTimeout(() => { btn.textContent = '复制'; }, 1600);
+});
+$('reloadAdapters').onclick = () => location.reload();
+
+document.addEventListener('click', (e) => {
+  const id = e.target.dataset?.close;
+  if (id) $(id).hidden = true;
+});
+
+function syncVector() {
+  // 向量与改写只对支持语义通道的适配器有意义；关掉时置灰，避免以为生效了
+  const on = $('useVector').checked;
+  $('vectorFloor').disabled = !on;
+  $('useRewrite').disabled = !on;
+}
+
+function renderPreview() {
+  const instruction = $('promptText').value.trim() || '（提示词为空）';
+  $('promptPreview').textContent =
+    '【发送给模型的完整请求】\n\n[system]\n' +
+    instruction +
+    '\n\n[user]\n【记忆条目】\n- 条目 1\n- 条目 2\n\n【问题】（题目原文）';
+}
+
+async function loadBatches() {
+  const rows = await fetch('/api/batches').then((r) => r.json());
+  // 有不止一个能力时才在批次名后挂能力标记；只有一个能力时不占位
+  const multiCap = (options?.capabilities ?? []).length > 1;
+  const capTitle = (id) => (options?.capabilities ?? []).find((c) => c.id === id)?.title ?? id;
+  $('batches').innerHTML = rows
+    .map(
+      (b) => `<tr class="click" data-batch="${esc(b.launch ?? b.batch)}" data-system="${esc(b.system)}" title="点这一行查看该批次进度">
+        <td><a class="ext" href="/reader?batch=${encodeURIComponent(b.batch)}" target="_blank" rel="noopener"
+          title="在阅读器里定位这一批">${esc(b.batch)} ↗</a>${multiCap ? `<span class="capTag">${esc(capTitle(b.capability))}</span>` : ''}</td><td>${esc(b.system)}</td><td>${esc(b.prompt)}</td><td>${fmtLocal(b.updated_at)}</td>
+      </tr>`
+    )
+    .join('');
+  for (const tr of document.querySelectorAll('#batches tr.click')) {
+    tr.addEventListener('click', (e) => {
+      // 点批次名是去阅读器，不要同时触发「看进度」
+      if (e.target.closest('a')) return;
+      currentBatch = tr.dataset.batch;
+      viewedSystem = tr.dataset.system;
+      $('progressBatch').textContent = `当前查看：${tr.children[0].textContent}（${viewedSystem}）`;
+      for (const other of document.querySelectorAll('#batches tr.click')) other.classList.toggle('sel', other === tr);
+      if (pollTimer) clearInterval(pollTimer);
+      poll();
+      pollTimer = setInterval(poll, 3000);
+    });
+  }
+}
+
+function renderStages(stages) {
+  const byName = new Map(stages.map((s) => [s.stage, s]));
+  $('stages').innerHTML = STAGES.map(([key, label]) => {
+    const st = byName.get(key);
+    const status = st?.status ?? 'pending';
+    const text =
+      status === 'done' ? `完成　${st.ms ? fmtMs(st.ms) : ''}` :
+      status === 'running' ? '进行中…' :
+      status === 'failed' ? '失败，可重跑' : '未开始';
+    return `<div class="stage ${status}"><div class="label">${label}</div><div class="value">${text}</div></div>`;
+  }).join('');
+}
+
+async function poll() {
+  if (!currentBatch) return;
+  const data = await fetch(`/api/progress?batch=${encodeURIComponent(currentBatch)}`)
+    .then((r) => r.json())
+    .catch(() => null);
+  if (!data) return;
+  const p = data.progress;
+  const systems = data.systems ?? [];
+  // 看某个具体系统时优先用它的阶段；否则取正在跑的那个，再退到最后一个
+  const running = systems.find((s) => (s.stages ?? []).some((x) => x.status === 'running'));
+  const picked = viewedSystem ? systems.find((s) => s.system === viewedSystem) : undefined;
+  const sysForCards = picked ?? running ?? systems[systems.length - 1];
+  renderStages(sysForCards?.stages ?? []);
+
+  if (p) {
+    const pct = p.total > 0 ? Math.min(100, Math.round((p.done / p.total) * 100)) : 0;
+    $('progressBar').style.width = `${pct}%`;
+    $('progressLabel').textContent =
+      `第 ${p.stageIndex}/${p.stageCount} 段 · ${p.stageLabel}　${p.done}/${p.total}` + (p.note ? `　${p.note}` : '');
+    $('progressElapsed').textContent = p.updated_at
+      ? `进度更新于 ${new Date(Date.parse(p.updated_at)).toLocaleTimeString('zh-CN')}`
+      : '';
+  } else if (systems.length > 0) {
+    // 早前用脚本直接跑的批次没有 _launch 进度文件，只有 pipeline.json 里的四段耗时
+    const last = sysForCards?.stages?.[sysForCards.stages.length - 1];
+    $('progressBar').style.width = '100%';
+    $('progressLabel').textContent = '这批不是从本页启动的：没有实时进度文件，下面只是四段耗时';
+    $('progressElapsed').textContent = last?.endedAt ? `最后一段结束于 ${fmtLocal(last.endedAt)}` : '';
+  } else {
+    $('progressBar').style.width = '0';
+    $('progressLabel').textContent = '没有这一批的记录（可能只留下一部分产物）';
+    $('progressElapsed').textContent = '';
+  }
+
+  $('log').textContent =
+    (data.log ?? []).join('\n') || (p ? '（日志为空）' : '（这批不是本页启动的，没有运行日志）');
+  $('log').scrollTop = $('log').scrollHeight;
+  $('runError').textContent = data.finished
+    ? data.exitCode === 0
+      ? '本批次已结束：四段全部完成，阅读器已刷新。'
+      : `本批次已结束，退出码 ${data.exitCode}，看日志最后几行定位。`
+    : '';
+  // 已结束的批次不用再轮询
+  if (data.finished && pollTimer) {
+    clearInterval(pollTimer);
+    pollTimer = null;
+  }
+  return data;
+}
+
+/** 等一个批次真正结束（四段走完或失败退出），用于把多个适配器串起来 */
+async function waitDone(batch) {
+  for (;;) {
+    const data = await fetch(`/api/progress?batch=${encodeURIComponent(batch)}`).then((r) => r.json());
+    if (data.finished) return data;
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+}
+
+async function start() {
+  const picked = [...document.querySelectorAll('.sysBox:checked')].map((b) => b.value);
+  if (!picked.length) {
+    $('startHint').textContent = '至少选一个被测对象';
+    return;
+  }
+  $('start').disabled = true;
+  $('startHint').textContent = '已提交，正在拉起流水线…';
+  $('runError').textContent = '';
+
+  // 同一个适配器下的多个系统交给流水线在内部串行；跨适配器时按适配器分组，一组跑完再起下一组
+  const groups = new Map();
+  for (const value of picked) {
+    const [adapter, systemId] = value.split('|');
+    if (!groups.has(adapter)) groups.set(adapter, []);
+    groups.get(adapter).push(systemId);
+  }
+
+  try {
+    for (const [adapter, systemIds] of groups) {
+      const body = {
+        capability: capId,
+        batch: $('batch').value.trim(),
+        dataset: $('datasetSel').value,
+        adapter,
+        systems: systemIds,
+        subjects: pickedSegs().join(','),
+        topk: Number($('topk').value),
+        maxChars: Number($('maxChars').value),
+        prompt: $('promptSelect').value,
+        answer: $('answerModel').value,
+        write: $('writeModel').value,
+        judge: $('judgeModel').value,
+        note: '',
+        adapterConfig: {
+          vector: $('useVector').checked,
+          rewrite: $('useVector').checked && $('useRewrite').checked,
+          vectorFloor: Number($('vectorFloor').value),
+          fetchN: Number($('fetchN').value),
+        },
+      };
+      const r = await fetch('/api/run', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      }).then((x) => x.json());
+      if (r.error) throw new Error(r.error);
+      currentBatch = r.batch;
+      viewedSystem = null;
+      $('progressBatch').textContent = `当前查看：${r.batch}（本次启动）`;
+      $('startHint').textContent = `已启动：${r.batch}（${systemIds.length} 个被测对象）`;
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(poll, 2000);
+      poll();
+      if (groups.size > 1) await waitDone(r.batch);
+    }
+    loadBatches();
+    $('startHint').textContent = '已启动，进度见下方';
+  } catch (err) {
+    $('runError').textContent = `启动失败：${err.message}`;
+  } finally {
+    $('start').disabled = false;
+  }
+}
+
+async function savePrompt() {
+  const name = $('promptName').value.trim();
+  const content = $('promptText').value;
+  if (!name) return;
+  const r = await fetch('/api/prompt', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, content, capability: capId }),
+  }).then((x) => x.json());
+  if (r.error) {
+    $('startHint').textContent = `保存失败：${r.error}`;
+    return;
+  }
+  await refreshOptions();
+  $('promptSelect').value = r.saved;
+  $('startHint').textContent = `提示词已保存：${r.saved}`;
+}
+
+async function refreshOptions() {
+  // 重渲染会重置下拉，先把用户当前的选择记下来，能保留就保留
+  const keep = { answer: $('answerModel')?.value, write: $('writeModel')?.value, judge: $('judgeModel')?.value };
+  options = await fetch('/api/options').then((r) => r.json());
+  renderOptions();
+  renderModelTables();
+  const has = (k) => options.models.some((m) => m.key === k);
+  if (keep.answer && has(keep.answer)) $('answerModel').value = keep.answer;
+  if (keep.write && has(keep.write)) $('writeModel').value = keep.write;
+  if (keep.judge && has(keep.judge)) $('judgeModel').value = keep.judge;
+}
+
+function toggleNewProvider() {
+  $('newProviderRow').hidden = $('mProvider').value !== '__new__';
+}
+
+/** 下半部分：已存模型与服务商的就地编辑表 */
+function renderModelTables() {
+  const providerOpts = (sel) =>
+    options.providers
+      .map((p) => `<option value="${esc(p.name)}"${p.name === sel ? ' selected' : ''}>${esc(p.name)}　${esc(p.type)}</option>`)
+      .join('');
+
+  $('modelTable').innerHTML =
+    '<thead><tr><th>模型键</th><th>模型名（端点上的名字）</th><th>温度</th><th>服务商</th><th class="act"></th></tr></thead><tbody>' +
+    options.models
+      .map(
+        (m) => `<tr data-key="${esc(m.key)}">
+          <td>${esc(m.key)}</td>
+          <td><input type="text" class="editModel" value="${esc(m.model)}"></td>
+          <td><input type="number" class="editTemp" step="0.1" min="0" max="2" value="${m.temperature}"></td>
+          <td><select class="editProvider">${providerOpts(m.provider)}</select></td>
+          <td class="act"><button data-act="model-save">保存</button><button class="del" data-act="model-del">删除</button></td>
+        </tr>`,
+      )
+      .join('') +
+    '</tbody>';
+
+  $('providerTable').innerHTML =
+    '<thead><tr><th>服务商</th><th>类型</th><th>地址</th><th>密钥</th><th>环境变量名</th><th class="act"></th></tr></thead><tbody>' +
+    options.providers
+      .map(
+        (p) => `<tr data-name="${esc(p.name)}">
+          <td>${esc(p.name)}</td>
+          <td><select class="editType">
+            <option value="openai"${p.type === 'openai' ? ' selected' : ''}>openai</option>
+            <option value="ollama"${p.type === 'ollama' ? ' selected' : ''}>ollama</option>
+          </select></td>
+          <td><input type="text" class="editBase" value="${esc(p.base_url ?? '')}"></td>
+          <td><input type="text" class="editKey" placeholder="${p.plainKey ? '已存明文密钥（留空不改）' : '未配置'}"></td>
+          <td><input type="text" class="editKeyEnv" value="${esc(p.keyEnv)}" placeholder="留空沿用原密钥"></td>
+          <td class="act"><button data-act="provider-save">保存</button></td>
+        </tr>`,
+      )
+      .join('') +
+    '</tbody>';
+}
+
+async function postCfg(path, body) {
+  const r = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  }).then((x) => x.json());
+  if (r.error) throw new Error(r.error);
+  await refreshOptions();
+  return r;
+}
+
+async function onModelTableClick(e) {
+  const act = e.target.dataset.act;
+  if (!act) return;
+  const tr = e.target.closest('tr');
+  const key = tr.dataset.key;
+  try {
+    if (act === 'model-save') {
+      await postCfg('/api/model/update', {
+        key,
+        model: tr.querySelector('.editModel').value.trim(),
+        temperature: Number(tr.querySelector('.editTemp').value),
+        provider: tr.querySelector('.editProvider').value,
+      });
+      $('cfgHint').textContent = `已保存 ${key}。`;
+    } else if (act === 'model-del') {
+      if (!confirm(`删除模型 ${key}？写进 models.json 的条目会被移除。`)) return;
+      await postCfg('/api/model/delete', { key });
+      $('cfgHint').textContent = `已删除 ${key}。`;
+    }
+  } catch (err) {
+    $('cfgHint').textContent = `操作失败：${err.message}`;
+  }
+}
+
+async function onProviderTableClick(e) {
+  if (e.target.dataset.act !== 'provider-save') return;
+  const tr = e.target.closest('tr');
+  const name = tr.dataset.name;
+  try {
+    await postCfg('/api/provider/update', {
+      name,
+      type: tr.querySelector('.editType').value,
+      base_url: tr.querySelector('.editBase').value.trim(),
+      api_key: tr.querySelector('.editKey').value.trim(),
+      api_key_env: tr.querySelector('.editKeyEnv').value.trim(),
+    });
+    $('cfgHint').textContent = `已保存服务商 ${name}。`;
+  } catch (err) {
+    $('cfgHint').textContent = `操作失败：${err.message}`;
+  }
+}
+
+async function saveModel() {
+  const provider = $('mProvider').value;
+  const body = {
+    key: $('mKey').value.trim(),
+    model: $('mName').value.trim(),
+    temperature: Number($('mTemp').value),
+    newProvider: provider === '__new__',
+    providerName: provider === '__new__' ? $('mProviderName').value.trim() : provider,
+    type: $('mType').value,
+    base_url: $('mBase').value.trim(),
+    api_key_env: $('mKeyEnv').value.trim(),
+    api_key: $('mApiKey').value.trim(),
+  };
+  $('modelHint').textContent = '保存中…';
+  try {
+    const r = await fetch('/api/model', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    }).then((x) => x.json());
+    if (r.error) throw new Error(r.error);
+    await refreshOptions();
+    $('answerModel').value = r.key; // 新加的模型默认拿去当答题模型，省一步
+    $('modelHint').textContent = `已加入：${r.key} → ${r.provider} / ${r.model}。模型配置写在 bench/config/models.json。`;
+    $('mKey').value = '';
+    $('mName').value = '';
+  } catch (err) {
+    $('modelHint').textContent = `保存失败：${err.message}`;
+  }
+}
+
+window.addEventListener('DOMContentLoaded', async () => {
+  $('batch').value = defaultBatch();
+  await refreshOptions();
+  await loadBatches();
+
+  $('promptSelect').addEventListener('change', () => {
+    const p = options.prompts.find((x) => x.name === $('promptSelect').value);
+    if (p) {
+      $('promptText').value = p.content;
+      $('promptName').value = p.name.replace(/\.md$/, '');
+      renderPreview();
+    }
+  });
+  $('promptText').addEventListener('input', renderPreview);
+  $('useVector').addEventListener('change', syncVector);
+  $('savePrompt').addEventListener('click', savePrompt);
+  $('start').addEventListener('click', start);
+  $('toggleModelCfg').addEventListener('click', () => {
+    const panel = $('modelCfg');
+    panel.hidden = !panel.hidden;
+    $('toggleModelCfg').textContent = panel.hidden ? '＋ 配置模型' : '收起';
+  });
+  $('mProvider').addEventListener('change', toggleNewProvider);
+  $('saveModel').addEventListener('click', saveModel);
+  $('modelTable').addEventListener('click', onModelTableClick);
+  $('providerTable').addEventListener('click', onProviderTableClick);
+});
+</script>
+</body>
+</html>

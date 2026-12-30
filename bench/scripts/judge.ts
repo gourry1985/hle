@@ -10,7 +10,7 @@
  * 用法：
  *   npx tsx bench/scripts/judge.ts \
  *     --records bench/results/tmp-v11-s2-d01.jsonl \
- *     --dataset bench/dataset/v1.0 \
+ *     --dataset bench/capabilities/memory/dataset/v1.0 \
  *     --out bench/results/judge-d01
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,6 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chat, loadModels, type ChatMessage, type ModelsConfig } from './lib/model-client.js';
+import { resolveDataset } from './lib/capability.js';
 
 const reportScript = join(dirname(fileURLToPath(import.meta.url)), 'report.ts');
 
@@ -149,11 +150,13 @@ const mean = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length
 
 async function main(): Promise<void> {
   const recordsPath = resolve(arg('records', '') as string);
-  const datasetDir = resolve(arg('dataset', 'bench/dataset/v1.0') as string);
+  const datasetDir = resolveDataset(arg('dataset', '')).dir;
   const cfgPath = resolve(arg('config', 'bench/config/models.json') as string);
   const outDir = resolve(arg('out', join('bench/results', `judge-${Date.now()}`)) as string);
   const subjectsFilter = arg('subjects', '');
   const limit = Number(arg('limit', '0'));
+  // 逐题进度文件：流水线据此显示 `3/40`；不给就只打终端日志
+  const progressFile = arg('progress-file', '') as string;
 
   if (!existsSync(recordsPath)) throw new Error(`找不到 records：${recordsPath}`);
   const cfg: ModelsConfig = loadModels(cfgPath);
@@ -207,21 +210,33 @@ async function main(): Promise<void> {
     const reviewId = randomUUID().slice(0, 8);
 
     for (const j of judges) {
-      try {
-        const out = await chat(cfg, j, buildPrompt(question, rec.answer ?? '', reviewId), {
-          maxTokens: 200,
-          timeoutMs: 120_000,
-        });
-        const v = parseVerdict(out.text);
-        if (!v) {
+      // 云端端点偶发空响应/限流，单次失败会让该题在报告里彻底缺分，这里退避重试
+      for (let attempt = 0; attempt < 3; attempt += 1) {
+        try {
+          const out = await chat(cfg, j, buildPrompt(question, rec.answer ?? '', reviewId), {
+            maxTokens: 1200,
+            timeoutMs: 120_000,
+          });
+          const v = parseVerdict(out.text);
+          if (!v) {
+            if (attempt < 2) {
+              await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+              continue;
+            }
+            failed += 1;
+            process.stdout.write(`  ! ${rec.qid} 裁判 ${j} 输出无法解析：${out.text.slice(0, 80)}\n`);
+            break;
+          }
+          perModel[j] = v;
+          break;
+        } catch (err) {
+          if (attempt < 2) {
+            await new Promise((r) => setTimeout(r, 1500 * (attempt + 1)));
+            continue;
+          }
           failed += 1;
-          process.stdout.write(`  ! ${rec.qid} 裁判 ${j} 输出无法解析：${out.text.slice(0, 80)}\n`);
-          continue;
+          process.stdout.write(`  ! ${rec.qid} 裁判 ${j} 调用失败：${(err as Error).message.slice(0, 120)}\n`);
         }
-        perModel[j] = v;
-      } catch (err) {
-        failed += 1;
-        process.stdout.write(`  ! ${rec.qid} 裁判 ${j} 调用失败：${(err as Error).message.slice(0, 120)}\n`);
       }
     }
 
@@ -257,6 +272,9 @@ async function main(): Promise<void> {
       judged_at: new Date().toISOString(),
     });
 
+    if (progressFile) {
+      writeFileSync(progressFile, `${JSON.stringify({ done: i + 1, total: todo.length })}\n`, 'utf8');
+    }
     if ((i + 1) % 5 === 0 || i === todo.length - 1) {
       process.stdout.write(`  进度 ${i + 1}/${todo.length}\n`);
     }

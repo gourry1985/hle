@@ -4,7 +4,7 @@
  * 用法：
  *   npx tsx bench/scripts/run-eval.ts \
  *     --adapter bench/adapters/example-echo \
- *     --dataset bench/dataset/v1.0 \
+ *     --dataset bench/capabilities/memory/dataset/v1.0 \
  *     --subjects d01 \
  *     --out bench/results/smoke
  *
@@ -69,7 +69,7 @@ const echoAnswer = (material: string): string => (material ? material.slice(0, 2
 
 async function main(): Promise<void> {
   const adapterDir = resolve(arg('adapter', 'bench/adapters/example-echo') as string);
-  const datasetDir = resolve(arg('dataset', 'bench/dataset/v1.0') as string);
+  const datasetDir = resolve(arg('dataset', 'bench/capabilities/memory/dataset/v1.0') as string);
   const subjectsArg = arg('subjects', 'all') as string;
   const answerer = arg('answerer', 'echo') as string;
   const runId = arg('run-id', `run-${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)}`) as string;

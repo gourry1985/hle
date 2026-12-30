@@ -1,8 +1,8 @@
 {
   "name": "hle-bench",
-  "version": "0.1.0",
+  "version": "0.5.0",
   "private": true,
-  "description": "类人记忆评测：数据集、判分规则与校验脚本",
+  "description": "类人行为评测：按能力切分的题库、判分规则、启动页与结果阅读器",
   "type": "module",
   "license": "MIT",
   "scripts": {
@@ -11,6 +11,8 @@
     "material-report": "tsx bench/scripts/material-layer-report.ts",
     "eval": "tsx bench/scripts/run-eval.ts",
     "judge": "tsx bench/scripts/judge.ts",
+    "pipeline": "tsx bench/scripts/pipeline.ts",
+    "launch": "tsx bench/scripts/launcher.ts",
     "reader": "tsx bench/scripts/render-reader.ts",
     "report": "tsx bench/scripts/report.ts",
     "collect": "tsx bench/scripts/collect-human.ts",

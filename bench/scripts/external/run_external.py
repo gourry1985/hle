@@ -54,6 +54,61 @@ def ollama_chat(messages, num_ctx=8192):
     return (body.get("message") or {}).get("content", "").strip()
 
 
+# ---------------- 答题模型：与 bench 的 answerer 保持同一来源 ----------------
+# 竞品此前用本地 qwen3.5:4b 答题，而 living-memory 的近几批用云端 Qwen4-35B-A3B，
+# 两边的答题智力不同，分数差里混着模型差，不能算系统差。这里改成读 bench/config/models.json
+# 的 answerer 配置，默认云端，--engine local 可退回本地。
+
+MODELS_JSON = BENCH_ROOT / "config" / "models.json"
+
+
+def _cloud_cfg():
+    cfg = json.loads(MODELS_JSON.read_text(encoding="utf-8"))
+    m = cfg["models"][cfg["roles"]["answerer"]]
+    prov = cfg["providers"][m["provider"]]
+    key = os.environ.get(prov.get("api_key_env", "")) or prov.get("api_key", "")
+    return prov["base_url"].rstrip("/"), m["model"], key
+
+
+def cloud_chat(messages, max_tokens=1500):
+    base, model, key = _cloud_cfg()
+    payload = {
+        "model": model,
+        "messages": messages,
+        "temperature": 0,
+        "max_tokens": max_tokens,
+    }
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        base + "/chat/completions",
+        data=data,
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+    )
+    last = None
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                body = json.loads(resp.read().decode("utf-8"))
+            txt = (body["choices"][0]["message"].get("content") or "").strip()
+            if txt:
+                return txt
+            last = "空正文"
+        except Exception as e:  # noqa: BLE001
+            last = e
+        time.sleep(2 ** i)
+    raise RuntimeError(f"云端口调用失败: {last}")
+
+
+ENGINE = "cloud"
+QDRANT_ROOT = EVAL_ENV / "qdrant"
+
+
+def chat(messages, num_ctx=8192, max_tokens=1500):
+    if ENGINE == "local":
+        return ollama_chat(messages, num_ctx=num_ctx)
+    return cloud_chat(messages, max_tokens=max_tokens)
+
+
 # ---------------- 数据读取 ----------------
 
 
@@ -111,7 +166,9 @@ class Mem0Adapter:
                 "provider": "qdrant",
                 "config": {
                     "collection_name": f"hle_eval_{run_id}",
-                    "path": str(EVAL_ENV / "qdrant"),
+                    # 传 ":memory:" 时 qdrant 走纯内存，写入与检索在同一进程内完成，
+                    # 不需要落盘，也绕开 os.replace(meta.json) 在本机被拒 WinError 5 的问题
+                    "path": str(QDRANT_ROOT),
                     "embedding_model_dims": 512,
                 },
             },
@@ -217,13 +274,20 @@ def cap_injection(mems, topk=DEFAULT_TOPK, max_chars=DEFAULT_MAX_INJECT_CHARS):
 
 def answer_prompt(question, memories):
     mem = "\n".join(f"- {m}" for m in memories) if memories else "（无）"
+    # 与 living-memory 侧 run-hle.mjs 的 answerPrompt 逐字一致：三档而不是一刀切拒答。
+    # 单档写法（"没有答案就直接说没有相关信息"）会把 fuzzy 题往整体拒答上推，导致
+    # 竞品与我们不在同一个答题口径下。
     return [
         {
             "role": "system",
-            "content": (
-                "你是记忆问答助手。只能使用下面列出的记忆条目回答，"
-                "不允许使用任何其他上下文，也不允许推测。"
-                "如果条目里没有答案，直接回答：没有相关信息。"
+            "content": "\n".join(
+                [
+                    "你是记忆问答助手。只能使用下面列出的记忆条目回答，不允许使用任何其他上下文，也不允许推测。",
+                    "按条目里信息的完整程度分三种情况：",
+                    "1. 条目里完全没有这件事：直接回答「没有相关信息」。",
+                    "2. 条目里说到了一部分，另一部分原文没有说清：先把已经明确的那部分说出来，再说明哪一部分原文没有提到。不要因为不完整就整体拒答。",
+                    "3. 条目里有完整答案：直接回答。",
+                ]
             ),
         },
         {"role": "user", "content": f"【记忆条目】\n{mem}\n\n【问题】{question}"},
@@ -257,7 +321,7 @@ def judge(q, answer):
     ]
     for _ in range(3):
         try:
-            raw = ollama_chat(msgs, num_ctx=4096)
+            raw = chat(msgs, max_tokens=800)
             s = raw[raw.find("{"): raw.rfind("}") + 1]
             v = json.loads(s).get("verdict", "").strip()
             if v in {"correct", "correct_hedged", "partial", "wrong", "refused"}:
@@ -313,7 +377,7 @@ def run(system, subject_ids, run_id, sleep=0.0, write_mode="user_only",
             # 同一批候选按不同 topk 截断后各答一次，得到的分数差异只来自注入量。
             for k in topk_list:
                 mems = cap_injection(cands, topk=k, max_chars=max_inject_chars)
-                answer = ollama_chat(answer_prompt(q["question"], mems))
+                answer = chat(answer_prompt(q["question"], mems), max_tokens=1500)
                 verdict = judge(q, answer)
                 records.append(
                     {
@@ -445,7 +509,16 @@ def main():
                     help="注入字符上限，评测侧统一口径")
     ap.add_argument("--topk-sweep", default="",
                     help="成本曲线扫档，逗号分隔，如 1,3,8。一次召回、多条预算，各答一次")
+    ap.add_argument("--engine", choices=["cloud", "local"], default="cloud",
+                    help="答题与判分模型来源：cloud 读 bench/config/models.json 的 answerer，local 用本地 ollama")
+    ap.add_argument("--qdrant-path", default="",
+                    help="mem0 的本地向量库目录，留空用 eval-env/qdrant；原目录的 meta.json 被系统锁过时换目录")
     args = ap.parse_args()
+
+    global ENGINE, QDRANT_ROOT
+    ENGINE = args.engine
+    if args.qdrant_path:
+        QDRANT_ROOT = pathlib.Path(args.qdrant_path)
 
     run_id = args.run_id or time.strftime("%Y%m%d-%H%M%S")
     subs = subjects(args.subjects)

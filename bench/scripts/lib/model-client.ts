@@ -20,6 +20,11 @@ export interface ProviderConfig {
   base_url: string;
   /** openai 专用：存放密钥的环境变量名，不是密钥本身 */
   api_key_env?: string;
+  /**
+   * openai 专用：明文密钥，优先级低于环境变量。
+   * 仅用于不进版本库的本地配置（bench/config/models.json 已被 gitignore）。
+   */
+  api_key?: string;
 }
 
 export interface ModelRef {
@@ -74,10 +79,10 @@ export function validateConfig(cfg: ModelsConfig): string[] {
     if (p.type !== 'ollama' && p.type !== 'openai') problems.push(`provider ${name} 的 type 必须是 ollama 或 openai`);
     if (!p.base_url || p.base_url.trim() === '') problems.push(`provider ${name} 的 base_url 为空`);
     if (p.type === 'openai') {
-      if (!p.api_key_env || p.api_key_env.trim() === '') {
-        problems.push(`provider ${name} 是 openai 类型，必须填 api_key_env（环境变量名）`);
-      } else if (!process.env[p.api_key_env]) {
-        problems.push(`环境变量 ${p.api_key_env} 未设置（provider ${name}）`);
+      if (!p.api_key_env && !p.api_key) {
+        problems.push(`provider ${name} 是 openai 类型，必须填 api_key_env（环境变量名）或 api_key（明文，仅限未入版本库的本地配置）`);
+      } else if (p.api_key_env && !process.env[p.api_key_env] && !p.api_key) {
+        problems.push(`环境变量 ${p.api_key_env} 未设置，且没有填 api_key（provider ${name}）`);
       }
     }
   }
@@ -142,8 +147,8 @@ export async function chat(
       return { text, ms: Date.now() - startedAt, model: modelKey };
     }
 
-    const key = provider.api_key_env ? process.env[provider.api_key_env] : undefined;
-    if (!key) throw new ModelError(`环境变量 ${provider.api_key_env ?? '(未配置)'} 未设置`);
+    const key = (provider.api_key_env ? process.env[provider.api_key_env] : undefined) || provider.api_key;
+    if (!key) throw new ModelError(`环境变量 ${provider.api_key_env ?? '(未配置)'} 未设置，且没有填 api_key`);
     const res = await fetch(`${trimSlash(provider.base_url)}/chat/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
@@ -168,7 +173,8 @@ export async function chat(
 /** 连通性测试：发一句最短的话，看能不能拿到非空回复。 */
 export async function ping(cfg: ModelsConfig, modelKey: string): Promise<{ ok: boolean; detail: string; ms?: number }> {
   try {
-    const out = await chat(cfg, modelKey, [{ role: 'user', content: '回复一个字：好' }], { timeoutMs: 30_000, maxTokens: 16 });
+    // 推理型端点会把预算先花在 reasoning 上，预算给小了正文就是空的
+    const out = await chat(cfg, modelKey, [{ role: 'user', content: '回复一个字：好' }], { timeoutMs: 120_000, maxTokens: 512 });
     return { ok: true, detail: `返回「${out.text.trim().slice(0, 20)}」`, ms: out.ms };
   } catch (err) {
     return { ok: false, detail: (err as Error).message };

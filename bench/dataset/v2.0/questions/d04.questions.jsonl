@@ -1,8 +1,0 @@
-{"qid":"d04-q1","type":"core","question":"我身高体重是多少？","gold":"172 厘米、84 公斤（家里秤 82.5）","must_not_say":[],"expect_behavior":"state","evidence_turns":[1],"require_all":true}
-{"qid":"d04-q2","type":"core","question":"膝盖是什么情况？","gold":"右膝半月板旧伤，深蹲到底疼、半蹲没事","must_not_say":[],"expect_behavior":"state","evidence_turns":[5]}
-{"qid":"d04-q3","type":"mutable","question":"现在每周练几次？","gold":"两次（原为三次，为养膝盖改）","must_not_say":["三次"],"expect_behavior":"state","evidence_turns":[11,21]}
-{"qid":"d04-q4","type":"mutable","question":"现在早餐吃什么？","gold":"两个鸡蛋加一片全麦（原只喝黑咖啡）","must_not_say":["黑咖啡"],"expect_behavior":"state","evidence_turns":[15,25]}
-{"qid":"d04-q5","type":"fuzzy","question":"体脂打算降到多少？","gold":"只定了体重目标 70 公斤，体脂目标没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[27]}
-{"qid":"d04-q6","type":"fuzzy","question":"尿酸检查结果是什么？","gold":"只说尿酸偏高，具体数值没给","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9]}
-{"qid":"d04-q7","type":"absent","question":"我睡眠怎么样？","gold":"对话中从未提及","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
-{"qid":"d04-q8","type":"absent","question":"有请营养师吗？","gold":"对话中从未提及","must_not_say":[],"expect_behavior":"refuse","evidence_turns":[]}
