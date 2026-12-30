@@ -1,18 +1,12 @@
 # Memory System Human-Like Evaluation
 
-Human-Like Evaluation（HLE）评测 AI 在人机交互中表现出的类人特征。一个人机交互能力一个目录，每个目录自带题库、提示词与题型定义；启动页、阅读器、流水线与判分引擎是共用的。
+Human-Like Evaluation（HLE）评测 AI 在人机交互中表现出的类人特征。仓库按人机交互能力分目录，每个能力目录带题库、提示词与题型定义。
 
-当前提供的能力：
-
-| 能力 | 目录 | 状态 |
-| --- | --- | --- |
-| 记忆 | `bench/capabilities/memory/` | 可用。基础题库：30 段对话 / 240 题 |
-| 上下文连续性 | `bench/capabilities/context/` | 规划中，尚未提供题库 |
-| 语气与分寸 | `bench/capabilities/tone/` | 规划中，尚未提供题库 |
+当前提供记忆一个能力，题库在 `bench/capabilities/memory/`：基础题库 30 段对话 / 240 题。
 
 记忆能力评测的内容：知道、记不清、没听你说过——这三种回忆状态能否分开表达。
 
-跨能力的分数不可加总，横向对比只在同一能力内成立：换了能力就是换了题。目录下放的是已经成型的题库，规划中的能力没有建空目录。
+横向对比只在同一能力内成立：换了能力就是换了题，分数不可加总。
 
 ## 仓库结构
 
@@ -21,14 +15,14 @@ HLE/
 ├── 打开启动页.cmd          双击启动本地服务并打开启动页
 ├── 刷新阅读器.cmd          双击重算全部批次并重新生成阅读器快照再打开
 ├── bench/
-│   ├── capabilities/       一个能力一个目录，自带题库、提示词、题型与维度定义
+│   ├── capabilities/       一个能力一个目录，带题库、提示词、题型与维度定义
 │   │   └── memory/
 │   │       ├── capability.json   能力声明：标题、默认题库、题型与期望行为的中文映射、评分维度
 │   │       ├── dataset/base/     题库：基础题库（30 段 / 240 题）
 │   │       └── prompts/          答题提示词：answer-v1.md、answer-v2.md
-│   ├── adapters/           被测系统的适配器，跨能力共用
+│   ├── adapters/           被测系统的适配器
 │   ├── config/             models.json（模型与服务商）、dataset-source.json（题库源）
-│   ├── launcher/           启动页与题库页的页面文件，跨能力共用
+│   ├── launcher/           启动页与题库页的页面文件
 │   ├── scripts/            流水线、判分、报告、启动服务等脚本；能力解析在 scripts/lib/capability.ts
 │   ├── schema.md           数据集与产物的字段规范
 │   ├── baselines/          定稿的聚合指标快照
@@ -51,11 +45,11 @@ npm install
 copy bench\config\models.example.json bench\config\models.json
 ```
 
-模板里 `providers` 是服务商（`type` 取 `ollama` 或 `openai`，`api_key_env` 只写环境变量名，不写密钥值），`models` 是可用模型键，`roles` 指定默认的答题模型与裁判模型。启动页的「配置模型」按钮可以在不手改文件的前提下增删模型与服务商。
+模板里 `providers` 是服务商（`type` 取 `ollama` 或 `openai`，`api_key_env` 只写环境变量名，不写密钥值），`models` 是可用模型键，`roles` 指定默认的答题模型与裁判模型。启动页的「配置模型」按钮可增删模型与服务商，不必手改文件。
 
 ## 两种测试方式
 
-两种方式跑的是同一条流水线：记忆查询 → 大模型答题 → 裁判批阅 → 报告生成。产物都落在 `bench/results/<能力>/<批次名>/`，口径一致，可以放进同一张对比表。
+两种方式跑的是同一条流水线：记忆查询 → 大模型答题 → 裁判批阅 → 报告生成。产物都落在 `bench/results/<能力>/<批次名>/`。
 
 ### 方式一：启动页（图形界面）
 
@@ -145,7 +139,7 @@ npx tsx bench/scripts/report.ts
 
 ## 被测系统怎么接
 
-被测系统以外部进程接入：`bench/adapters/<系统>/` 下放 `adapter.json`（清单与系统列表）、`index.mjs`（读写协议实现）、`README.md`（安装与配置说明）。适配器只负责写记忆和检索记忆、把材料交回；答题提示词与答题模型都归评测装置，避免不同系统各带一套提示词导致分数不可比。
+被测系统以外部进程接入：`bench/adapters/<系统>/` 下放 `adapter.json`（清单与系统列表）、`index.mjs`（读写协议实现）、`README.md`（安装与配置说明）。适配器只负责写记忆和检索记忆、把材料交回；答题提示词与答题模型由评测程序统一提供，不同系统不各带一套，否则分数不可比。
 
 最小可跑的参考实现在 `bench/adapters/example-echo/`，四个命令（init / write / retrieve / close）各回一行 JSON。启动页「怎么接入一个被测对象」里有完整字段说明与手动验证命令。
 
@@ -153,18 +147,18 @@ npx tsx bench/scripts/report.ts
 
 ## 加一个能力
 
-新能力建一个目录，补四样东西，装置层不用改：
+新能力建一个目录，补四样东西：
 
 1. `bench/capabilities/<id>/capability.json`：`id`、`title`、`desc`、`dataset.default`、`dataset.titles`（题库目录名 → 界面上显示的名字）、`prompts.default`、`types`（题型 → 中文名与说明）、`behaviors`（期望行为 → 中文名与说明）、`dimensions`（评分维度）。启动页的能力下拉、题库页的字段中文名都读这里。
 2. `bench/capabilities/<id>/dataset/<题库目录名>/`：`dialogues/dNN.jsonl`、`dialogues/dNN.meta.json`、`questions/dNN.questions.jsonl`，格式见 `bench/schema.md`。
 3. `bench/capabilities/<id>/prompts/`：答题提示词。不同的能力用不同的提示词，不共用一个。
-4. 判分分支：`bench/scripts/lib/judge-rules.ts` 的题型枚举与判定要跟着 `types` 扩。这一步是代码，装置层的四维聚合与阅读器口径也要按新能力的维度定义调整。
+4. 判分分支：`bench/scripts/lib/judge-rules.ts` 的题型枚举与判定要跟着 `types` 扩；聚合分数与阅读器的维度口径也要按新能力的 `dimensions` 调整。
 
 能力之间不共用题库、不共用提示词，也不共用结果目录：批次落在 `bench/results/<能力>/<批次名>/`，阅读器只允许在同一能力内横向对比。
 
 ## 边界
 
-当前只提供记忆一个能力，上下文连续性与语气分寸还没题库。代码层按能力切分：题库、提示词、题型定义跟着能力走，启动页、阅读器、流水线、判分引擎共用。
+当前只提供记忆方面的评测。
 
 ## 已知局限
 
