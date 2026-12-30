@@ -1,6 +1,9 @@
 # 统一行尾为 LF，避免 Windows 工作区与仓库之间来回转换产生整文件 diff。
 * text=auto eol=lf
 
+# 例外：Windows 批处理必须保持 GBK + CRLF 原样，git 不做换行归一。
+*.cmd -text
+
 # 明确二进制，防止被当文本处理。
 *.png binary
 *.jpg binary
