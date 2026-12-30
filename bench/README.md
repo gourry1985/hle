@@ -15,8 +15,8 @@ bench/
 │       │   └── _trash/          删除的题库移到这里，可手动恢复
 │       └── prompts/             答题提示词（answer-v1.md、answer-v2.md）
 ├── adapters/                    被测系统适配器，跨能力共用
-│   ├── example-echo/            最小协议自检（四个命令各回一行 JSON）
-│   └── living-memory/           两个变体：lm-vec（向量+词面）、lm-novec（仅词面）
+│   ├── example-echo/            最小协议自检（四个命令各回一行 JSON），仓库里唯一带的一份
+│   └── living-memory/           本地私有，不进版本库：两个变体 lm-vec、lm-novec
 ├── config/                      models.json（模型，不进版本库）、dataset-source.json（题库源）
 ├── launcher/                    启动页 index.html、题库页 datasets.html，跨能力共用
 ├── scripts/                     流水线、判分、报告、启动服务；能力解析在 lib/capability.ts
