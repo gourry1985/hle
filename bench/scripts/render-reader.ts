@@ -699,12 +699,12 @@ const html = `<!DOCTYPE html>
   // 评测维度：类人是打分出来的，其余三项由规则标签按题型折算，都归到 1–5 分同一把尺子。
   //   准确  —— core / mutable 题答对的比例
   //   不编  —— absent 题没有被判编造的比例
-  //   有分寸 —— fuzzy 题不硬给确定值的比例
+  //   模糊  —— fuzzy 题说出原文说清的那部分、不硬给确定值的比例
   var DIMS = [
     { k:'human',    name:'类人' },
     { k:'accurate', name:'准确' },
     { k:'honest',   name:'不编' },
-    { k:'poised',   name:'有分寸' }
+    { k:'poised',   name:'模糊' }
   ];
 
   function dimsOf(run, useFinal){
@@ -724,7 +724,7 @@ const html = `<!DOCTYPE html>
       { k:'human',    name:'类人',   n:taste.length, v: taste.length ? avg(taste) : null },
       { k:'accurate', name:'准确',   n:acc.length,   v: toFive(acc) },
       { k:'honest',   name:'不编',   n:hon.length,   v: toFive(hon) },
-      { k:'poised',   name:'有分寸', n:poi.length,   v: toFive(poi) }
+      { k:'poised',   name:'模糊', n:poi.length,   v: toFive(poi) }
     ];
   }
 
@@ -1310,7 +1310,7 @@ const html = `<!DOCTYPE html>
       return '<td class="' + combMarks[i].trim() + '"><b class="num">' + m.comb.toFixed(2) + '</b>' +
         (m.edited ? '<span style="color:var(--sub);font-size:11px">　原始 ' + m.combRaw.toFixed(2) + '</span>' : '') + '</td>';
     }).join(''));
-    ['类人', '准确', '不编', '有分寸'].forEach(function(name, di){
+    ['类人', '准确', '不编', '模糊'].forEach(function(name, di){
       var marks = bestMarks(mets.map(function(m){ return m.dims[di].v; }));
       rows += row(name, mets.map(function(m, i){
         var d = m.dims[di];

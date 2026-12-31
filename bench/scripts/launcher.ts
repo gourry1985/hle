@@ -248,10 +248,73 @@ function tail(path: string, lines = 40): string[] {
   return text.split(/\r?\n/).filter(Boolean).slice(-lines);
 }
 
+/** 该批次目录里记录的进程号是否还活着；活着返回 pid，否则 null */
+function livePidOf(launchDir: string): number | null {
+  const file = join(launchDir, 'pid.txt');
+  if (!existsSync(file)) return null;
+  const pid = Number(readFileSync(file, 'utf8').trim());
+  if (!Number.isInteger(pid) || pid <= 0) return null;
+  try {
+    process.kill(pid, 0);
+    return pid;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * 还在跑的批次：pid 存活且没写 exit.txt。
+ *
+ * 页面刷新或另开标签时靠它把状态接回来——否则页面只知道自己内存里那点东西，
+ * 刷新后就以为什么都没在跑。
+ */
+function runningBatchOf(): { batch: string; request: unknown } | null {
+  if (!existsSync(launchRoot)) return null;
+  const dirs = readdirSync(launchRoot, { withFileTypes: true })
+    .filter((d) => d.isDirectory() && !d.name.startsWith('_'))
+    .map((d) => {
+      const dir = join(launchRoot, d.name);
+      let mtime = 0;
+      try {
+        mtime = statSync(dir).mtimeMs;
+      } catch {
+        /* 目录刚被删 */
+      }
+      return { name: d.name, dir, mtime };
+    })
+    .sort((a, b) => b.mtime - a.mtime);
+
+  for (const d of dirs) {
+    if (existsSync(join(d.dir, 'exit.txt'))) continue;
+    if (!livePidOf(d.dir)) continue;
+    const reqFile = join(d.dir, 'request.json');
+    let request: unknown = null;
+    if (existsSync(reqFile)) {
+      try {
+        request = JSON.parse(readFileSync(reqFile, 'utf8'));
+      } catch {
+        request = null;
+      }
+    }
+    return { batch: d.name, request };
+  }
+  return null;
+}
+
 async function startRun(body: RunBody): Promise<{ batch: string; capability: string }> {
   const cap = capOf(body);
   const batch = body.batch?.trim() || `run-${new Date().toISOString().replace(/[-:T]/g, '').slice(0, 13)}`;
   const launchDir = join(launchRoot, batch);
+
+  // 同名批次还在跑时不再起第二个进程：两个进程写同一批的 state/progress 会把它们互相踩坏
+  const alive = livePidOf(launchDir);
+  if (alive) {
+    throw new Error(`批次 ${batch} 还在跑（pid ${alive}），等它结束，或换一个批次名再开一批`);
+  }
+  if (existsSync(join(launchDir, 'exit.txt'))) {
+    const code = Number(readFileSync(join(launchDir, 'exit.txt'), 'utf8').trim());
+    throw new Error(`批次 ${batch} 已经跑过（退出码 ${code}），结果会混在一起；要重跑就换个批次名`);
+  }
   mkdirSync(launchDir, { recursive: true });
 
   const paramsFile = join(launchDir, 'params.json');
@@ -763,6 +826,10 @@ const server = createServer(async (req, res) => {
     }
     if (req.method === 'GET' && url.pathname === '/api/batches') {
       json(res, 200, batches());
+      return;
+    }
+    if (req.method === 'GET' && url.pathname === '/api/running') {
+      json(res, 200, runningBatchOf());
       return;
     }
     if (req.method === 'GET' && url.pathname === '/api/progress') {

@@ -10,7 +10,7 @@
  * 聚合进度（一次选多个被测对象时）写在上层的 `_launch/<批次>/progress.json`，
  * 结构相同，另带 `systems` 字段说明总体跑到第几个系统。
  */
-import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 export type StageName = 'retrieve' | 'answer' | 'judge' | 'report';
@@ -18,7 +18,7 @@ export type StageName = 'retrieve' | 'answer' | 'judge' | 'report';
 export const STAGE_ORDER: StageName[] = ['retrieve', 'answer', 'judge', 'report'];
 
 export const STAGE_LABEL: Record<StageName, string> = {
-  retrieve: '记忆查询',
+  retrieve: '记忆注入',
   answer: '答题',
   judge: '裁判批阅',
   report: '报告生成',
@@ -65,12 +65,35 @@ export interface Progress {
 
 const nowIso = (): string => new Date().toISOString();
 
-/** 先写临时文件再改名，避免页面正好读到写了一半的 JSON */
+let tmpSeq = 0;
+
+/**
+ * 先写临时文件再改名，避免页面正好读到写了一半的 JSON。
+ *
+ * 临时文件名带进程号与序号：两个进程写同一个文件时不会互相抢同一个 tmp（争抢会让后改名的一方
+ * 拿到 ENOENT，进而把整条流水线打断）。改名失败只丢一次进度，不抛错——进度是旁路信息，不该
+ * 决定跑批成败。
+ */
 function writeJsonAtomic(path: string, value: unknown): void {
   mkdirSync(dirname(path), { recursive: true });
-  const tmp = `${path}.tmp`;
-  writeFileSync(tmp, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
-  renameSync(tmp, path);
+  const text = `${JSON.stringify(value, null, 2)}\n`;
+  tmpSeq += 1;
+  const tmp = `${path}.${process.pid}-${tmpSeq}.tmp`;
+  try {
+    writeFileSync(tmp, text, 'utf8');
+    renameSync(tmp, path);
+  } catch {
+    try {
+      writeFileSync(path, text, 'utf8');
+    } catch {
+      /* 进度写不进去不影响跑批 */
+    }
+    try {
+      if (existsSync(tmp)) unlinkSync(tmp);
+    } catch {
+      /* 残留一个 tmp 文件无害 */
+    }
+  }
 }
 
 export function statePath(batchDir: string): string {

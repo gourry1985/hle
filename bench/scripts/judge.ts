@@ -274,8 +274,8 @@ async function main(): Promise<void> {
 
     if (progressFile) {
       writeFileSync(progressFile, `${JSON.stringify({ done: i + 1, total: todo.length })}\n`, 'utf8');
-    }
-    if ((i + 1) % 5 === 0 || i === todo.length - 1) {
+    } else if ((i + 1) % 5 === 0 || i === todo.length - 1) {
+      // 走流水线时有进度文件，逐题进度由流水线统一显示，这里再打一遍就是两个数
       process.stdout.write(`  进度 ${i + 1}/${todo.length}\n`);
     }
   }

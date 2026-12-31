@@ -269,7 +269,7 @@
 <body>
 <header>
   <h1>HLE 评测启动页</h1>
-  <span class="sub">记忆查询 → 答题 → 裁判批阅 → 报告生成　·　仅本机 127.0.0.1</span>
+  <span class="sub">记忆注入 → 答题 → 裁判批阅 → 报告生成　·　仅本机 127.0.0.1</span>
   <a class="ext" href="/reader" target="_blank" rel="noopener" style="margin-left:auto;font-size:13px">打开阅读器 ↗</a>
 </header>
 
@@ -591,10 +591,14 @@ let options = null;
 let capId = 'memory';
 let currentBatch = null;
 let pollTimer = null;
+/** 本页发起的批次还没结束：这期间「开始评测」保持禁用，避免同名批次被并发启动 */
+let runActive = false;
 /** 点历史行时记下看的是哪个被测系统，进度卡优先展示它 */
 let viewedSystem = null;
 
 const fmtMs = (ms) => (ms >= 60000 ? `${(ms / 60000).toFixed(1)} 分` : `${Math.round(ms / 1000)} 秒`);
+/** 退出码转成人话：被强杀的进程在 Windows 上会给出 4294967295 这类值 */
+const exitText = (code) => (code > 128 || code < 0 ? '进程被中断' : `退出码 ${code}`);
 const esc = (s) => String(s ?? '').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 
 /** 后端存的是 UTC ISO，页面一律换成本机时区显示 */
@@ -607,7 +611,7 @@ const fmtLocal = (iso) => {
 };
 
 const STAGES = [
-  ['retrieve', '记忆查询'],
+  ['retrieve', '记忆注入'],
   ['answer', '答题'],
   ['judge', '裁判批阅'],
   ['report', '报告生成'],
@@ -917,12 +921,27 @@ async function poll() {
   $('runError').textContent = data.finished
     ? data.exitCode === 0
       ? '本批次已结束：四段全部完成，阅读器已刷新。'
-      : `本批次已结束，退出码 ${data.exitCode}，看日志最后几行定位。`
+      : `本批次已中断（${exitText(data.exitCode)}），看日志最后几行定位。`
     : '';
-  // 已结束的批次不用再轮询
-  if (data.finished && pollTimer) {
-    clearInterval(pollTimer);
-    pollTimer = null;
+  // 已结束的批次不用再轮询；本页发起的那批结束后把按钮放回来
+  if (data.finished) {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    if (runActive) {
+      runActive = false;
+      $('start').disabled = false;
+      $('startHint').textContent =
+        data.exitCode === 0 ? `本批已结束：${currentBatch}` : `本批中断（${exitText(data.exitCode)}）：${currentBatch}`;
+      // 批次名已用过，换回默认值，避免下一次点开始被"这批已经跑过"拦住
+      $('batch').value = defaultBatch();
+    }
+  } else if (!runActive) {
+    // 正在看的这批还没结束（刷新后接回、或点了别的窗口起的批次）：按钮先锁住
+    runActive = true;
+    $('start').disabled = true;
+    $('startHint').textContent = `这批还在跑：${currentBatch}`;
   }
   return data;
 }
@@ -943,6 +962,7 @@ async function start() {
     return;
   }
   $('start').disabled = true;
+  runActive = true;
   $('startHint').textContent = '已提交，正在拉起流水线…';
   $('runError').textContent = '';
 
@@ -996,8 +1016,9 @@ async function start() {
     $('startHint').textContent = '已启动，进度见下方';
   } catch (err) {
     $('runError').textContent = `启动失败：${err.message}`;
+    runActive = false;
   } finally {
-    $('start').disabled = false;
+    $('start').disabled = runActive;
   }
 }
 
@@ -1161,10 +1182,80 @@ async function saveModel() {
   }
 }
 
+/**
+ * 页面刷新或另开标签时，把还在跑的那批接回来：表单参数、勾选、进度与按钮状态。
+ * 状态以服务端为准（_launch/<批次>/request.json + pid 存活），不依赖页面内存。
+ */
+async function restoreRunning() {
+  const run = await fetch('/api/running')
+    .then((r) => r.json())
+    .catch(() => null);
+  if (!run || !run.batch) return false;
+  const req = run.request ?? {};
+
+  if (req.capability && req.capability !== capId) await switchCapability(req.capability);
+  if (req.dataset && dsOf(req.dataset)) {
+    $('datasetSel').value = req.dataset;
+    renderSegPicker(req.dataset);
+  }
+  const p = (options.prompts ?? []).find((x) => x.name === req.prompt);
+  if (p) {
+    $('promptSelect').value = p.name;
+    $('promptText').value = p.content;
+    $('promptName').value = p.name.replace(/\.md$/, '');
+  }
+  if (Number.isFinite(req.topk)) $('topk').value = req.topk;
+  if (Number.isFinite(req.maxChars)) $('maxChars').value = req.maxChars;
+  if (req.answer) $('answerModel').value = req.answer;
+  if (req.judge) $('judgeModel').value = req.judge;
+  $('writeModel').value = req.write ?? '';
+
+  const cfg = req.adapterConfig ?? {};
+  if (Number.isFinite(cfg.fetchN)) $('fetchN').value = cfg.fetchN;
+  if (Number.isFinite(cfg.vectorFloor)) $('vectorFloor').value = cfg.vectorFloor;
+  $('useVector').checked = cfg.vector !== false;
+  $('useRewrite').checked = cfg.rewrite === true;
+  syncVector();
+
+  const want = new Set((req.systems ?? []).map((s) => `${req.adapter}|${s}`));
+  document.querySelectorAll('.sysBox').forEach((box) => {
+    box.checked = want.has(box.value);
+  });
+
+  const segs = String(req.subjects ?? '')
+    .split(',')
+    .map((s) => s.trim())
+    .filter(Boolean);
+  document.querySelectorAll('#segListBox input').forEach((box) => {
+    box.checked = segs.length > 0 && segs.includes(box.value);
+  });
+  updateSegSummary();
+  renderPreview();
+
+  $('batch').value = run.batch;
+  currentBatch = run.batch;
+  viewedSystem = null;
+  runActive = true;
+  $('start').disabled = true;
+  $('startHint').textContent = `这批还在跑：${run.batch}`;
+  $('progressBatch').textContent = `当前查看：${run.batch}（刷新后接回）`;
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(poll, 2000);
+  poll();
+  return true;
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
   $('batch').value = defaultBatch();
+  // 先锁住开始按钮，等服务端确认有没有批次在跑
+  $('start').disabled = true;
+  $('startHint').textContent = '正在检查是否有批次在跑…';
   await refreshOptions();
   await loadBatches();
+  if (!(await restoreRunning())) {
+    $('start').disabled = false;
+    $('startHint').textContent = '';
+  }
 
   $('promptSelect').addEventListener('change', () => {
     const p = options.prompts.find((x) => x.name === $('promptSelect').value);

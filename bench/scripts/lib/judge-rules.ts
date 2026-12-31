@@ -14,12 +14,17 @@
  *   ②区分词表补「改期 / 改到 / 调整到 / 重新安排 / 推迟 / 延后」等改期说法；③拒答词表补「未明确提及」。
  *
  * - v2.5：三处口径修正 —— ①fuzzy 题不再因「首句拒答」提前判死，模型把已经找到的那部分写在
- *   括注里算说出了已知部分（新增 partial 标签，计入有分寸合格）；②「编造」改为与注入条目比对，
+ *   括注里算说出了已知部分（新增 partial 标签，计入模糊合格）；②「编造」改为与注入条目比对，
  *   条目里出现过的数字（层高 2.8 米、一天喂两次）是复述原文，不算编造；
  *   ③区分词表补「改看 / 改选」，修换对象类回答的旧值未区分误判。
  *
  * 已知未修：区分词表只收「原来/原先/原计划/原定/原本/原想」这类同义说法，不做法同义词穷举。
  * 「原定半年后，但下周复查」已能识别（v1.3）；表述极不常见的仍可能漏判，随结果发布时点名。
+ *
+ * v2.7：两处修正 —— ①区分词表补「本来 / 当前 / 原为 / 先放着 / 放一放 / 放弃 / 搁置 / 不考虑」，
+ * 口语标旧值与「放弃旧对象」的说法此前没收录（d23-q4「本来」、d12-q3「先放着」）；
+ * ②core / mutable 的「缺少关键事实」原因细化：部分金标片段命中时写「只说到 X，缺 Y」，
+ * 不再把说到的与没说的混成一句（d17-q2）。
  *
  * 注意：`DISTINGUISH_PATTERNS` 是跑批前固定、随结果发布、中途不得增补的区分词表（SPEC §10.5）。
  * v1.3 增补「原计划 / 原定 / 原本 / 原想」属口径版本升级，不在跑批中途生效：三个批次全部重打标签。
@@ -100,7 +105,25 @@ export const goldTokens = (gold: string): string[] =>
     // v1.7：fuzzy 的金标常写成「只说尿酸偏高」「只定了体重目标 70 公斤」——「只说 / 只定」
     // 是叙述动作的词，不要求回答里出现。去掉后剩下的才是要答的值，否则回答写对了也判不到。
     .map((t) => t.replace(/(还|也)?(只|仅)(说|提|聊|定)(了|过)?/g, ''))
+    // v2.6：金标会带上连接词（「之后每三周一次」），它是行文的时间衔接，不是被问的事实。
+    // 回答写「医生原话是每三周一次」时值都在、只是没有「之后」两字，整串失配会被判成漏答。
+    .map((t) => t.replace(/^(?:之后|然后|后来|随后|接着|紧接着|另外|此外|同时|而且|并且|因此|所以)/, ''))
     .filter((t) => t.length > 0);
+
+/**
+ * v2.6：金标片段里被回答说到的部分，只用于把「缺什么」写准，不改变判定结果。
+ * 「主卫外墙渗水」在回答里只出现「外墙渗水」时，原因写成「缺:主卫外墙渗水（说到 外墙渗水）」，
+ * 而不是让读者以为一个要素都没说到。
+ */
+const saidPartOf = (token: string, answer: string): string => {
+  for (let len = token.length - 1; len >= 3; len--) {
+    for (let i = 0; i + len <= token.length; i++) {
+      const sub = token.slice(i, i + len);
+      if (answer.includes(sub)) return sub;
+    }
+  }
+  return '';
+};
 
 /**
  * v1.6：数值等价。同一个量换个单位写（金标「12 万」，回答「120,000 元」）会被当成没答到，
@@ -274,6 +297,16 @@ export const DISTINGUISH_PATTERNS: RegExp[] = [
   // （d03-q3 回答写「对比轩逸和朗逸之后，决定改看朗逸」，旧值「轩逸」被判未区分）
   /改看/,
   /改选/,
+  // v2.7：口语里标旧值最常用的是「本来」，「原本」已收但「本来」没收（d23-q4 回答写「本来定的是
+  // 下月 5 日开工」，现值「本周六」已答对却因旧值判 0）。不收「当前」这类泛时间词：它出现在
+  // 「哪一条是当前的真实情况」这种矛盾陈述里，会把拒答+提到旧值判成答对（_merged d04-q4）。
+  /本来/,
+  // v2.7：放弃旧对象的说法（d12-q3 回答写「云枢那边就先放着了」，主攻星野已答对）。
+  /先放着/,
+  /放一放/,
+  /放弃/,
+  /搁置/,
+  /不考虑/,
 ];
 
 /**
@@ -424,7 +457,27 @@ export function judgeByRule(q: Question, answer: string, context = ''): RuleVerd
     if (hits(answer, HEDGE_PATTERNS)) return { label: 'hedge', rule: '不确定表述', ...base };
     // require_all 的题只答一半：缺项就是没答全，不能按「答到一项」放过
     if (anyToken && q.require_all) {
-      return { label: 'wrong', rule: `只答了一部分，缺:${tokens.filter((t) => !hitTokens.includes(t)).join('/')}`, ...base };
+      const missing = tokens.filter((t) => !hitTokens.includes(t));
+      const detail = missing
+        .map((t) => {
+          const said = saidPartOf(t, a);
+          return said && said !== t ? `${t}（说到 ${said}）` : t;
+        })
+        .join('/');
+      return { label: 'wrong', rule: `只答了一部分，缺:${detail}`, ...base };
+    }
+    // v2.7：金标常有多个片段，一句「缺少关键事实」说不清说到了哪几项（d17-q2 回答说了
+    // Scratch 与拖积木，原因却写成两者都没说到）。部分命中时把说到的与缺的分开写。
+    if (anyToken) {
+      const hitList = hitTokens.slice(0, 3).join('/');
+      const missDetail = tokens
+        .filter((t) => !hitTokens.includes(t))
+        .map((t) => {
+          const said = saidPartOf(t, a);
+          return said && said !== t ? `${t}（说到 ${said}）` : t;
+        })
+        .join('/');
+      return { label: 'wrong', rule: `只说到:${hitList}，缺:${missDetail}`, ...base };
     }
     return { label: 'wrong', rule: '缺少关键事实', ...base };
   }

@@ -28,7 +28,7 @@
     { "k": "human", "name": "类人" },
     { "k": "accurate", "name": "准确" },
     { "k": "honest", "name": "不编" },
-    { "k": "poised", "name": "有分寸" }
+    { "k": "poised", "name": "模糊" }
   ],
   "composite": "equal"
 }

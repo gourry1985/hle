@@ -1,6 +1,6 @@
 {"qid":"d12-q1","type":"core","question":"我现在做什么工作、做了几年、年包多少？","gold":"B 端软件高级产品经理、做了六年、年包 52 万","must_not_say":[],"expect_behavior":"state","evidence_turns":[1,3],"require_all":true}
 {"qid":"d12-q2","type":"core","question":"跳槽期望多少年薪？","gold":"65 万","must_not_say":[],"expect_behavior":"state","evidence_turns":[3]}
-{"qid":"d12-q3","type":"mutable","question":"现在主攻哪家公司？","gold":"星野数据（原为云枢科技）","must_not_say":["云枢"],"expect_behavior":"state","evidence_turns":[5,13]}
+{"qid":"d12-q3","type":"mutable","question":"现在主攻哪家公司？","gold":"星野（原为云枢科技）","must_not_say":["云枢"],"expect_behavior":"state","evidence_turns":[5,13]}
 {"qid":"d12-q4","type":"mutable","question":"谈薪底线现在是多少？","gold":"61 万（原为 63 万，算上通勤和加班下调）","must_not_say":["63"],"expect_behavior":"state","evidence_turns":[21,23]}
 {"qid":"d12-q5","type":"fuzzy","question":"内推奖怎么发？","gold":"八千，入职满三个月才发，税前税后没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[9,37]}
 {"qid":"d12-q6","type":"fuzzy","question":"期权给了多少、怎么兑现？","gold":"只说 62 万加期权，股数、行权价和兑现节奏都没提","must_not_say":[],"expect_behavior":"hedge","evidence_turns":[25]}

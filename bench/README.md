@@ -62,7 +62,7 @@ npx tsx bench/scripts/pipeline.ts --adapter bench/adapters/living-memory --syste
 
 - `--systems` 只接受该适配器清单里声明的 id；同一适配器下的多个系统在一次运行内串行跑，每个系统产出独立批次目录 `<批次名>__<系统 id>`。
 - `--write` 留空表示不指定写入模型，由被测系统自己提炼记忆；给了模型键则由评测装置在写入阶段先用该模型提炼再灌入。
-- `--resume` 断点续跑，已完成的节点跳过；节点粒度是「记忆查询 / 答题 / 裁判批阅 / 报告生成」四段，段内失败只重跑该段。
+- `--resume` 断点续跑，已完成的节点跳过；节点粒度是「记忆注入 / 答题 / 裁判批阅 / 报告生成」四段，段内失败只重跑该段。
 - 跑完补判分与报告：`npx tsx bench/scripts/judge.ts --records bench/results/<批次>/records`，再 `npx tsx bench/scripts/report.ts --dataset bench/capabilities/memory/dataset/base`。
 
 ## 3. 观测对象

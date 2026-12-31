@@ -252,7 +252,7 @@ async function main(): Promise<void> {
         fetchN: typeof systemConfig.fetchN === 'number' ? (systemConfig.fetchN as number) : undefined,
         maxInjectChars: maxChars,
       },
-      scoring: { rules: 'v2.0' },
+      scoring: { rules: 'v2.7' },
       note: runParams.note,
     });
 
@@ -326,7 +326,7 @@ async function main(): Promise<void> {
       try {
         for (const did of subjects) {
           const rows = readJsonl<RetrieveRow>(join(batchDir, 'retrieve', `${did}.jsonl`));
-          if (rows.length === 0) throw new Error(`缺少 ${did} 的候选，先跑记忆查询段`);
+          if (rows.length === 0) throw new Error(`缺少 ${did} 的候选，先跑记忆注入段`);
           const qMap = new Map(
             readJsonl<Question>(join(datasetDir, 'questions', `${did}.questions.jsonl`)).map((q) => [q.qid, q]),
           );
